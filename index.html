@@ -410,6 +410,7 @@ tr.hr td:first-child{background:#FFD9DB;box-shadow:inset 5px 0 #D8262E}tr.ho td:
 .spdwrap.spdon .spdm:not(.on){opacity:.45}.spdm.on text{fill:#E8892F!important;font-size:13.5px}.spdm.on line,.spdm.on path{stroke:#E8892F!important;stroke-width:3!important}
 .spdi{cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s,opacity .15s;outline:none}
 .spdwrap.spdon .spdi:not(.on){opacity:.5}.spdi.on{border-color:#E8892F!important;box-shadow:0 0 0 3px rgba(232,137,47,.25),0 6px 16px rgba(0,0,0,.08);transform:translateX(-4px)}
+@media screen{.page .bch{display:none!important}}
 /* ===== relecture (transitoire) ===== */
 .rvd{flex:none;margin-left:auto;width:20px;height:20px;border-radius:50%;color:#fff;font:700 11px/20px var(--f-b);text-align:center}
 .rvn{flex:none;min-width:20px;padding:0 6px;border-radius:10px;background:var(--orange);color:#0C2340;font:700 11px/20px var(--f-b);text-align:center}
@@ -3667,7 +3668,7 @@ function briefHtml(){
  const sel=['Phase I · SEP VFR','Phase II · SEP VFR','Phase IV · SEP IR','Phase V · UPRT avancé'].map(ph=>`<div class="bfph"><b>${e(ph)}</b><div>${TPF.filter(x=>x.ph===ph).map(x=>`<button class="vchip${x.id===id?' main on':''}" data-bf="${x.id}" aria-pressed="${x.id===id}">${e(flShort(x.id))}</button>`).join('')}</div></div>`).join('');
  const cs=COURSES.filter(c=>TPMAP[c.id]&&TPMAP[c.id].includes(id)).sort((a,b)=>(TPMAP[a.id][0]===id?0:1)-(TPMAP[b.id][0]===id?0:1));
  const h=(cls,t)=>`<h3 class="bfh ${cls}">${t}</h3>`;
- const ex=`<div class="bfday"><div class="bfdh">Exercices du jour : ${e(F.tp)} <span class="tag ref">${e(F.d)}</span></div><ol class="bfex">${F.ex.map(x=>`<li>${e(x)}</li>`).join('')}</ol>${cs.length?`<p class="bfla">Leçons concernées : ${cs.map(c=>`<button class="vchip${TPMAP[c.id][0]===id?' main':''}" data-c="${c.id}">${e(c.n)} · ${e(c.title)}</button>`).join('')}</p>`:''}</div>`;
+ const ex=`<div class="bfday"><div class="bfdh">Exercices du jour : ${e(F.tp)} <span class="tag ref">${e(F.d)}</span></div><ol class="bfex">${F.ex.map(x=>`<li>${e(x)}</li>`).join('')}</ol>${cs.length?`<p class="bfla">Leçons concernées : ${cs.map(c=>`<button class="vchip${TPMAP[c.id][0]===id?' main':''}" data-c="${c.id}"${(()=>{const P=c.pg||[],i=P.indexOf(203)>=0?P.indexOf(203):P.indexOf(7);return i>=0?` data-sp="${i}" title="Ouvrir le briefing cours"`:''})()}>${e(c.n)} · ${e(c.title)}</button>`).join('')}</p>`:''}</div>`;
  const ref=`<details class="bfdet"><summary>Techniques de référence du guide (sortie de virage engagé, vol lent, décrochage, déroutement, point tournant…)</summary><div class="bfref">${BFEX.map(x=>`<div><b>${e(x[0])}</b>${BFL(x[1].map(e))}</div>`).join('')}</div></details>`;
  const canvas=`<div class="bf"><h2 class="bft">Briefing guide PPL « AXEL »</h2>
  <p><b><u>Timing</u></b> : time line · durée prévue au programme : <b>${e(F.d)}</b></p>
@@ -5424,7 +5425,7 @@ function renderCore(){
  $('#nav').innerHTML=navHtml();
  const acb=['pm','p2'].map(k=>`<button class="actab" data-ac="${k}" aria-pressed="${st.a===k}"><i></i>${AC[k].name}</button>`).join('');
  const p=st.p;
- $('#main').innerHTML=`<div class="wrap"><header class="chead"><div><div class="kick">Briefing ${e(c.n)}</div><h1>${e(c.title)}</h1><div class="volrow">${volChips(c)}</div>${cptmChips(c)?`<div class="crefs">${cptmChips(c)}</div>`:''}</div><div class="actabs" role="group" aria-label="Choisir l’avion">${acb}</div></header>
+ $('#main').innerHTML=`<div class="wrap"><header class="chead"><div><div class="kick">Leçon ${e(c.n)}</div><h1>${e(c.title)}</h1><div class="volrow">${volChips(c)}</div>${cptmChips(c)?`<div class="crefs">${cptmChips(c)}</div>`:''}</div><div class="actabs" role="group" aria-label="Choisir l’avion">${acb}</div></header>
  <p class="mode">${st.a?`Version <b>${e(AC[st.a].name)}</b> : valeurs et dessins de l’avion. Touchez à nouveau l’onglet pour revenir à la version générale.`:`Version <b>générale</b>, sans valeur chiffrée. Choisissez P-Mentor ou P-2010 pour adapter le cours.`}</p>
  <nav class="steps" role="tablist" aria-label="Pages du briefing">${pgOf(c).map((k,i)=>{const t=(c.pgt&&c.pgt[i])||PAGES[k];return `<button role="tab" data-p="${i}" aria-selected="${i===p}" class="${k===7?'memo':k===INST?'inst':''}">${k===INST?lockSvg+' '+t+' · instructeur':(i+1)+' · '+t}</button>`}).join('')}</nav>
  <section class="page" aria-live="polite">${pgOf(c)[p]===203?wxBanner():''}${pageHtml(c,pgOf(c)[p])}</section>
