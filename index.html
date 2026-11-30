@@ -94,6 +94,14 @@ ul.tick li::before{content:"";position:absolute;left:3px;top:.55em;width:9px;hei
 .flow li::before{content:counter(s);flex:none;width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:700 14px var(--f-d)}
 .flow b{display:block;font:700 16px var(--f-d)} .flow span{color:var(--muted);font-size:15px}
 .flow span b{display:inline;font:inherit;font-weight:800;color:var(--ink)}
+.c5rap{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:4px 0 6px}.c5rap div{background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 16px;text-align:center;min-width:120px}.c5rap em{display:block;font:800 22px var(--f-d);font-style:normal;color:var(--orange)}.c5rap span{font:600 12px var(--f-b);opacity:.85}.c5rap>i{font:800 22px var(--f-d);font-style:normal;color:var(--muted)}.c5src{font-size:12.5px;color:var(--muted);text-align:center;margin:0 0 6px}
+.c5row{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap}.c5row .c3ar{align-self:center;font-style:normal;color:var(--muted);font-weight:800}
+.c5s{flex:1 1 150px;min-width:140px;border:1.5px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;background:var(--panel)}
+.c5n{width:26px;height:26px;border-radius:50%;background:var(--orange);color:#fff;display:grid;place-items:center;font:800 14px var(--f-d)}.c5t{font:800 14px var(--f-b)}.c5f{margin:0;width:100%}.c5f svg{width:100%;height:auto}
+.c5th{font:800 15px var(--f-d);color:var(--ink)}.c5vi{font:800 14px var(--f-b)}.c5vi.up{color:#1E8E5A}.c5vi.dn{color:#D8262E}.c5s small{font-size:12px;color:var(--muted)}
+.c5tr{margin-top:auto;font:800 12px var(--f-b);letter-spacing:.04em;text-transform:uppercase;background:var(--orange-soft,#FDEBD8);color:var(--orange-ink,#9A4B00);border-radius:8px;padding:4px 8px}
+.c5dang{display:flex;gap:12px;border:3px solid #D8262E;background:#FDECEC;border-radius:14px;padding:12px 14px;margin:0 0 12px;color:#3a0b0b}.c5dang>i{flex:none;width:32px;height:32px;border-radius:50%;background:#D8262E;color:#fff;display:grid;place-items:center;font:800 19px var(--f-d);font-style:normal}.c5dang b{font:800 17px var(--f-d);color:#B3141C}.c5dang p{margin:4px 0}.c5dang small{color:#6b3a3a;font-size:11.5px}
+.card h3 small{font:600 12px var(--f-b);color:var(--muted);margin-left:6px}
 .rulebox{display:flex;gap:14px;align-items:center;border:3px solid var(--must);background:var(--must-soft);border-radius:14px;padding:14px 18px;margin:0 0 12px}
 .rulebox i{flex:none;width:34px;height:34px;border-radius:50%;background:var(--must);color:#fff;display:grid;place-items:center;font:800 20px var(--f-d);font-style:normal;color:var(--must-soft)}
 .rulebox b{font:800 clamp(17px,2.6vw,22px)/1.25 var(--f-d);color:var(--ink)}
@@ -791,8 +799,8 @@ D.takeoff=a=>{const vr=a?V(a,'vr'):'Vr',vy=a?V(a,'vy'):'Vy';return {cap:'Quatre 
 /* 05 Assiette - vitesse */
 D.pitchspeed=a=>{const col=(x,r,t1,t2,t3)=>`<line x1="${x-90}" y1="130" x2="${x+90}" y2="130" stroke="${S.mut}" stroke-width="2" stroke-dasharray="6 6"/>`+plane(a,x,130,.6,r)+tl(x,214,[t1,t2,t3],{s:14,lh:20,w:700});
  return {cap:'À puissance constante, l’assiette règle la vitesse et la pente. On choisit θ, on stabilise, on lit.',svg:svg(660,290,
- col(110,10,'θ − (piquer)','Vi augmente','Vz négative')+col(330,0,'θ de palier','Vi de départ','Vz = 0')+col(550,-10,'θ + (cabrer)','Vi diminue','Vz positive')+
- (a?tx(330,276,'Règle du cours (avion de référence) : 1° ≈ 5 kt ≈ 200 ft/min'+(a==='pm'?' · à valider en vol':''),{w:700,s:13.5,f:'var(--orange-ink)'}):tx(330,276,'1° d’assiette = un écart de vitesse et un écart de pente, à puissance constante',{w:600,s:13.5,f:S.mut})))}};
+ col(110,10,'θ −3° (piquer)','Vi augmente','Vz ≈ −500 ft/min')+col(330,0,'θ de palier','Vi stable','Vz = 0')+col(550,-10,'θ +2° (cabrer)','Vi diminue','Vz positive')+
+ tx(330,276,'CPTM p. 107 : 1° (1 cm au RPB) ≈ 5 à 10 kt ≈ 100 à 200 ft/min, entre 60 et 120 kt',{w:700,s:13.5,f:'var(--orange-ink)'}))}};
 /* 06 Puissance - vitesse - incidence */
 D.lift=a=>{const bar=(x,sp,t,t2)=>{const H=170,y0=40;const hs=H*sp/100,hi=H-hs;return rect(x,y0,70,H,S.pan,S.ink,6,2)+`<rect x="${x}" y="${y0}" width="70" height="${hi}" fill="${S.skyS}" stroke="${S.ink}" stroke-width="2"/><rect x="${x}" y="${y0+hi}" width="70" height="${hs}" fill="${S.orS}" stroke="${S.ink}" stroke-width="2"/>`+tx(x+35,y0+hi/2+5,'incidence',{s:11.5})+tx(x+35,y0+hi+hs/2+5,'vitesse',{s:11.5})+tx(x+35,y0+H+24,t,{w:700,s:13.5})+tx(x+35,y0+H+42,t2,{w:500,s:12,f:S.mut})};
  return {cap:'La portance nécessaire (Fz = mg) reste la même : si la vitesse baisse, l’incidence doit monter pour compenser.',svg:svg(660,290,
@@ -1086,18 +1094,18 @@ COURSES.push({id:'c04',n:'04',title:'Alignement et décollage',vol:'Vol 4 · PPL
  memo:{key:`Axe d’abord. Avant Vr : STOP. Après Vr : θ, compenser, check-list à 300 ft.`,f:[`Décollage : puissance → axe → paramètres → Vr → θ → compenser`,`Progression : 4 décollages`],p:[`Rotation brutale`,`Fixer les instruments avant Vr`,`Trop de consignes en même temps`],mv:['vr','vy','vfeTO']}});
 
 COURSES.push({id:'c05',n:'05',title:'Assiette – vitesse, assiette – trajectoire',vol:'Vol 4 · PPL CBT',dia:'pitchspeed',
- obj:`À puissance constante, maîtriser une vitesse ou une pente par l’intermédiaire de l’assiette.`,
+ obj:`Maîtriser la Vi ou la Vz par l’intermédiaire de l’assiette, à puissance constante.`,
  util:`Relations utilisées dans le contrôle des montées et des descentes. C’est le début du pilotage précis.`,
  rap:[`La compensation`,`Anémomètre et variomètre`,`Effets de θ sur Vi et sur la pente γ`],
  ideas:[[`L’assiette commande la vitesse`,`À W constante : moins d’assiette = plus de vitesse, plus d’assiette = moins de vitesse.`],[`L’assiette commande aussi la pente`,`Vérifiée au variomètre. Une pente se valide par la Vz.`],[`Pré-affichage`,`On calcule la variation d’assiette selon l’écart voulu, on l’affiche d’un coup, on stabilise, on compense, on vérifie.`],[`Ne pas courir après les aiguilles`,`On affiche, on attend, on lit. Précision visée : ± 5 kt, ± 200 ft/min.`]],
  stepsT:`Procédure de pré-affichage`,steps:[[`Déterminer la variation d’assiette`,`En fonction de l’écart de vitesse ou de Vz.`],[`Afficher l’assiette`,`Par rapport au RPB.`],[`Stabiliser`,`Attendre que Vi et Vz soient établies.`],[`Compenser`,`Annuler l’effort.`],[`Vérifier`,`Écart restant : corriger d’une demi-correction.`]],
  vals:['#Règle du cours','rule','#Points de repère','vs1','vy','vgl','vno'],
- ac:{pm:[`Les valeurs « 1° ≈ 5 kt » et « 1° ≈ 200 ft/min » sont celles de l’avion de référence du cours. À mesurer sur P-Mentor lors d’un vol.`],p2:[`Tableau de croisière AFM P2010 : 2 inHg de pression d’admission ≈ 8 kt de vitesse vraie. Cela confirme l’ordre de grandeur 5 % ≈ 5 kt.`]},
+ ac:{pm:[`CPTM P-Mentor §3.8 p. 107 : entre 60 et 120 kt, 1° d’assiette (1 cm au RPB) ≈ 5 à 10 kt ≈ 100 à 200 ft/min. Une pente de 3° à 100 kt se vérifie par une Vz de −500 ft/min.`],p2:[`Tableau de croisière AFM P2010 : 2 inHg de pression d’admission ≈ 8 kt de vitesse vraie. Cela confirme l’ordre de grandeur 5 % ≈ 5 kt.`]},
  cond:[[`Visibilité`,`> 10 km`],[`Plafond`,`> 2000 ft`],[`Turbulence`,`Faible`],[`Tranche d’altitude`,`2000 ft`],[`Secteur`,`Ne pas démarrer près d’une limite. La partie Vz se fait en descente : prévoir de la hauteur.`],[`Carburant`,`1 h + arrivée (15 min) + dégagement + réserve finale`]],
  ped:[[`Perception`,`Stabiliser suffisamment longtemps pour que l’élève analyse. N’oubliez pas le cas où Vi est contrôlée par θ : moteur réduit.`],[`Action`,`Ne pas refaire la perception : demander des Vi et guider le pré-affichage.`],[`Comportement élève`,`Volonté de réussir : tendance à courir après les aiguilles.`],[`Leadership`,`Être convaincant : l’élève doit constater que « ça marche ».`],[`Conscience de la situation`,`Risque de perte de conscience du temps et de l’espace.`]],
  sv:[`Sécurité visuelle avant tout changement de trajectoire`,`Risque de focalisation sur les instruments`],
  qa:[[`Qu’appelle-t-on pré-affichage ?`,`Afficher d’emblée l’assiette correspondant à l’écart voulu, sans attendre l’aiguille.`],[`À W constante, que devient Vi si on cabre ?`,`Elle diminue, puis se stabilise à une nouvelle valeur.`],[`Comment valide-t-on une pente ?`,`Par la Vz, au variomètre.`],[`Pourquoi faut-il stabiliser longtemps en perception ?`,`Pour que l’élève ait le temps d’analyser le lien θ – Vi – Vz.`]],
- memo:{key:`À W constante, θ commande Vi et Vz. Je calcule, j’affiche, je stabilise, je compense, je vérifie.`,f:[`Précision : ± 5 kt · ± 200 ft/min`,`Règle de cours : 1° ≈ 5 kt ≈ 200 ft/min (à valider sur l’avion)`],p:[`Courir après les aiguilles`,`Oublier le cas moteur réduit`,`Partir trop près d’une limite`],mv:['rule','vgl']}});
+ memo:{key:`À W constante, θ commande Vi et Vz. Je calcule, j’affiche, je stabilise, je compense, je vérifie.`,f:[`Précision : ± 5 kt · ± 200 ft/min`,`1° ≈ 5 à 10 kt ≈ 100 à 200 ft/min (CPTM p. 107)`],p:[`Courir après les aiguilles`,`Oublier le cas moteur réduit`,`Partir trop près d’une limite`],mv:['rule','vgl']}});
 
 COURSES.push({id:'c06',n:'06',title:'Relation puissance – vitesse – incidence',vol:'Vol 5 · PPL CBT',dia:'lift',
  obj:`Faire varier la vitesse en maintenant la trajectoire constante (palier) en adaptant l’assiette.`,
@@ -3321,6 +3329,7 @@ function bcCirc(){
 function tableauHtml(c,lite){
  if(c.id==='c02'&&typeof bcC02==='function')return bcC02(c);
  if(c.id==='c03'&&typeof bcC03==='function')return bcC03(c);
+ if(c.id==='c05'&&typeof bcC05==='function')return bcC05(c);
  const A=st.a&&AC[st.a],m=c.memo,k=K(st.a),F=TPMAP[c.id]?TPI[TPMAP[c.id][0]]:null,d=D[c.dia](st.a),X=BCX[c.id]||{};
  const head=`<header class="bch"><div><b class="bck">Briefing court · ${e(c.n)}</b><h3>${e(c.title)}</h3></div><div class="bct">${A?`<span class="tag ${st.a==='pm'?'afm':'calc'}">${e(A.name)}</span>`:'<span class="tag ref">Version générale</span>'}${F?`<span class="tag ref">${e(F.tp)}</span>`:''}${F?`<span class="tag ref">Vol ${e(F.d)}</span>`:''}</div></header>`;
  const top=`<div class="bctop"><div class="bcobj"><span>Objectif</span>${e(bcFirst(c.obj,260))}</div><div class="bckey"><span>À retenir</span>${e(m.key)}</div></div>`;
@@ -4153,6 +4162,41 @@ function c03Cours(c){const A=st.a&&AC[st.a],a=st.a||'pm';
   ${card('Erreurs fréquentes',`<ul class="tick">${c.memo.p.map(x=>`<li>${e(x)}</li>`).join('')}</ul>`)}
   ${cockpitHtml(c)}
   ${card('Conditions de réalisation',`<table class="val"><tbody>${c.cond.map(r=>`<tr><td style="width:36%;font-weight:600">${e(r[0])}</td><td>${e(r[1])}</td></tr>`).join('')}</tbody></table>`)}</section></div>`}
+
+/* Cours 05 « Assiette – vitesse, assiette – trajectoire » : briefing court demandé par Alexandre (30/11/2026).
+   Ordres de grandeur : CPTM P-Mentor Ed. 3, §3.8, p. 107 (1° ≈ 5 à 10 kt ≈ 100 à 200 ft/min entre 60 et 120 kt ; pente 3° à 100 kt → Vz −500 ft/min).
+   « En montée, la Vz est un paramètre subi » : briefing ENAC ASP n° 09B. */
+const C05VI=[
+ {t:'Palier en transit',th:0,lab:'θ de palier',vi:'Vi stable',vz:'Vz = 0',tr:0},
+ {t:'Montée',th:-2,lab:'θ +2°',vi:'Vi diminue',vz:'≈ 10 à 20 kt de moins',tr:-1},
+ {t:'Descente',th:3,lab:'θ −3°',vi:'Vi augmente',vz:'Vz ≈ −500 ft/min',tr:1}];
+const C05VZ=[
+ {t:'Palier en transit',th:0,lab:'θ de palier',vi:'Vz = 0',vz:'Vi stable',tr:0},
+ {t:'Descente',th:2,lab:'θ −2°',vi:'Vz augmente',vz:'≈ −200 à −400 ft/min',tr:1},
+ {t:'Palier',th:0,lab:'θ de palier',vi:'Vz = 0',vz:'retour au palier',tr:0},
+ {t:'Descente',th:3,lab:'θ −3°',vi:'Vz augmente',vz:'≈ −500 ft/min',tr:1}];
+function c05Mini(s,a){const r=s.th*4;
+ const path=s.tr===0?'M20 70 H200':s.tr<0?'M20 84 L200 50':'M20 52 L200 92';
+ return `<svg viewBox="0 0 220 120" role="img" aria-label="${s.t}, ${s.lab}"><line x1="10" y1="70" x2="210" y2="70" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 5"/><path d="${path}" stroke="var(--orange)" stroke-width="3" fill="none" stroke-linecap="round" opacity=".55"/>${plane(a,110,70,.42,r)}</svg>`}
+function c05Step(s,i,a,kind){const up=/augmente/.test(s.vi),down=/diminue/.test(s.vi);
+ return `<div class="c5s"><span class="c5n">${i+1}</span><b class="c5t">${e(s.t)}</b><figure class="c5f">${c05Mini(s,a)}</figure><div class="c5th">${e(s.lab)}</div><div class="c5vi ${up?'up':down?'dn':''}">${up?'▲ ':down?'▼ ':''}${e(s.vi)}</div><small>${e(s.vz)}</small><div class="c5tr">Je compense</div></div>`}
+function bcC05(c){const A=st.a&&AC[st.a],a=st.a||'pm';
+ const head=`<header class="bch"><div><b class="bck">Briefing court · ${e(c.n)}</b><h3>${e(c.title)}</h3></div><div class="bct">${A?`<span class="tag ${st.a==='pm'?'afm':'calc'}">${e(A.name)}</span>`:'<span class="tag ref">Version générale</span>'}</div></header>`;
+ const d=D.pitchspeed(st.a);
+ return `<div class="bcour b2 b3 c5">${head}
+ <section class="b3sec"><h4><i>1</i>Objectif</h4><div class="b2obj"><span>Objectif</span><p><b>Maîtriser la Vi ou la Vz par l’intermédiaire de l’assiette.</b><br>Toujours à <b>puissance constante</b>.</p></div></section>
+ <section class="b3sec"><h4><i>2</i>Rappels</h4>
+  <div class="card"><h3>L’assiette commande la vitesse et la pente</h3><figure class="bcfig">${d.svg}</figure><p class="b3k">θ = α + γ : à puissance constante, si je change l’assiette, je change la trajectoire et la vitesse.</p></div>
+  <div class="c5rap"><div><em>1°</em><span>d’assiette, soit 1 cm au RPB</span></div><i>≈</i><div><em>5 à 10 kt</em><span>de vitesse</span></div><i>≈</i><div><em>100 à 200 ft/min</em><span>de Vz</span></div></div>
+  <p class="c5src">Entre 60 et 120 kt. Une pente de 3° à 100 kt se vérifie par une Vz de −500 ft/min. CPTM P-Mentor §3.8, p. 107.</p>
+ </section>
+ <section class="b3sec"><h4><i>3</i>Exécution</h4>
+  <div class="card"><h3>Étude de la Vi à puissance constante</h3><div class="c5row">${C05VI.map((s,i)=>c05Step(s,i,a,'vi')).join('<i class="c3ar" aria-hidden="true">→</i>')}</div></div>
+  <div class="card"><h3>Étude de la Vz à puissance constante <small>en descente seulement</small></h3>
+   <div class="c5dang" role="note"><i aria-hidden="true">!</i><div><b>Jamais de Vz pilotée en montée.</b><p>Chercher une Vz en montée, c’est cabrer pour la tenir : la vitesse chute et l’avion va vers le <b>décrochage</b>. En montée, on pilote la vitesse ; la Vz est subie.</p><small>Consigne de l’instructeur · briefing ENAC ASP n° 09B : « en montée, la Vz est un paramètre subi ».</small></div></div>
+   <div class="c5row">${C05VZ.map((s,i)=>c05Step(s,i,a,'vz')).join('<i class="c3ar" aria-hidden="true">→</i>')}</div></div>
+  <div class="rulebox" role="note"><i aria-hidden="true">!</i><b>J’affiche l’assiette, j’attends que la Vi et la Vz soient stables, puis je compense.</b></div>
+ </section></div>`}
 
 /* Règle de navigation imprimable, échelle exacte 1/500 000 (1 NM = 3,704 mm). Modèle : règle SR-22 d'Alexandre (rapporteur, échelle de temps, échelle de distance, couloir de sécurité).
    Vitesses : P-Mentor 100 kt (CPTM P-Mentor Ed. 3, p. 210, TAS) ; P-2010 : 100 kt (CPTM P-2010, p. 50 et 53, "À confirmer"), modifiable. */
