@@ -5164,7 +5164,7 @@ function p2Levers(c){if(!c||P2LEV_C.indexOf(c.id)<0)return '';
 /* ===== Phase de relecture (TRANSITOIRE) =====
    Pour retirer tout ce module à la publication finale : RV_ON=false, ou supprimer review.js de build.sh/test.js
    et les lignes marquées "rv" dans app.js. */
-const RV_ON=true;
+const RV_ON=false; /* relecture terminée (30/11/2026) : module désactivé, seul l’avertissement d’ouverture reste */
 const RV_PEOPLE={ax:{n:'Alexandre',i:'A',col:'#6C4DD8'},mt:{n:'Mathéo',i:'M',col:'#0B7F69'},gl:{n:'Gilles',i:'G',col:'#C2255C'}};
 /* Répartition des cours (décidée par Alexandre le 20/11/2026). Tout cours non listé ici : Alexandre. */
 const RV_OWN={c07:'mt',c10:'mt',c13:'mt',c19:'mt',c28:'mt',c36:'mt',
@@ -5198,9 +5198,9 @@ function rvSideHtml(){if(!RV_ON)return '';const mine=RV.me?COURSES.filter(x=>rvI
 /* ---------- avertissement d'ouverture ---------- */
 function rvDiscHtml(){return `<div class="rvov" id="rvov" role="dialog" aria-modal="true" aria-labelledby="rvovt"><div class="rvdlg"><div class="rvk">Avant de commencer</div><h2 id="rvovt">Outil d’aide à la formation — pas un document officiel</h2>
  <p><b>Briefings FI Mermoz</b> est une application d’aide pour les instructeurs et les élèves pilotes. Elle <b>ne remplace en aucun cas la lecture</b> du CPTM (P-Mentor Ed. 3, P-2010), de l’AFM et du QRH de l’avion, du Training Programme, de l’OM et des autres documents officiels de l’ATO Mermoz Academy.</p>
- <ul><li>En cas de doute ou de différence, <b>seuls les documents officiels font foi</b>.</li><li>Les valeurs et schémas sont tirés en priorité du CPTM ; la source (document, section, page) est indiquée. Une pastille <span class="vt syn">À confirmer</span> signale une information non vérifiée.</li><li>Cette version est <b>en cours de relecture</b> par les instructeurs stagiaires : elle peut contenir des erreurs. Signalez-les dans les remarques de chaque cours.</li><li>Aucun contenu de cette application n’est une autorisation de vol ni une instruction opérationnelle.</li></ul>
+ <ul><li>En cas de doute ou de différence, <b>seuls les documents officiels font foi</b>.</li><li>Les valeurs et schémas sont tirés en priorité du CPTM ; la source (document, section, page) est indiquée. Une pastille <span class="vt syn">À confirmer</span> signale une information non vérifiée.</li><li>Elle peut contenir des erreurs : en cas de doute, reportez-vous au document officiel cité.</li><li>Aucun contenu de cette application n’est une autorisation de vol ni une instruction opérationnelle.</li></ul>
  <button class="pri" data-rv="ok" id="rvok">J’ai compris</button></div></div>`}
-function rvDisc(force){if(!RV_ON)return;try{if(!force&&sessionStorage.getItem('mfi_ok')==='1')return;if(document.getElementById('rvov'))return;document.body.insertAdjacentHTML('beforeend',rvDiscHtml());const b=document.getElementById('rvok');b&&b.focus()}catch(_){}}
+function rvDisc(force){try{if(!force&&sessionStorage.getItem('mfi_ok')==='1')return;if(document.getElementById('rvov'))return;document.body.insertAdjacentHTML('beforeend',rvDiscHtml());const b=document.getElementById('rvok');b&&b.focus()}catch(_){}}
 
 /* ---------- panneau de remarques d'un cours ---------- */
 function rvPages(c){return ['Tout le cours',...pgOf(c).map((k,i)=>(c.pgt&&c.pgt[i])||PAGES[k]).filter(t=>!/instructeur|P[ée]dagogie/i.test(t)||true)]}
@@ -5294,6 +5294,11 @@ document.addEventListener('change',ev=>{const t=ev.target;if(!t||!t.dataset)retu
 document.addEventListener('paste',ev=>{const t=ev.target;if(!t||!t.dataset||t.dataset.rvf!=='tx')return;const fs=[...(ev.clipboardData&&ev.clipboardData.files||[])].filter(f=>/^image\//.test(f.type));if(fs.length){ev.preventDefault();rvImg(fs)}});
 }
 
+/* Avertissement d’ouverture : reste actif même sans la relecture */
+if(!RV_ON&&typeof document!=='undefined'&&document.addEventListener){document.addEventListener('click',ev=>{const t=ev.target&&ev.target.closest?ev.target.closest('[data-rv]'):null;if(!t)return;
+ if(t.dataset.rv==='ok'){try{sessionStorage.setItem('mfi_ok','1')}catch(_){}const o=document.getElementById('rvov');o&&o.remove();return}
+ if(t.dataset.rv==='disc'){rvDisc(true)}})}
+
 /* Dans l’artifact (cadre étroit sur téléphone), reproduire la mise en page du site : disposition « bureau » de 980 px réduite à la largeur de l’écran, comme Safari le fait sur le site. Hors cadre (site, fichier local) : rien ne change. */
 (function(){try{if(window.self===window.top)return;const W=980;let done=false;
  function sheets(){for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules}catch(x){continue}
@@ -5377,10 +5382,10 @@ function renderCore(){
  $('#nav').innerHTML=navHtml();
  const acb=['pm','p2'].map(k=>`<button class="actab" data-ac="${k}" aria-pressed="${st.a===k}"><i></i>${AC[k].name}</button>`).join('');
  const p=st.p;
- $('#main').innerHTML=`<div class="wrap">${c.id==='c01'?wxBanner():''}<header class="chead"><div><div class="kick">Briefing ${e(c.n)}</div><h1>${e(c.title)}</h1><div class="volrow">${volChips(c)}</div>${cptmChips(c)?`<div class="crefs">${cptmChips(c)}</div>`:''}</div><div class="actabs" role="group" aria-label="Choisir l’avion">${acb}</div></header>
+ $('#main').innerHTML=`<div class="wrap"><header class="chead"><div><div class="kick">Briefing ${e(c.n)}</div><h1>${e(c.title)}</h1><div class="volrow">${volChips(c)}</div>${cptmChips(c)?`<div class="crefs">${cptmChips(c)}</div>`:''}</div><div class="actabs" role="group" aria-label="Choisir l’avion">${acb}</div></header>
  <p class="mode">${st.a?`Version <b>${e(AC[st.a].name)}</b> : valeurs et dessins de l’avion. Touchez à nouveau l’onglet pour revenir à la version générale.`:`Version <b>générale</b>, sans valeur chiffrée. Choisissez P-Mentor ou P-2010 pour adapter le cours.`}</p>
  <nav class="steps" role="tablist" aria-label="Pages du briefing">${pgOf(c).map((k,i)=>{const t=(c.pgt&&c.pgt[i])||PAGES[k];return `<button role="tab" data-p="${i}" aria-selected="${i===p}" class="${k===7?'memo':k===INST?'inst':''}">${k===INST?lockSvg+' '+t+' · instructeur':(i+1)+' · '+t}</button>`}).join('')}</nav>
- <section class="page" aria-live="polite">${pageHtml(c,pgOf(c)[p])}</section>
+ <section class="page" aria-live="polite">${pgOf(c)[p]===203?wxBanner():''}${pageHtml(c,pgOf(c)[p])}</section>
  <div class="nav2"><button data-nav="-1" ${p===0?'disabled':''}>← Précédent</button><button class="pri" data-nav="1" ${p===lastOf(c)?'disabled':''}>Suivant →</button></div></div>`;
  $('#main').scrollTop=0;
  if(typeof initAnims==='function')initAnims();
