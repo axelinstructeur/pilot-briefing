@@ -406,6 +406,10 @@ tr.hr td:first-child{background:#FFD9DB;box-shadow:inset 5px 0 #D8262E}tr.ho td:
 .cfig{margin:0 0 12px;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}.cfig img{display:block;width:100%;height:auto;cursor:zoom-in}.cfig figcaption{padding:8px 12px;font-size:13px;color:var(--ink2,#4a5568);border-top:1px solid var(--line);background:var(--panel)}.cfig.zm{position:fixed;inset:0;z-index:999;margin:0;border-radius:0;display:grid;grid-template-rows:1fr auto;background:rgba(10,20,40,.94)}.cfig.zm img{width:100%;height:100%;object-fit:contain;background:transparent;cursor:zoom-out}.cfig.zm figcaption{color:#fff;background:transparent;border:0;text-align:center}.cfc img{max-height:260px;object-fit:contain}@media print{.cfig.zm{position:static}}
 
 .c6lvimg{display:block;width:100%;max-width:760px;margin:0 auto;border-radius:12px}.c6rt{margin:14px 0 6px;font:800 15px var(--f-d)}.c6rap small{color:var(--muted);font-size:12px}.c6lvs{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}.c6lv{flex:1 1 220px;max-width:300px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.c6lv b{font:800 20px var(--f-d);letter-spacing:.04em}.c6lv span{font-size:13px;color:var(--muted);font-weight:700}.c6lv img{width:100%;border-radius:12px;border:1.5px solid var(--line)}.c6lv p{margin:4px 0 0;font-weight:800;font-size:15px}
+.spdm{cursor:pointer;outline:none}.spdm text{transition:fill .15s}.spdm line{transition:stroke .15s}
+.spdwrap.spdon .spdm:not(.on){opacity:.45}.spdm.on text{fill:#E8892F!important;font-size:13.5px}.spdm.on line,.spdm.on path{stroke:#E8892F!important;stroke-width:3!important}
+.spdi{cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s,opacity .15s;outline:none}
+.spdwrap.spdon .spdi:not(.on){opacity:.5}.spdi.on{border-color:#E8892F!important;box-shadow:0 0 0 3px rgba(232,137,47,.25),0 6px 16px rgba(0,0,0,.08);transform:translateX(-4px)}
 /* ===== relecture (transitoire) ===== */
 .rvd{flex:none;margin-left:auto;width:20px;height:20px;border-radius:50%;color:#fff;font:700 11px/20px var(--f-b);text-align:center}
 .rvn{flex:none;min-width:20px;padding:0 6px;border-radius:10px;background:var(--orange);color:#0C2340;font:700 11px/20px var(--f-b);text-align:center}
@@ -2323,7 +2327,7 @@ function spdBar(k){ // bande de vitesse verticale, comme sur le PFD : vitesses c
  const band=(a,b2,c,x,ww)=>`<rect x="${x}" y="${Y(b2)}" width="${ww}" height="${Y(a)-Y(b2)}" fill="${c}"/>`;
  const mk=[['VNE',s.vne,1],['VNO',s.vno,1],['VA',num(s.va),0],['VFE',s.vfeW,1],['Vy',num(s.vy),0],['Vx',num(s.vx),0],['Vs1',s.vs1,1],['Vs0',s.vs0,1]].filter(m=>!isNaN(m[1]));
  // étiquettes à gauche, écartées pour ne pas se chevaucher
- let last=-99;const lab=mk.map(m=>[m,Y(m[1])]).sort((p,q)=>p[1]-q[1]).map(([m,y])=>{const ly=Math.max(y,last+17);last=ly;return `<line x1="${x0-4}" x2="${x0+w}" y1="${y}" y2="${y}" stroke="#0C2340" stroke-width="${m[2]?2:1.2}" ${m[2]?'':'stroke-dasharray="3 2"'}/><path d="M${x0-4} ${y}L${x0-10} ${ly}" stroke="#0C2340" stroke-width="1" fill="none"/><text x="${x0-12}" y="${ly+4}" text-anchor="end" style="font:800 12px var(--f-b);fill:var(--ink)">${m[0]} <tspan style="font-weight:600">${m[1]}</tspan></text>`}).join('');
+ let last=-99;const lab=mk.map(m=>[m,Y(m[1])]).sort((p,q)=>p[1]-q[1]).map(([m,y])=>{const ly=Math.max(y,last+17);last=ly;return `<g class="spdm" data-sp="${m[0]}" tabindex="0"><rect x="0" y="${Math.min(y,ly)-9}" width="${x0+w}" height="${Math.abs(ly-y)+16}" fill="transparent"/><line x1="${x0-4}" x2="${x0+w}" y1="${y}" y2="${y}" stroke="#0C2340" stroke-width="${m[2]?2:1.2}" ${m[2]?'':'stroke-dasharray="3 2"'}/><path d="M${x0-4} ${y}L${x0-10} ${ly}" stroke="#0C2340" stroke-width="1" fill="none"/><text x="${x0-12}" y="${ly+4}" text-anchor="end" style="font:800 12px var(--f-b);fill:var(--ink)">${m[0]} <tspan style="font-weight:600">${m[1]}</tspan></text></g>`}).join('');
  return `<svg viewBox="0 0 150 ${H}" role="img" aria-label="Bande de vitesse verticale, arcs de l’anémomètre" class="spdtape">
  <rect x="${x0}" y="${T}" width="${w}" height="${B-T}" fill="#1B2A44" rx="3"/>
  ${band(s.vs1,s.vno,'#2E9E5B',x0+10,w-10)}${band(s.vno,s.vne,'#E8B100',x0+10,w-10)}${band(s.vs0,s.vfeW,'#FFFFFF',x0+2,7)}
@@ -2334,8 +2338,19 @@ function spdHtml(k){
  const L=[...SPD_TXT].sort((a,b)=>(isNaN(sortV[b[0]])?-1:sortV[b[0]])-(isNaN(sortV[a[0]])?-1:sortV[a[0]]));
  return `<div class="card"><h3>Lexique des vitesses, pour bien démarrer</h3><p class="theointro" style="margin:0 0 8px">Toutes les vitesses sont en nœuds (kt) lus à l’anémomètre : on parle de vitesse indiquée (KIAS). La bande à gauche se lit comme celle du PFD : les vitesses augmentent vers le haut.</p>
  <div class="spdwrap"><div class="spdside">${spdBar(k)}<p class="spdlg"><span style="--c:#fff">volets sortis</span><span style="--c:#2E9E5B">normal</span><span style="--c:#E8B100">air calme seulement</span><span style="--c:#D8262E">maximum</span></p></div>
- <div class="spdl spdv">${L.map(t=>`<div class="spdi"><div class="spdh"><b>${t[0]}</b><span>${t[1]}</span><em>${e(String(val[t[0]]))}${/^\d/.test(String(val[t[0]]))?' kt':''}</em></div><p>${t[2]}</p></div>`).join('')}</div></div>
+ <div class="spdl spdv">${L.map(t=>`<div class="spdi" data-sp="${t[0]}" tabindex="0"><div class="spdh"><b>${t[0]}</b><span>${t[1]}</span><em>${e(String(val[t[0]]))}${/^\d/.test(String(val[t[0]]))?' kt':''}</em></div><p>${t[2]}</p></div>`).join('')}</div></div>
  <p class="src" style="color:var(--muted);font-size:13px;margin:8px 0 0">Les arcs de la bande sont calculés à partir de ces valeurs. Sur l’avion, les marquages réels de l’anémomètre font foi.</p></div>`}
+
+/* Bande de vitesse ↔ définitions : survoler (ou toucher) une vitesse d’un côté met en lumière l’autre */
+if(typeof document!=='undefined'&&document.addEventListener){(()=>{
+ const set=(el,on)=>{const w=el&&el.closest&&el.closest('.spdwrap');if(!w)return;w.querySelectorAll('[data-sp].on').forEach(x=>x.classList.remove('on'));if(on){w.classList.add('spdon');w.querySelectorAll(`[data-sp="${el.dataset.sp}"]`).forEach(x=>x.classList.add('on'))}else w.classList.remove('spdon')};
+ const hit=ev=>ev.target&&ev.target.closest?ev.target.closest('.spdwrap [data-sp]'):null;
+ document.addEventListener('mouseover',ev=>{const t=hit(ev);if(t)set(t,true)});
+ document.addEventListener('mouseout',ev=>{const t=hit(ev);if(t&&!(ev.relatedTarget&&t.contains(ev.relatedTarget)))set(t,false)});
+ document.addEventListener('focusin',ev=>{const t=hit(ev);if(t)set(t,true)});
+ document.addEventListener('focusout',ev=>{const t=hit(ev);if(t)set(t,false)});
+ document.addEventListener('click',ev=>{const t=hit(ev);if(!t)return;const was=t.classList.contains('on');set(t,!was);if(!was){const w=t.closest('.spdwrap'),o=[...w.querySelectorAll(`[data-sp="${t.dataset.sp}"]`)].find(x=>x!==t&&x.classList.contains('spdi'));if(o&&o.scrollIntoView&&window.innerWidth<760)o.scrollIntoView({behavior:'smooth',block:'nearest'})}});
+})()}
 
 /* ---- Quiz : [question, [choix], bonne réponse, explication] ---- */
 
@@ -4183,8 +4198,8 @@ function c03Cours(c){const A=st.a&&AC[st.a],a=st.a||'pm';
    « En montée, la Vz est un paramètre subi » : briefing ENAC ASP n° 09B. */
 const C05VI=[
  {t:'Palier en transit',th:0,lab:'θ de palier',vi:'Vi stable',vz:'Vz = 0',tr:0},
- {t:'Montée',th:-2,lab:'θ +2°',vi:'Vi diminue',vz:'≈ 10 à 20 kt de moins',tr:-1},
- {t:'Descente',th:3,lab:'θ −3°',vi:'Vi augmente',vz:'Vz ≈ −500 ft/min',tr:1}];
+ {t:'Montée',th:-2,lab:'θ +2°',vi:'Vi diminue',vz:'≈ 10 kt de moins (5 kt par degré)',tr:-1},
+ {t:'Descente',th:3,lab:'θ −3°',vi:'Vi augmente',vz:'≈ 15 kt de plus (5 kt par degré)',tr:1}];
 const C05VZ=[
  {t:'Palier en transit',th:0,lab:'θ de palier',vi:'Vz = 0',vz:'Vi stable',tr:0},
  {t:'Descente',th:2,lab:'θ −2°',vi:'Vz augmente',vz:'≈ −200 à −400 ft/min',tr:1},
