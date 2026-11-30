@@ -3670,7 +3670,7 @@ function briefHtml(){
  <p class="bfr"><b>Briefing passager</b></p><ul class="bfl bfr"><li><b>Équipement</b> : gilet de sauvetage, ceinture, casque, etc.</li><li><b>Procédure d’urgence</b> : évacuation au sol, respect du débattement des commandes</li></ul>
  <div class="dccta"><div><b>Data card du vol</b><span>Exercices du vol, fréquences, régimes, vitesses, NOTAM et débriefing : à imprimer en A4 et plier en deux.</span></div><button class="pri" data-dc="1">Voir la data card</button></div>
 </div>`;
- return `<div class="card hero"><h3>Choisir le vol du jour</h3><p class="big2">Touchez un vol : la partie « Exercices » du briefing se remplit seule.</p>${sel}</div>${typeof wxBanner==="function"?wxBanner():""}${canvas}${typeof dcModal==='function'?dcModal():''}`}
+ return `<div class="card hero"><h3>Choisir le vol du jour</h3><p class="big2">Touchez un vol : la partie « Exercices » du briefing se remplit seule.</p>${sel}</div>${typeof wxBanner==="function"&&st.c!=='c01'?wxBanner():""}${canvas}${typeof dcModal==='function'?dcModal():''}`}
 
 /* ===== Data card du vol (A4 paysage, pliée en deux) =====
    Moitié gauche : la data card de l'instructeur (modèle P2010 fourni par Alexandre), adaptée à l'avion et au vol choisi.
@@ -4239,24 +4239,24 @@ function c06Plane(a,th,pt){const g=C06AX[a]||C06AX.pm,s=1.25,dx=g.n[0]-g.t[0],dy
  const phi=Math.atan2(dy,dx)*180/Math.PI,r=-th-phi,rr=r*Math.PI/180;
  const N=pt(th,s*len+18),x=N[0]-s*(g.n[0]*Math.cos(rr)-g.n[1]*Math.sin(rr)),y=N[1]-s*(g.n[0]*Math.sin(rr)+g.n[1]*Math.cos(rr));
  return plane(a,x,y,s,r)}
-function c06Fig(a){const W=850,H=330,vx=60,vy=272,th=14,ga=5,L=670,rad=d=>d*Math.PI/180;
+function c06Fig(a){const W=930,H=330,vx=60,vy=272,th=14,ga=5,L=670,rad=d=>d*Math.PI/180;
  const pt=(d,l)=>[vx+l*Math.cos(rad(d)),vy-l*Math.sin(rad(d))];
  const cols=['#2F6FD0','#D8262E','#1E8E5A'];
  const arc=(d1,d2,r,col)=>{const p1=pt(d1,r),p2=pt(d2,r);return `<path d="M${p1[0].toFixed(1)} ${p1[1].toFixed(1)} A${r} ${r} 0 0 0 ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}" fill="none" stroke="${col}" stroke-width="3.4" marker-start="url(#c6a${col.slice(1)})" marker-end="url(#c6a${col.slice(1)})"/>`};
  const lab=(d,r,t,col,dx)=>{const p=pt(d,r);return `<text x="${(p[0]+(dx||10)).toFixed(0)}" y="${(p[1]+6).toFixed(0)}" style="font:800 17px var(--f-d);fill:${col}">${t}</text>`};
  const mk=`<defs>${cols.map(c=>`<marker id="c6a${c.slice(1)}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="${c}"/></marker>`).join('')}<marker id="c6wind" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="var(--ink)"/></marker></defs>`;
- const ax=pt(th,L),tr=pt(ga,L),pc=pt(th,150),mid=pt(th,330),tm=pt(ga,330);
- const w1=[W-20,44],w2=[w1[0]-120*Math.cos(rad(ga)),w1[1]+120*Math.sin(rad(ga))];
+ const ax=pt(th,L),tr=pt(ga,L+190),pc=pt(th,150),mid=pt(th,330),tm=pt(ga,590);
+ const w1=pt(ga,855),w2=pt(ga,730),wl=pt(ga,792);
  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Assiette, pente et incidence : l’assiette est la somme de l’incidence et de la pente">${mk}
  <line x1="20" y1="${vy}" x2="${W-10}" y2="${vy}" stroke="#7A5A3A" stroke-width="2.5"/><text x="${W-14}" y="${vy+22}" text-anchor="end" style="font:700 13px var(--f-b);fill:var(--ink)">plan horizontal</text>
- <line x1="${vx}" y1="${vy}" x2="${tr[0].toFixed(1)}" y2="${tr[1].toFixed(1)}" stroke="var(--ink)" stroke-width="3" stroke-dasharray="3 7" stroke-linecap="round"/><text transform="translate(${tm[0].toFixed(0)} ${(tm[1]+20).toFixed(0)}) rotate(${-ga})" text-anchor="middle" style="font:700 14px var(--f-b);fill:var(--ink)">trajectoire</text>
+ <line x1="${vx}" y1="${vy}" x2="${tr[0].toFixed(1)}" y2="${tr[1].toFixed(1)}" stroke="var(--ink)" stroke-width="3" stroke-dasharray="3 7" stroke-linecap="round"/><text transform="translate(${tm[0].toFixed(0)} ${(tm[1]-9).toFixed(0)}) rotate(${-ga})" text-anchor="middle" style="font:700 14px var(--f-b);fill:var(--ink)">trajectoire</text>
 
  ${c06Plane(a,th,pt)}
  <line x1="${vx}" y1="${vy}" x2="${ax[0].toFixed(1)}" y2="${ax[1].toFixed(1)}" stroke="${cols[0]}" stroke-width="2.8"/><text transform="translate(${mid[0].toFixed(0)} ${(mid[1]-10).toFixed(0)}) rotate(${-th})" text-anchor="middle" style="font:700 14px var(--f-b);fill:${cols[0]}">axe longitudinal</text>
  ${arc(0,ga,500,cols[2])}${lab(ga/2,500,'pente γ',cols[2])}
  ${arc(ga,th,430,cols[1])}${lab((ga+th)/2,430,'incidence α',cols[1],12)}
- ${arc(0,th,640,cols[0])}${lab(th*0.5,640,'assiette θ',cols[0],14)}
- <line x1="${w1[0]}" y1="${w1[1]}" x2="${w2[0].toFixed(1)}" y2="${w2[1].toFixed(1)}" stroke="var(--ink)" stroke-width="2.6" marker-end="url(#c6wind)"/><text x="${w1[0]}" y="${w1[1]-10}" text-anchor="end" style="font:700 13px var(--f-b);fill:var(--ink)">vent relatif</text>
+ ${arc(0,th,640,cols[0])}${lab(th*0.82,640,'assiette θ',cols[0],14)}
+ <line x1="${w1[0].toFixed(1)}" y1="${w1[1].toFixed(1)}" x2="${w2[0].toFixed(1)}" y2="${w2[1].toFixed(1)}" stroke="var(--ink)" stroke-width="3.2" marker-end="url(#c6wind)"/><text transform="translate(${wl[0].toFixed(0)} ${(wl[1]+19).toFixed(0)}) rotate(${-ga})" text-anchor="middle" style="font:700 13px var(--f-b);fill:var(--ink)">vent relatif</text>
  <text x="${W/2}" y="${H-6}" text-anchor="middle" style="font:800 18px var(--f-d);fill:var(--ink)">θ = α + γ   ·   en palier γ = 0 donc θ = α</text></svg>`}
 /* Ordre des manettes : augmenter de droite à gauche, réduire de gauche à droite (CPTM P-Mentor p. 90) */
 function c06Levers(a){const P2=a!=='pm';
@@ -5370,14 +5370,14 @@ function renderCore(){
  if(c.rev){$('#nav').innerHTML=navHtml();$('#main').innerHTML=`<div class="wrap"><header class="chead"><div><div class="kick">Phase de relecture · transitoire</div><h1>${e(c.title)}</h1><div class="vol">Toutes les remarques, triées par cours</div></div></header><div id="rvsyn">${rvSynHtml()}</div></div>`;$('#main').scrollTop=0;document.title='Briefings FI Mermoz';return}
  if(c.prog){const sc=$('#main').scrollTop;$('#nav').innerHTML=navHtml();$('#main').innerHTML=`<div class="wrap"><header class="chead"><div><div class="kick">Élève et instructeur</div><h1>${e(c.title)}</h1><div class="vol">Training Programme ATPI Ed. 3 Rev. 0 · applicable au 01/09/2024</div></div></header>${progHtml()}</div>`;$('#main').scrollTop=st.keepScroll?sc:0;st.keepScroll=false;document.title='Briefings FI Mermoz';return}
  if(c.brief){const sc=$('#main').scrollTop;$('#nav').innerHTML=navHtml();$('#main').innerHTML=`<div class="wrap"><header class="chead"><div><div class="kick">Avant le vol 1 · ${c.dcard?'data card':'briefing'}</div><h1>${e(c.title)}</h1><div class="vol">${e(c.vol)}</div></div></header>${c.dcard?dcPage():briefHtml()}</div>`;$('#main').scrollTop=st.keepScroll?sc:0;st.keepScroll=false;document.title='Briefings FI Mermoz';return}
- if(c.prep){const sc=$('#main').scrollTop;$('#nav').innerHTML=navHtml();$('#main').innerHTML=`<div class="wrap"><header class="chead"><div><div class="kick">Avant le vol 1 · chronologie</div><h1>${e(c.title)}</h1><div class="vol">${e(c.vol)}</div></div></header>${prepHtml()}</div>`;$('#main').scrollTop=st.keepScroll?sc:0;st.keepScroll=false;document.title='Briefings FI Mermoz';return}
+ if(c.prep){const sc=$('#main').scrollTop;$('#nav').innerHTML=navHtml();$('#main').innerHTML=`<div class="wrap">${wxBanner()}<header class="chead"><div><div class="kick">Avant le vol 1 · chronologie</div><h1>${e(c.title)}</h1><div class="vol">${e(c.vol)}</div></div></header>${prepHtml()}</div>`;$('#main').scrollTop=st.keepScroll?sc:0;st.keepScroll=false;document.title='Briefings FI Mermoz';return}
  if(c.flow||c.tour){const sc=$('#main').scrollTop;$('#nav').innerHTML=navHtml();const tg=`<div class="actog">${['pm','p2'].map(k=>`<button class="actab" data-ac="${k}" aria-pressed="${(st.a||'pm')===k}"><i></i>${AC[k].name}</button>`).join('')}</div>`;$('#main').innerHTML=`<div class="wrap"><header class="chead"><div><div class="kick">${c.flow?'Après le socle de connaissances':'Avant le vol 1'}</div><h1>${e(c.title)}</h1><div class="vol">${e(c.vol)}</div></div>${tg}</header>${c.flow?flowHtml():tourHtml()}</div>`;$('#main').scrollTop=st.keepScroll?sc:0;st.keepScroll=false;document.title='Briefings FI Mermoz';return}
  if(c.home){$('#nav').innerHTML=navHtml();$('#main').innerHTML=`<div class="wrap">${wxBanner()}<header class="chead"><div><div class="kick">Mermoz Academy · Tours / Nîmes / Orly-Rungis</div><h1>Briefings FI Mermoz</h1><div class="vol">Instructeurs et élèves pilotes</div></div></header>${accueilHtml()}</div>`;$('#main').scrollTop=0;document.title='Briefings FI Mermoz';return}
  if(c.solo){$('#nav').innerHTML=navHtml();$('#main').innerHTML=`<div class="wrap"><header class="chead"><div><div class="kick">Avant le briefing 01</div><h1>${e(c.title)}</h1><div class="vol">${e(c.vol)}</div></div></header>${socleHtml()}</div>`;$('#main').scrollTop=0;document.title='Briefings FI Mermoz';return}
  $('#nav').innerHTML=navHtml();
  const acb=['pm','p2'].map(k=>`<button class="actab" data-ac="${k}" aria-pressed="${st.a===k}"><i></i>${AC[k].name}</button>`).join('');
  const p=st.p;
- $('#main').innerHTML=`<div class="wrap">${wxBanner()}<header class="chead"><div><div class="kick">Briefing ${e(c.n)}</div><h1>${e(c.title)}</h1><div class="volrow">${volChips(c)}</div>${cptmChips(c)?`<div class="crefs">${cptmChips(c)}</div>`:''}</div><div class="actabs" role="group" aria-label="Choisir l’avion">${acb}</div></header>
+ $('#main').innerHTML=`<div class="wrap">${c.id==='c01'?wxBanner():''}<header class="chead"><div><div class="kick">Briefing ${e(c.n)}</div><h1>${e(c.title)}</h1><div class="volrow">${volChips(c)}</div>${cptmChips(c)?`<div class="crefs">${cptmChips(c)}</div>`:''}</div><div class="actabs" role="group" aria-label="Choisir l’avion">${acb}</div></header>
  <p class="mode">${st.a?`Version <b>${e(AC[st.a].name)}</b> : valeurs et dessins de l’avion. Touchez à nouveau l’onglet pour revenir à la version générale.`:`Version <b>générale</b>, sans valeur chiffrée. Choisissez P-Mentor ou P-2010 pour adapter le cours.`}</p>
  <nav class="steps" role="tablist" aria-label="Pages du briefing">${pgOf(c).map((k,i)=>{const t=(c.pgt&&c.pgt[i])||PAGES[k];return `<button role="tab" data-p="${i}" aria-selected="${i===p}" class="${k===7?'memo':k===INST?'inst':''}">${k===INST?lockSvg+' '+t+' · instructeur':(i+1)+' · '+t}</button>`}).join('')}</nav>
  <section class="page" aria-live="polite">${pageHtml(c,pgOf(c)[p])}</section>
