@@ -429,6 +429,22 @@ tr.hr td:first-child{background:#FFD9DB;box-shadow:inset 5px 0 #D8262E}tr.ho td:
 .b3sec:first-of-type{--sec:#E2312F}
 .b3sec>h4{color:var(--ink)!important;font-size:24px!important}
 .b3sec>h4 i{background:var(--sec,#2F7DE1)!important;width:36px!important;height:36px!important;line-height:36px!important;font-size:18px!important}
+.nhome button,.ntool .nth{font:700 14.5px var(--f-b)}
+.nmi{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+.nhome{list-style:none;margin:6px 0 10px}
+.ntool{list-style:none;margin:8px 0;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);overflow:hidden}
+.ntool.cur{border-color:rgba(47,125,225,.45)}
+.ntool .nth{min-height:52px;padding:10px 12px;gap:12px}
+.ntic{width:32px;height:32px;flex:none;padding:6px;box-sizing:border-box;border-radius:9px;background:rgba(47,125,225,.18);fill:none;stroke:#8EC1FF;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ntool[data-g="soc"] .ntic{background:rgba(30,142,90,.2);stroke:#7FD9A8}.ntool[data-g="pre"] .ntic{background:rgba(217,139,26,.2);stroke:#F3C27A}
+.ntt{flex:1;letter-spacing:.02em}
+.ntn{font:700 11px var(--f-b);padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.08);color:var(--side-mut)}
+.ntch{width:16px;height:16px;fill:none;stroke:var(--side-mut);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.ntool.open .ntch{transform:rotate(90deg)}
+.ntool .nsub{list-style:none;margin:0;padding:0 6px 6px;display:none}.ntool.open .nsub{display:block}
+.ntool .nsub button{min-height:40px;padding:8px 10px;font-size:14px}
+.ntool .nsub .no{min-width:34px;font:800 12px var(--f-d)}
+@media (max-width:760px){.ntool,.nhome{display:contents}.ntool .nth{display:none}.ntool .nsub{display:contents!important}.ntool .nsub li{display:block}}
 /* ===== relecture (transitoire) ===== */
 .rvd{flex:none;margin-left:auto;width:20px;height:20px;border-radius:50%;color:#fff;font:700 11px/20px var(--f-b);text-align:center}
 .rvn{flex:none;min-width:20px;padding:0 6px;border-radius:10px;background:var(--orange);color:#0C2340;font:700 11px/20px var(--f-b);text-align:center}
@@ -5442,7 +5458,30 @@ function pageHtmlBase(c,i){
 }
 const NAVG={c00:'Pour commencer',flow:'Avant le vol',prog:'Programme',c02:'Briefings par leçon',rem:'Relecture (transitoire)'};
 const navSoc=()=>`<li class="ngrp" aria-hidden="true">Connaissances</li>`+SOC_MENU.map(m=>`<li><button data-c="c00" data-sp="${m[1]}" aria-current="${st.c==='c00'&&st.p===m[1]}"><span class="tt">${e(m[0])}</span></button></li>`).join('');
-const navHtml=()=>COURSES.filter(x=>rvKeep(x)).map(x=>x.solo?navSoc():x.home?`<li><button data-c="home" aria-current="${st.c==='home'}"><span class="tt">Accueil</span></button></li>`:`${NAVG[x.id]&&!(RV.full&&RV.me)?`<li class="ngrp" aria-hidden="true">${NAVG[x.id]}</li>`:''}<li><button data-c="${x.id}" aria-current="${x.id===st.c}"><span class="no">${e(x.n)}</span><span class="tt">${e(x.title)}${TPMAP[x.id]?`<small>Vol ${e(TPMAP[x.id].slice(0,2).map(flShort).join(' · ')+(TPMAP[x.id].length>2?' …':''))}</small>`:''}</span>${rvNavTag(x)}</button></li>`).join('');
+/* Barre latérale « boîte à outils » : Accueil + 3 groupes repliables (Connaissances, Avant le vol, Cours) */
+const NIC={home:'<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',
+ book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/>',
+ check:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3h6v3H9zM8.5 12l2 2 4-4M8.5 17h7"/>',
+ plane:'<path d="M2 13.5 10 12l4-8h2l-1.5 8.5L21 12l1 1.5-7.5 2L16 21h-2l-4-5.5-8-.5z"/>',
+ prog:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ chev:'<path d="m9 6 6 6-6 6"/>',
+ runway:'<path d="M9 21 10.5 3h3L15 21M12 6v2M12 11v2M12 16v2"/>',cloud:'<path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.5A3.3 3.3 0 0 0 7 18z"/>',
+ fuel:'<path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M4 21h12M7 8h6M15 10h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V9l-3-3"/>',
+ bolt:'<path d="M13 2 5 13h6l-1 9 8-11h-6z"/>',map:'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',
+ quiz:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.1"/>'};
+const nI=(k,c)=>`<svg class="${c||'nic'}" viewBox="0 0 24 24" aria-hidden="true">${NIC[k]}</svg>`;
+const SOCI=['book','plane','runway','cloud','fuel','bolt','map','quiz'];
+let NAVO=null;function navOpen(){if(NAVO)return NAVO;try{NAVO=JSON.parse(localStorage.getItem('mfi_nav')||'null')}catch(_){}return NAVO=NAVO||{}}
+function navSave(){try{localStorage.setItem('mfi_nav',JSON.stringify(NAVO))}catch(_){}}
+function navGroups(){const L=COURSES.filter(x=>rvKeep(x)&&!x.home),pre=[],les=[];let soc=null;
+ L.forEach(x=>{if(x.solo)soc=x;else if(['flow','tour','c01','bfg','dcard'].includes(x.id))pre.push(x);else les.push(x)});
+ return [{k:'soc',t:'Connaissances',ic:'book',items:SOC_MENU.map((m,i)=>({soc:m,ic:SOCI[i]||'book'}))},{k:'pre',t:'Avant le vol',ic:'check',items:pre.map(x=>({c:x}))},{k:'les',t:'Cours',ic:'plane',items:les.map(x=>({c:x}))}]}
+const navItem=it=>it.soc?`<li><button data-c="c00" data-sp="${it.soc[1]}" aria-current="${st.c==='c00'&&st.p===it.soc[1]}">${nI(it.ic,'nmi')}<span class="tt">${e(it.soc[0])}</span></button></li>`
+ :`<li><button data-c="${it.c.id}" aria-current="${it.c.id===st.c}"><span class="no">${it.c.id==='prog'?nI('prog','nmi'):e(it.c.n)}</span><span class="tt">${e(it.c.id==='prog'?'Programme par vol':it.c.title)}${TPMAP[it.c.id]?`<small>Vol ${e(TPMAP[it.c.id].slice(0,2).map(flShort).join(' · ')+(TPMAP[it.c.id].length>2?' …':''))}</small>`:''}</span>${rvNavTag(it.c)}</button></li>`;
+const navHtml=()=>{const O=navOpen();return `<li class="nhome"><button data-c="home" aria-current="${st.c==='home'}">${nI('home','nmi')}<span class="tt">Accueil</span></button></li>`+navGroups().map(g=>{
+ const cur=g.items.some(it=>it.soc?st.c==='c00':it.c.id===st.c),open=O[g.k]!=null?O[g.k]:cur||g.k==='les';
+ return `<li class="ntool ${open?'open':''} ${cur?'cur':''}" data-g="${g.k}"><button class="nth" data-ng="${g.k}" aria-expanded="${open}">${nI(g.ic,'ntic')}<span class="ntt">${g.t}</span><span class="ntn">${g.items.length}</span>${nI('chev','ntch')}</button><ul class="nsub">${g.items.map(navItem).join('')}</ul></li>`}).join('')};
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-ng]');if(!b)return;ev.preventDefault();ev.stopPropagation();const O=navOpen(),li=b.closest('.ntool'),op=!li.classList.contains('open');O[b.dataset.ng]=op;navSave();li.classList.toggle('open',op);b.setAttribute('aria-expanded',op)},true);
 function render(){if(stTimer){clearInterval(stTimer);stTimer=null}renderCore();injectBack();rvMount();if(typeof stallSet==='function'&&document.getElementById&&document.getElementById('sa-fig'))stallSet(4)}
 function injectBack(){const b=st.back,w=document.querySelector('#main .wrap');if(!b||!w)return;if(st.c===b.c){st.back=null;return}const F=TPI[b.bf];w.insertAdjacentHTML('afterbegin',`<div class="backbar"><button data-back="1">← Retour au briefing${F?' · '+e(flShort(b.bf)):''}</button><span>Tu reviens exactement où tu étais.</span></div>`)}
 function renderCore(){
