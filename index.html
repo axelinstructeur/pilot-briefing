@@ -5523,7 +5523,7 @@ function adsbPage(){const B=AX_BASES;
   <button class="axbtn" data-axa="full">Plein écran</button></div>
  <div class="axmain"><div class="axmapbox"><canvas id="ax-cv" aria-label="Carte des trafics : glisser pour déplacer, pincer ou molette pour zoomer, toucher un avion pour ses informations"></canvas><div class="axfab"><button data-axa="zin" aria-label="Zoomer">+</button><button data-axa="zout" aria-label="Dézoomer">−</button><button data-axa="me" class="axme${AX.vc?'':' axon'}" aria-label="Centrer sur mon avion"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="currentColor" stroke-width="2"/></svg><span>Centrer</span></button></div><div id="ax-info" class="axinfo" hidden></div><div id="ax-st" class="axst"></div></div>
  <aside class="axlist" id="ax-list" aria-live="polite"></aside></div>
- <p class="axsrc">Trafic : adsb.lol, réseau ADS-B communautaire, données sous licence ODbL (usage commercial permis avec attribution), reçues par des bénévoles, sans garantie. Filtre : altitude pression des trafics (1013 hPa) ; les trafics sans altitude restent affichés. Altitude de l’iPad : GPS, la différence est approchée. Fonds : Plan IGN et photographies aériennes IGN (BD ORTHO), © IGN, Licence ouverte Etalab 2.0. Points VFR : VAC (AD 2 LFTW, LFME, LFMT).</p></div>`}
+ <p class="axsrc"><b>Version du 01/12/2026 · 14 h 45</b> (mise à jour toutes les 2 s, positions extrapolées entre deux réceptions). Trafic : adsb.lol, réseau ADS-B communautaire, données sous licence ODbL (usage commercial permis avec attribution), reçues par des bénévoles, sans garantie. Filtre : altitude pression des trafics (1013 hPa) ; les trafics sans altitude restent affichés. Altitude de l’iPad : GPS, la différence est approchée. Fonds : Plan IGN et photographies aériennes IGN (BD ORTHO), © IGN, Licence ouverte Etalab 2.0. Points VFR : VAC (AD 2 LFTW, LFME, LFMT).</p></div>`}
 function axStart(){if(AX.run)return;AX.run=true;axLoop();axFetch();axWake()}
 function axStop(){AX.run=false;clearTimeout(AX.timer);AX.timer=null;if(AX.watch!=null&&navigator.geolocation){navigator.geolocation.clearWatch(AX.watch);AX.watch=null}try{AX.wake&&AX.wake.release()}catch(_){}AX.wake=null}
 async function axWake(){try{if(navigator.wakeLock)AX.wake=await navigator.wakeLock.request('screen')}catch(_){}}
@@ -5536,20 +5536,22 @@ function axDemo(){const c=axCenter(),t=(Date.now()-AX.t0)/1000,R=[];
   const ang=(b+t*(i%2?2:-1.5))*Math.PI/180,dd=d+Math.sin(t/40+i)*.6;R.push({hex:'demo'+i,flight:cs,r:cs.startsWith('F-')?cs:'',t:ty,lat:c.lat+dd*Math.cos(ang)/60,lon:c.lon+dd*Math.sin(ang)/60/Math.cos(c.lat*Math.PI/180),alt_baro:a+vs*t/60%400,gs:v,track:(b+90+(i%2?0:180))%360,baro_rate:vs})});return R}
 async function axFetch(){if(!AX.run)return;clearTimeout(AX.timer);
  if(!document.getElementById('ax-cv')){axStop();return}
- if(AX.demo){AX.tr=axDemo();AX.src='Démo';AX.last=Date.now();AX.err=''}
+ if(AX.demo){AX.tr=axDemo();AX.src='Démo';AX.last=Date.now();AX.tf=AX.last;AX.err=''}
  else{const c=axView(),d=Math.min(40,Math.max(10,Math.ceil(AX.vr*1.8))),U=[`https://api.adsb.lol/v2/lat/${c.lat.toFixed(4)}/lon/${c.lon.toFixed(4)}/dist/${d}`];
   let ok=false,why='';
   /* 1) relais Cloudflare (autorisation CORS pour le site), 2) appel direct, 3) relais Google */
   const W=`${AX_WORKER}?lat=${c.lat.toFixed(4)}&lon=${c.lon.toFixed(4)}&dist=${d}`;
   if(AX_WORKER){try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),7000);const r=await fetch(W,{signal:ac.signal});clearTimeout(to);
-    if(r.ok){const j=await r.json();AX.tr=j.ac||[];AX.src='adsb.lol · relais Cloudflare';AX.note='';AX.last=Date.now();AX.err='';AX.relay=false;ok=true}else why='relais Cloudflare : adsb.lol a répondu '+r.status}catch(er){why=er&&er.name==='AbortError'?'relais Cloudflare trop lent':'relais Cloudflare injoignable'}}
-  if(!ok&&!AX.relay){for(const u of U){try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),6000);const r=await fetch(u,{signal:ac.signal});clearTimeout(to);if(!r.ok){why='adsb.lol a répondu '+r.status;throw 0}const j=await r.json();AX.tr=j.ac||j.aircraft||[];AX.src='adsb.lol · direct';AX.last=Date.now();AX.err='';ok=true;break}catch(er){if(!why)why=er&&er.name==='AbortError'?'adsb.lol trop lent':'appel direct bloqué par le navigateur'}}}
+    if(r.ok){const j=await r.json();AX.tr=j.ac||[];AX.src='adsb.lol · relais Cloudflare';AX.note='';AX.last=Date.now();AX.tf=AX.last;AX.err='';AX.relay=false;ok=true}else why='relais Cloudflare : adsb.lol a répondu '+r.status}catch(er){why=er&&er.name==='AbortError'?'relais Cloudflare trop lent':'relais Cloudflare injoignable'}}
+  if(!ok&&!AX.relay){for(const u of U){try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),6000);const r=await fetch(u,{signal:ac.signal});clearTimeout(to);if(!r.ok){why='adsb.lol a répondu '+r.status;throw 0}const j=await r.json();AX.tr=j.ac||j.aircraft||[];AX.src='adsb.lol · direct';AX.last=Date.now();AX.tf=AX.last;AX.err='';ok=true;break}catch(er){if(!why)why=er&&er.name==='AbortError'?'adsb.lol trop lent':'appel direct bloqué par le navigateur'}}}
   /* secours : relais par le serveur de l'application (Apps Script), sans blocage du navigateur */
   const A=typeof authGet==='function'&&authGet();
   if(!ok&&window.MFI_API&&A&&A.token){try{const r=await fetch(window.MFI_API,{method:'POST',body:JSON.stringify({action:'adsb',token:A.token,lat:c.lat,lon:c.lon,dist:d})});const j=await r.json();
-    if(j&&j.ok){AX.tr=j.ac||[];AX.src='adsb.lol · relais Google';AX.note=why;AX.last=Date.now();AX.err='';AX.relay=true;ok=true}else{why=(j&&j.error)||why;if(/inconnue/i.test(why))why+=' : redéployer le script Google (version avec le relais ADS-B)';AX.relay=false}}catch(_){why=why||'relais injoignable';AX.relay=false}}
-  if(!ok)AX.err='Trafic indisponible ('+(why||'pas de réseau')+').'}
- axZones();axList();axInfo();AX.timer=setTimeout(axFetch,AX.demo?1000:AX.relay?8000:5000)}
+    if(j&&j.ok){AX.tr=j.ac||[];AX.src='adsb.lol · relais Google';AX.note=why;AX.last=Date.now();AX.tf=AX.last;AX.err='';AX.relay=true;ok=true}else{why=(j&&j.error)||why;if(/inconnue/i.test(why))why+=' : redéployer le script Google (version avec le relais ADS-B)';AX.relay=false}}catch(_){why=why||'relais injoignable';AX.relay=false}}
+  /* un refus passager (429) ne doit pas effacer l'écran : on garde le dernier trafic 30 s et on ralentit */
+  AX.busy=!ok&&/429/.test(why);
+  if(!ok){if(AX.last&&Date.now()-AX.last<30000){AX.err='';AX.note=(AX.busy?'adsb.lol saturé, nouvel essai dans 6 s':why)}else AX.err='Trafic indisponible ('+(why||'pas de réseau')+').'}}
+ axZones();axList();axInfo();AX.timer=setTimeout(axFetch,AX.demo?1000:AX.busy?6000:AX.relay?8000:2000)}
 function axLim(l){if(!l)return {ft:0,t:'?'};const v=l.value||0,u=l.unit,d=l.referenceDatum;
  if(u===6)return {ft:v*100,t:'FL'+String(v).padStart(3,'0')};const ft=u===0?Math.round(v*3.281):v;
  return d===0?{ft,t:ft?ft+' ft sol':'SFC'}:{ft,t:ft+' ft'}}
@@ -5558,7 +5560,11 @@ const AX_CLS=['A','B','C','D','E','F','G','',''];
 /* Zones aériennes : réservé à un futur extrait des données SIA (Licence ouverte Etalab). Aucune source tant que AX.zs est vide. */
 function axZones(){}
 function axTraffic(){const o=axCenter(),H=AX.hide.replace(/-/g,'').toUpperCase().trim();
- return AX.tr.filter(a=>a.lat!=null&&a.lon!=null).map(a=>{const [d,b]=axNM(o.lat,o.lon,a.lat,a.lon);const alt=typeof a.alt_baro==='number'?a.alt_baro:(typeof a.alt_geom==='number'?a.alt_geom:null);
+ const now=Date.now(),rr=Math.PI/180;
+ /* extrapolation à l'estime entre deux réceptions : position reçue + vitesse sol × temps écoulé (20 s au plus) */
+ return AX.tr.filter(a=>a.lat!=null&&a.lon!=null).map(a=>{if(!AX.demo&&a.gs>30&&a.track!=null&&a.alt_baro!=='ground'){const dt=Math.min(20,((now-(AX.tf||now))/1000)+(+a.seen_pos||0)),n=a.gs*dt/3600;
+   a=Object.assign({},a,{lat:a.lat+n*Math.cos(a.track*rr)/60,lon:a.lon+n*Math.sin(a.track*rr)/60/Math.cos(a.lat*rr),est:dt})}
+  const [d,b]=axNM(o.lat,o.lon,a.lat,a.lon);const alt=typeof a.alt_baro==='number'?a.alt_baro:(typeof a.alt_geom==='number'?a.alt_geom:null);
   const rel=(alt!=null&&o.alt!=null)?alt-o.alt:null;return Object.assign({},a,{d,b,alt,rel,gnd:a.alt_baro==='ground',id:(a.r||a.flight||a.hex||'').trim()})})
   .filter(a=>!(H&&((a.r||'').replace(/-/g,'').toUpperCase()===H||(a.flight||'').trim().toUpperCase()===H)))
   .filter(a=>!(o.gps&&a.d<.15&&(a.rel==null||Math.abs(a.rel)<300)))
@@ -5567,7 +5573,7 @@ function axTraffic(){const o=axCenter(),H=AX.hide.replace(/-/g,'').toUpperCase()
 function axLevel(a){if(a.gnd)return 'g';const v=a.rel==null?null:Math.abs(a.rel);if(a.d<1&&(v==null||v<600))return 'r';if(a.d<3)return 'a';return 'n'}
 const axClock=(b,h)=>{const r=Math.round((((b-(h||0))+360)%360)/30)%12;return (r||12)+' h'};
 function axList(){const L=document.getElementById('ax-list');if(!L)return;const T=axTraffic(),o=axCenter(),age=AX.last?Math.round((Date.now()-AX.last)/1000):null;
- const st=document.getElementById('ax-st');if(st)st.innerHTML=`${AX.demo?'<b class="axdemo">DÉMO</b> ':''}${o.gps?`GPS ±${Math.round(o.acc||0)} m${o.spd!=null?` · ${Math.round(o.spd)} kt`:''}`:`Centre : ${AX.base} (sans GPS)`} · ${AX.src?`${AX.src} · il y a ${age} s`:'recherche…'}${AX.err?` · <span class="axerr">${e(AX.err)}</span>`:''}${AX.note&&!AX.err?` · <span class="axnote">Cloudflare : ${e(AX.note)}</span>`:''}`;
+ const st=document.getElementById('ax-st');if(st)st.innerHTML=`${AX.demo?'<b class="axdemo">DÉMO</b> ':''}${o.gps?`GPS ±${Math.round(o.acc||0)} m${o.spd!=null?` · ${Math.round(o.spd)} kt`:''}`:`Centre : ${AX.base} (sans GPS)`} · ${AX.src?`${AX.src} · il y a ${age} s`:'recherche…'}${AX.err?` · <span class="axerr">${e(AX.err)}</span>`:''}${AX.note&&!AX.err?` · <span class="axnote">${e(AX.note)}</span>`:''}`;
  L.innerHTML=`<h4>Trafics <small>${T.length} sur la carte${AX.flt?' · 0 à '+AX.flt.toLocaleString('fr-FR')+' ft':''}</small></h4>`+(T.length?T.slice(0,14).map(a=>{const lv=axLevel(a),hd=o.hdg!=null&&!isNaN(o.hdg)?o.hdg:null;
   return `<div class="axi l-${lv}${a.hex===AX.sel?' axsel':''}" data-axh="${e(a.hex||'')}" role="button" tabindex="0"><b>${e(a.id||'?')}</b><span>${e(a.t||'')}</span><em>${a.d.toFixed(1)} NM · ${hd!=null?axClock(a.b,hd):Math.round(a.b)+'°'}</em><i>${a.gnd?'au sol':a.rel!=null?(a.rel>0?'+':'')+Math.round(a.rel/100)*100+' ft':a.alt!=null?Math.round(a.alt/100)*100+' ft':'alt. ?'}${a.baro_rate>300?' ↑':a.baro_rate<-300?' ↓':''}</i></div>`}).join(''):`<p class="axnone">${AX.src?'Aucun trafic reçu dans la zone.':'En attente des données…'}</p>`)}
 function axTile(z,x,y){const m=AX_MAPS[AX.map],k=AX.map+z+'/'+x+'/'+y;if(AX.tiles[k])return AX.tiles[k];const im=new Image();im.onerror=()=>{im.bad=1};
