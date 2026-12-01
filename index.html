@@ -445,6 +445,15 @@ tr.hr td:first-child{background:#FFD9DB;box-shadow:inset 5px 0 #D8262E}tr.ho td:
 .ntool .nsub button{min-height:40px;padding:8px 10px;font-size:14px}
 .ntool .nsub .no{min-width:34px;font:800 12px var(--f-d)}
 @media (max-width:760px){.ntool,.nhome{display:contents}.ntool .nth{display:none}.ntool .nsub{display:contents!important}.ntool .nsub li{display:block}}
+.ptsat{position:relative;cursor:pointer;border-radius:8px;outline:none}.ptsat:hover,.ptsat.on,.ptsat:focus-visible{background:var(--sky-soft)}
+.ptpop{position:absolute;z-index:40;left:0;top:calc(100% + 6px);width:300px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(16,24,40,.25);overflow:hidden;cursor:default}
+.ptmap{position:relative;width:300px;height:200px;overflow:hidden;background:#C9D3DF}.ptmap img{position:absolute;width:256px;height:256px;max-width:none}
+.ptx{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border:3px solid #E2312F;border-radius:50%;box-shadow:0 0 0 2px #fff}
+.ptx:before,.ptx:after{content:"";position:absolute;background:#E2312F;left:50%;top:50%}.ptx:before{width:2px;height:40px;margin:-20px 0 0 -1px}.ptx:after{width:40px;height:2px;margin:-1px 0 0 -20px}
+.ptoff{display:none;position:absolute;inset:0;align-items:center;justify-content:center;font:600 13px var(--f-b);color:#4A5468;text-align:center;padding:20px}.ptmap.off img{display:none}.ptmap.off .ptoff{display:flex}
+.ptz{position:absolute;right:8px;bottom:8px;display:flex;gap:4px}.ptz button{width:30px;height:30px;border-radius:8px;border:0;background:rgba(16,24,40,.8);color:#fff;font:800 17px var(--f-b);cursor:pointer}
+.ptinfo{padding:10px 12px 12px;font:500 13.5px/1.35 var(--f-b);display:flex;flex-direction:column;gap:3px}.ptinfo b{color:#E2312F;margin-right:4px}.ptinfo small{color:var(--muted);font-size:11.5px}.ptinfo a{font:700 12.5px var(--f-b);color:var(--sky-ink);margin-top:3px}
+.pte .ptpop{left:auto;right:0}
 /* ===== relecture (transitoire) ===== */
 .rvd{flex:none;margin-left:auto;width:20px;height:20px;border-radius:50%;color:#fff;font:700 11px/20px var(--f-b);text-align:center}
 .rvn{flex:none;min-width:20px;padding:0 6px;border-radius:10px;background:var(--orange);color:#0C2340;font:700 11px/20px var(--f-b);text-align:center}
@@ -2107,17 +2116,41 @@ function terCards(){
  <div class="terrw">${a.rw.map(r=>`<div class="terr"><svg viewBox="-30 -30 60 60" width="56" height="56" aria-hidden="true"><circle r="28" fill="none" stroke="var(--line)"/><text y="-17" text-anchor="middle" style="font:700 8px var(--f-b);fill:var(--muted)">N</text><g transform="rotate(${r.q})"><rect x="-3.5" y="-22" width="7" height="44" rx="2" fill="#0C2340"/><rect x="-.8" y="-19" width="1.6" height="38" fill="#fff"/></g></svg><div><b>${r.l}</b><span>QFU ${r.o}</span><span>${r.d} · ${r.t}</span></div></div>`).join('')}</div>
  <dl><dt>Circuit</dt><dd>${a.circ}</dd><dt>VFR spécial</dt><dd>${a.svfr}</dd><dt>Espace</dt><dd>${a.ctr}</dd></dl></div>`).join('')}</div>`}
 function terPts(){
- const chip=(c,col,n)=>`<li><b style="color:${col}">${c}</b><span>${n}</span></li>`;
+ const chip=(c,col,n)=>`<li class="ptsat" data-pt="${c}" tabindex="0"><b style="color:${col}">${c}</b><span>${n}</span></li>`;
  const g=PTS.filter(p=>p.g==='G'),m=PTS.filter(p=>p.alt);
  return `<div class="pts">
  <div class="ptc" style="border-top-color:${PGC.G}"><h5>Autour de Garons et Courbessac<small>Points de compte rendu (VAC)</small></h5><ul>${g.map(p=>chip(p.c,PGC.G,p.n)).join('')}</ul>
  <p>Courbessac : ne pas dépasser la RD 999 (Beaucaire – Nîmes) au sud du terrain <em>(VAC 2022)</em>.</p></div>
- <div class="ptc" style="border-top-color:${PGC.M}"><h5>Entrées de Montpellier<small>Altitude max au survol · fréquence à contacter</small></h5><ul class="pte">${m.map(p=>`<li><b style="color:${p.g==='C'?PGC.C:PGC.M}">${p.c}</b><span>${p.sn||p.n}</span><i>≤ ${p.alt} ft</i><i>${p.f}</i></li>`).join('')}</ul>
+ <div class="ptc" style="border-top-color:${PGC.M}"><h5>Entrées de Montpellier<small>Altitude max au survol · fréquence à contacter</small></h5><ul class="pte">${m.map(p=>`<li class="ptsat" data-pt="${p.c}" tabindex="0"><b style="color:${p.g==='C'?PGC.C:PGC.M}">${p.c}</b><span>${p.sn||p.n}</span><i>≤ ${p.alt} ft</i><i>${p.f}</i></li>`).join('')}</ul>
  <p>1<sup>er</sup> contact au moins <b>3 min avant</b> le point d’entrée. Candillargues : <b style="color:${PGC.C}">AM · ER · NC</b>.</p></div>
  <div class="ptc" style="border-top-color:#D1342C"><h5>Panne radio à l’arrivée à Garons<small>VAC du 29 oct. 2026</small></h5><ol>
  <li>Hors CTR : <b>ne pas entrer</b> avant le 1<sup>er</sup> contact.</li>
  <li>Après autorisation : <b style="color:#D1342C">BG Bellegarde</b>, 2300 ft AMSL max, phares allumés.</li>
  <li>Cap <b>272°</b> jusqu’à la verticale du terrain, puis circuit <b>à l’ouest</b>.</li></ol></div></div>`}
+
+/* Points VFR : au survol (ou au toucher) d'un code, vue aérienne IGN centrée sur les coordonnées VAC (AD 2 LFTW TXT 02, LFME TXT 02, LFMT TXT 03, LFNG TXT 02) */
+const PTSRC={G:'VAC AD 2 LFTW TXT 02 (AMDT 04/26) et LFME TXT 02',M:'VAC AD 2 LFMT TXT 03 (AMDT 10/24)',C:'VAC AD 2 LFMT TXT 03 et LFNG TXT 02'};
+function ptDms(v,ns){const d=Math.floor(v),m=Math.floor((v-d)*60),s=Math.round(((v-d)*60-m)*60);return `${d}°${String(m).padStart(2,'0')}′${String(s).padStart(2,'0')}″${ns}`}
+function ptTiles(lat,lon,z){const n=2**z,x=(lon+180)/360*n,r=lat*Math.PI/180,y=(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n;
+ const W=300,H=200,tx0=Math.floor(x-W/512),ty0=Math.floor(y-H/512),ox=(x-tx0)*256-W/2,oy=(y-ty0)*256-H/2,t=[];
+ for(let j=0;j<3;j++)for(let i=0;i<3;i++)t.push(`<img alt="" loading="lazy" style="left:${i*256-ox}px;top:${j*256-oy}px" src="https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/jpeg&TILEMATRIX=${z}&TILEROW=${ty0+j}&TILECOL=${tx0+i}" onerror="this.closest('.ptmap').classList.add('off')">`);
+ return t.join('')}
+let PTZ=16;
+function ptCard(p){const lk=`https://www.geoportail.gouv.fr/carte?c=${p.lon.toFixed(5)},${p.lat.toFixed(5)}&z=15&l0=ORTHOIMAGERY.ORTHOPHOTOS::GEOPORTAIL:OGC:WMTS(1)&permalink=yes`;
+ return `<div class="ptpop" role="dialog" aria-label="${p.c} ${e(p.n)}"><div class="ptmap">${ptTiles(p.lat,p.lon,PTZ)}<i class="ptx"></i><span class="ptoff">Vue aérienne indisponible (connexion).</span>
+ <div class="ptz"><button data-ptz="-1" aria-label="Dézoomer">−</button><button data-ptz="1" aria-label="Zoomer">+</button></div></div>
+ <div class="ptinfo"><b>${p.c}</b> ${e(p.n)}<small>${ptDms(p.lat,'N')} · ${ptDms(p.lon,'E')}${p.alt?` · ≤ ${p.alt} ft · ${p.f}`:''}</small>
+ <small>Source : ${PTSRC[p.g]||'VAC'} · Vue aérienne © IGN</small><a href="${lk}" target="_blank" rel="noopener">Voir les environs sur Géoportail ↗</a></div></div>`}
+function ptShow(li){ptHide();const p=PTS.find(x=>x.c===li.dataset.pt);if(!p)return;li.classList.add('on');li.insertAdjacentHTML('beforeend',ptCard(p))}
+function ptHide(){document.querySelectorAll('.ptsat.on').forEach(l=>{l.classList.remove('on');const c=l.querySelector('.ptpop');c&&c.remove()})}
+if(typeof document!=='undefined'&&document.addEventListener){
+ const L=ev=>ev.target&&ev.target.closest?ev.target.closest('.ptsat'):null,fine=()=>window.matchMedia&&matchMedia('(hover:hover)').matches;
+ document.addEventListener('mouseover',ev=>{const l=L(ev);if(l&&fine()&&!l.classList.contains('on'))ptShow(l)});
+ document.addEventListener('mouseout',ev=>{const l=L(ev);if(l&&fine()&&!(ev.relatedTarget&&l.contains(ev.relatedTarget)))ptHide()});
+ document.addEventListener('click',ev=>{const z=ev.target.closest&&ev.target.closest('[data-ptz]');if(z){ev.stopPropagation();PTZ=Math.max(13,Math.min(18,PTZ+ +z.dataset.ptz));const l=z.closest('.ptsat');ptShow(l);return}
+  const l=L(ev);if(ev.target.closest&&ev.target.closest('.ptpop a'))return;if(l){if(l.classList.contains('on')&&!fine())ptHide();else ptShow(l)}else ptHide()});
+ document.addEventListener('keydown',ev=>{if(ev.key==='Escape')ptHide();const l=L(ev);if(l&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();ptShow(l)}});
+}
 
 /* Schémas du socle : météo du large au précis ; message radio de contact */
 function svgFunnel(){
@@ -5468,8 +5501,14 @@ const NIC={home:'<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-
  runway:'<path d="M9 21 10.5 3h3L15 21M12 6v2M12 11v2M12 16v2"/>',cloud:'<path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.5A3.3 3.3 0 0 0 7 18z"/>',
  fuel:'<path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M4 21h12M7 8h6M15 10h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V9l-3-3"/>',
  bolt:'<path d="M13 2 5 13h6l-1 9 8-11h-6z"/>',map:'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',
+ flow:'<path d="M5 6h9a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h11"/><path d="m16 15 3 3-3 3"/><circle cx="5" cy="6" r="1.6"/>',
+ tour:'<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/><path d="M8.5 12.5 11 12l1.6-3h.9l-.6 3 2.6-.3.4.6-2.9.8.6 2.9h-.9L11 13.4l-2.5-.3z"/>',
+ prep:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h5"/><path d="m12.5 17.5 4.5-4.5 1.5 1.5-4.5 4.5H12.5z"/>',
+ brief:'<path d="M4 5h16v10H9l-4 4z"/><path d="M8 9h8M8 12h5"/>',
+ data:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h4M7 12h4M7 15h4M14 9h3M14 12h3M14 15h3"/>',
  quiz:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.1"/>'};
 const nI=(k,c)=>`<svg class="${c||'nic'}" viewBox="0 0 24 24" aria-hidden="true">${NIC[k]}</svg>`;
+const NPRE={flow:'flow',tour:'tour',c01:'prep',bfg:'brief',dcard:'data'};
 const SOCI=['book','plane','runway','cloud','fuel','bolt','map','quiz'];
 let NAVO=null;function navOpen(){if(NAVO)return NAVO;try{NAVO=JSON.parse(localStorage.getItem('mfi_nav')||'null')}catch(_){}return NAVO=NAVO||{}}
 function navSave(){try{localStorage.setItem('mfi_nav',JSON.stringify(NAVO))}catch(_){}}
@@ -5477,7 +5516,7 @@ function navGroups(){const L=COURSES.filter(x=>rvKeep(x)&&!x.home),pre=[],les=[]
  L.forEach(x=>{if(x.solo)soc=x;else if(['flow','tour','c01','bfg','dcard'].includes(x.id))pre.push(x);else les.push(x)});
  return [{k:'soc',t:'Connaissances',ic:'book',items:SOC_MENU.map((m,i)=>({soc:m,ic:SOCI[i]||'book'}))},{k:'pre',t:'Avant le vol',ic:'check',items:pre.map(x=>({c:x}))},{k:'les',t:'Cours',ic:'plane',items:les.map(x=>({c:x}))}]}
 const navItem=it=>it.soc?`<li><button data-c="c00" data-sp="${it.soc[1]}" aria-current="${st.c==='c00'&&st.p===it.soc[1]}">${nI(it.ic,'nmi')}<span class="tt">${e(it.soc[0])}</span></button></li>`
- :`<li><button data-c="${it.c.id}" aria-current="${it.c.id===st.c}"><span class="no">${it.c.id==='prog'?nI('prog','nmi'):e(it.c.n)}</span><span class="tt">${e(it.c.id==='prog'?'Programme par vol':it.c.title)}${TPMAP[it.c.id]?`<small>Vol ${e(TPMAP[it.c.id].slice(0,2).map(flShort).join(' · ')+(TPMAP[it.c.id].length>2?' …':''))}</small>`:''}</span>${rvNavTag(it.c)}</button></li>`;
+ :`<li><button data-c="${it.c.id}" aria-current="${it.c.id===st.c}">${NPRE[it.c.id]?nI(NPRE[it.c.id],'nmi'):`<span class="no">${it.c.id==='prog'?nI('prog','nmi'):e(it.c.n)}</span>`}<span class="tt">${e(it.c.id==='prog'?'Programme par vol':it.c.title)}${TPMAP[it.c.id]?`<small>Vol ${e(TPMAP[it.c.id].slice(0,2).map(flShort).join(' · ')+(TPMAP[it.c.id].length>2?' …':''))}</small>`:''}</span>${rvNavTag(it.c)}</button></li>`;
 const navHtml=()=>{const O=navOpen();return `<li class="nhome"><button data-c="home" aria-current="${st.c==='home'}">${nI('home','nmi')}<span class="tt">Accueil</span></button></li>`+navGroups().map(g=>{
  const cur=g.items.some(it=>it.soc?st.c==='c00':it.c.id===st.c),open=O[g.k]!=null?O[g.k]:cur||g.k==='les';
  return `<li class="ntool ${open?'open':''} ${cur?'cur':''}" data-g="${g.k}"><button class="nth" data-ng="${g.k}" aria-expanded="${open}">${nI(g.ic,'ntic')}<span class="ntt">${g.t}</span><span class="ntn">${g.items.length}</span>${nI('chev','ntch')}</button><ul class="nsub">${g.items.map(navItem).join('')}</ul></li>`}).join('')};
