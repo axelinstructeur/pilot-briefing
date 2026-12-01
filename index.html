@@ -3696,7 +3696,7 @@ function briefHtml(){
  const sel=['Phase I · SEP VFR','Phase II · SEP VFR','Phase IV · SEP IR','Phase V · UPRT avancé'].map(ph=>`<div class="bfph"><b>${e(ph)}</b><div>${TPF.filter(x=>x.ph===ph).map(x=>`<button class="vchip${x.id===id?' main on':''}" data-bf="${x.id}" aria-pressed="${x.id===id}">${e(flShort(x.id))}</button>`).join('')}</div></div>`).join('');
  const cs=COURSES.filter(c=>TPMAP[c.id]&&TPMAP[c.id].includes(id)).sort((a,b)=>(TPMAP[a.id][0]===id?0:1)-(TPMAP[b.id][0]===id?0:1));
  const h=(cls,t)=>`<h3 class="bfh ${cls}">${t}</h3>`;
- const ex=`<div class="bfday"><div class="bfdh">Exercices du jour : ${e(F.tp)} <span class="tag ref">${e(F.d)}</span></div><ol class="bfex">${F.ex.map(x=>`<li>${e(x)}</li>`).join('')}</ol>${cs.length?`<p class="bfla">Leçons concernées : ${cs.map(c=>`<button class="vchip${TPMAP[c.id][0]===id?' main':''}" data-c="${c.id}"${(()=>{const P=c.pg||[],i=P.indexOf(203)>=0?P.indexOf(203):P.indexOf(7);return i>=0?` data-sp="${i}" title="Ouvrir le briefing cours"`:''})()}>${e(c.n)} · ${e(c.title)}</button>`).join('')}</p>`:''}</div>`;
+ const ex=`<div class="bfday"><div class="bfdh">Exercices du jour : ${e(F.tp)} <span class="tag ref">${e(F.d)}</span></div><ol class="bfex">${F.ex.map(x=>`<li>${e(x)}</li>`).join('')}</ol>${cs.length?`<p class="bfla">Leçons concernées : ${cs.map(c=>`<button class="vchip${TPMAP[c.id][0]===id?' main':''}" data-c="${c.id}"${(()=>{const P=c.pg||[],i=P.indexOf(203)>=0?P.indexOf(203):P.indexOf(7);return i>=0?` data-sp="${i}" title="Ouvrir le briefing court"`:''})()}>${e(c.n)} · ${e(c.title)}</button>`).join('')}</p>`:''}</div>`;
  const ref=`<details class="bfdet"><summary>Techniques de référence du guide (sortie de virage engagé, vol lent, décrochage, déroutement, point tournant…)</summary><div class="bfref">${BFEX.map(x=>`<div><b>${e(x[0])}</b>${BFL(x[1].map(e))}</div>`).join('')}</div></details>`;
  const canvas=`<div class="bf"><h2 class="bft">Briefing guide PPL « AXEL »</h2>
  <p><b><u>Timing</u></b> : time line · durée prévue au programme : <b>${e(F.d)}</b></p>
@@ -5150,7 +5150,7 @@ AN.circ={T:46,title:'Le tour de piste de Nîmes-Garons : piste 18, circuit Ouest
 })();
 
 /* ===== Cours 17 « Circuit d'aérodrome » : structure pilote en 5 pages (Cours · Méthode · Formules · Questions · Briefing cours) + Pédagogie ===== */
-(function(){const c=COURSES.find(x=>x.id==='c17');if(c){c.pg=[200,201,202,6,203,8];c.pgt=['Cours','Méthode','Formules','Questions','Briefing cours','Pédagogie']}})();
+(function(){const c=COURSES.find(x=>x.id==='c17');if(c){c.pg=[200,201,202,6,203,8];c.pgt=['Cours','Méthode','Formules','Questions','Briefing court','Pédagogie']}})();
 function c17Cours(c){
  const d=D[c.dia](st.a);
  const anim=!st.a?`<div class="pick"><b>Animation du circuit.</b> Touchez <b>P-Mentor</b> ou <b>P-2010</b> en haut de la page : les régimes, vitesses et volets de l’animation sont propres à chaque avion.</div>`:animHtml(['circ'],'Animation : le tour de piste de Nîmes, pas à pas','Piste 18, circuit Ouest à 1300 ft AMSL (1000 ft sol), étape par étape : régime, assiette, vitesse, volets, radio, réglages et regard. Glissez le cercle orange sur le profil ou sur la carte pour avancer et reculer librement.',null);
@@ -5175,7 +5175,7 @@ function c17Formules(c){
  const c2=Object.assign({},c,{vals:['#Repères','v145','v13','v13l']});
  return `<div class="card"><h3>Formules de base du circuit</h3><p>Seulement ce qui sert à calculer en circuit : distance, rayon de virage, vitesse verticale, vitesses de référence.</p></div>`+knowHtml(c,true)+(st.a?valuesTable(c2):'')+`<p class="src">Formules : cours. Vitesses : AFM de l’avion choisi (1,45 Vs1 vent arrière ; 1,3 Vs0 finale).</p>`}
 /* ===== Structure réduite pour les autres cours : Cours · Méthode · (Formules) · Questions · Briefing cours · Pédagogie ===== */
-(function(){COURSES.forEach(c=>{if(c.pg||!c.steps||!c.memo||c.solo||c.prog||c.brief||c.flow||c.tour||c.prep||c.rev)return;const f=(c.form||[]).length>0;c.pg=f?[204,206,6,203,8]:[204,6,203,8];c.pgt=f?['Cours','Formules','Questions','Briefing cours','Pédagogie']:['Cours','Questions','Briefing cours','Pédagogie']})})();
+(function(){COURSES.forEach(c=>{if(c.pg||!c.steps||!c.memo||c.solo||c.prog||c.brief||c.flow||c.tour||c.prep||c.rev)return;const f=(c.form||[]).length>0;c.pg=f?[204,206,6,203,8]:[204,6,203,8];c.pgt=f?['Cours','Formules','Questions','Briefing court','Pédagogie']:['Cours','Questions','Briefing court','Pédagogie']})})();
 /* Page Cours générique : même structure que les cours 03 et 06 (1 Objectif · 2 Rappels · 3 Exécution) */
 function gCoursX(c,exec){const b=banner(),strip=h=>b?h.split(b).join(''):h;
  const H=(n,t,sub)=>`<h4><i>${n}</i>${t}${sub?`<small>${sub}</small>`:''}</h4>`,card=(t,x)=>`<div class="card"><h3>${t}</h3>${x}</div>`;
