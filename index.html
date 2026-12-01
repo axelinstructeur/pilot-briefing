@@ -5492,6 +5492,7 @@ if(!RV_ON&&typeof document!=='undefined'&&document.addEventListener){document.ad
    Données : réseau communautaire adsb.lol (sans clé, ODbL). Fonds IGN (Licence ouverte Etalab 2.0). Seulement des sources ouvertes, utilisables par l'école.
    Aide à la conscience de la situation SEULEMENT : réception incomplète à basse altitude, retards, avions sans ADS-B invisibles. */
 const AX={run:false,timer:null,watch:null,own:null,src:'',last:0,err:'',tr:[],range:5,map:'photo',flt:5000,zon:true,key:'',zs:[],zc:null,zerr:'',zbusy:false,demo:false,hide:'',base:'LFTW',north:true,tiles:{},wake:null,t0:Date.now()};
+const AX_WORKER='https://axailes-adsb.axelinstructeur.workers.dev';
 const AX_FLT=[[5000,'0 – 5000 ft'],[10000,'0 – 10 000 ft'],[20000,'0 – 20 000 ft'],[0,'Tout']];
 const AX_BASES={LFTW:[43.7575,4.4164,'Nîmes-Garons'],LFME:[43.8531,4.4144,'Nîmes-Courbessac'],LFMT:[43.5833,3.9614,'Montpellier'],LFOT:[47.4322,0.7275,'Tours'],LFPN:[48.7517,2.1061,'Toussus']};
 const AX_MAPS={plan:['Plan IGN','GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2','image/png'],photo:['Satellite (photo IGN)','ORTHOIMAGERY.ORTHOPHOTOS','image/jpeg']};
@@ -5528,7 +5529,11 @@ async function axFetch(){if(!AX.run)return;clearTimeout(AX.timer);
  if(AX.demo){AX.tr=axDemo();AX.src='Démo';AX.last=Date.now();AX.err=''}
  else{const c=axCenter(),d=Math.max(10,AX.range*2),U=[`https://api.adsb.lol/v2/lat/${c.lat.toFixed(4)}/lon/${c.lon.toFixed(4)}/dist/${d}`];
   let ok=false,why='';
-  if(!AX.relay){for(const u of U){try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),6000);const r=await fetch(u,{signal:ac.signal});clearTimeout(to);if(!r.ok){why='adsb.lol a répondu '+r.status;throw 0}const j=await r.json();AX.tr=j.ac||j.aircraft||[];AX.src='adsb.lol';AX.last=Date.now();AX.err='';ok=true;break}catch(er){if(!why)why=er&&er.name==='AbortError'?'adsb.lol trop lent':'appel direct bloqué par le navigateur'}}}
+  /* 1) relais Cloudflare (autorisation CORS pour le site), 2) appel direct, 3) relais Google */
+  const W=`${AX_WORKER}?lat=${c.lat.toFixed(4)}&lon=${c.lon.toFixed(4)}&dist=${d}`;
+  if(AX_WORKER){try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),7000);const r=await fetch(W,{signal:ac.signal});clearTimeout(to);
+    if(r.ok){const j=await r.json();AX.tr=j.ac||[];AX.src='adsb.lol';AX.last=Date.now();AX.err='';AX.relay=false;ok=true}else why='relais Cloudflare : adsb.lol a répondu '+r.status}catch(er){why=er&&er.name==='AbortError'?'relais Cloudflare trop lent':'relais Cloudflare injoignable'}}
+  if(!ok&&!AX.relay){for(const u of U){try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),6000);const r=await fetch(u,{signal:ac.signal});clearTimeout(to);if(!r.ok){why='adsb.lol a répondu '+r.status;throw 0}const j=await r.json();AX.tr=j.ac||j.aircraft||[];AX.src='adsb.lol';AX.last=Date.now();AX.err='';ok=true;break}catch(er){if(!why)why=er&&er.name==='AbortError'?'adsb.lol trop lent':'appel direct bloqué par le navigateur'}}}
   /* secours : relais par le serveur de l'application (Apps Script), sans blocage du navigateur */
   const A=typeof authGet==='function'&&authGet();
   if(!ok&&window.MFI_API&&A&&A.token){try{const r=await fetch(window.MFI_API,{method:'POST',body:JSON.stringify({action:'adsb',token:A.token,lat:c.lat,lon:c.lon,dist:d})});const j=await r.json();
