@@ -3032,8 +3032,8 @@ const WXB={
  LFTW:{n:'Nîmes-Garons',alt:309,rw:[18,36],la:43.7575,lo:4.4163},
  LFMT:{n:'Montpellier-Méditerranée',alt:17,rw:[12,30],la:43.5762,lo:3.9630},
  LFML:{n:'Marseille-Provence',alt:69,rw:[13,31],la:43.4367,lo:5.2150}};
-const WXC=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSO','SO','OSO','O','ONO','NO','NNO'];
-const wxCard=d=>WXC[Math.round(d/22.5)%16];
+const WXC=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSO','SO','OSO','O','ONO','NO','NNO'],WXCE=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+const wxCard=d=>LX(WXC,WXCE)[Math.round(d/22.5)%16];
 const wxF=(d,sp,g,B)=>{ // meilleure piste : plus fort vent de face
  const f=r=>{const a=(d-r*10)*Math.PI/180;return {r,hw:sp*Math.cos(a),xw:sp*Math.sin(a),xg:Math.abs((g||sp)*Math.sin(a))}};
  const a=f(B.rw[0]),b=f(B.rw[1]);return b.hw>=a.hw?b:a};
@@ -3048,7 +3048,7 @@ function wxLayers(j){ // couches nuageuses par heure : niveaux de pression cons�
  H.time.forEach((t,i)=>{const out=[];let cur=null;for(const L of WXL){const c=H['cloud_cover_'+L+'hPa'],g=H['geopotential_height_'+L+'hPa'];if(!c||!g||c[i]==null||g[i]==null)continue;const agl=g[i]-el;if(agl<100)continue;const ft=Math.round(agl*3.281);
   if(c[i]>=12){if(cur&&cur.t>=0)cur.t=ft,cur.c=Math.max(cur.c,c[i]);else{cur={b:ft,t:ft,c:c[i]};out.push(cur)}}else cur=null}
   m[t]=out});return m}
-const wxFt=v=>v==null?'aucun':String(v).replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f')+' ft';
+const wxFt=v=>v==null?LX('aucun','none'):String(v).replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f')+' ft';
 function wxPrep(j,B,day,cm,lm){
  const H=j.hourly,out=[],D=H.time[0].slice(0,10),D1=H.time[24]?H.time[24].slice(0,10):'';
  for(let i=0;i<H.time.length;i++){if(H.time[i].slice(0,10)!==(day?D1:D))continue;const h=+H.time[i].slice(11,13);if(h<7||h>21)continue;
@@ -3065,12 +3065,12 @@ function wxCone(c,a,b,r,col,o){ // secteur d'arrivée du vent, sens horaire de a
  const P=(d,rr)=>[c+rr*Math.sin(d*Math.PI/180),c-rr*Math.cos(d*Math.PI/180)];let w=((b-a)%360+360)%360;if(w===0)w=360;
  const p=P(a,r),q=P(a+w,r);return `<path d="M${c} ${c} L${p[0].toFixed(1)} ${p[1].toFixed(1)} A${r} ${r} 0 ${w>180?1:0} 1 ${q[0].toFixed(1)} ${q[1].toFixed(1)} Z" fill="${col}" fill-opacity="${o||.38}" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>`}
 function wxMini(m,code){ // petite rose du METAR : piste du terrain + flèche + cône si secteur variable (dddVddd)
- if(m.ws==null)return '';const c=50,col=wxWc(m.ws),B=code&&WXB[code];let s=`<svg viewBox="-14 -14 128 128" class="wxmini" role="img" aria-label="Vent du METAR par rapport à la piste"><circle cx="${c}" cy="${c}" r="44" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="2"/>`;
+ if(m.ws==null)return '';const c=50,col=wxWc(m.ws),B=code&&WXB[code];let s=`<svg viewBox="-14 -14 128 128" class="wxmini" role="img" aria-label="${LX('Vent du METAR par rapport à la piste','METAR wind relative to the runway')}"><circle cx="${c}" cy="${c}" r="44" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="2"/>`;
  for(let k=0;k<36;k++){const a=k*Math.PI/18,r2=k%9===0?38:41;s+=`<line x1="${c+44*Math.sin(a)}" y1="${c-44*Math.cos(a)}" x2="${c+r2*Math.sin(a)}" y2="${c-r2*Math.cos(a)}" stroke="rgba(255,255,255,.3)" stroke-width="1"/>`}
  if(B&&B.rw){s+=`<g transform="rotate(${B.rw[0]*10} ${c} ${c})"><rect x="${c-5}" y="${c-30}" width="10" height="60" rx="2" fill="#3A4558"/><line x1="${c}" y1="${c-14}" x2="${c}" y2="${c+14}" stroke="#fff" stroke-width="1.2" stroke-dasharray="3.5 3"/></g>`;
   [B.rw[0],B.rw[1]].forEach(r=>{const a=(r*10+180)*Math.PI/180;s+=`<text x="${c+22*Math.sin(a)}" y="${c-22*Math.cos(a)+3}" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">${r}</text>`})}
  if(m.v)s+=wxCone(c,m.v[0],m.v[1],44,col);else if(m.wd==null)s+=`<circle cx="${c}" cy="${c}" r="40" fill="${col}" fill-opacity=".18" stroke="${col}" stroke-width="2" stroke-dasharray="4 4"/>`;
- [['N',0],['E',90],['S',180],['O',270]].forEach(([l,d])=>{const x=c+53*Math.sin(d*Math.PI/180),y=c-53*Math.cos(d*Math.PI/180);s+=`<text x="${x}" y="${y+3}" text-anchor="middle" font-size="9" font-weight="800" fill="#C9D3E3">${l}</text>`});
+ [['N',0],['E',90],['S',180],[LX('O','W'),270]].forEach(([l,d])=>{const x=c+53*Math.sin(d*Math.PI/180),y=c-53*Math.cos(d*Math.PI/180);s+=`<text x="${x}" y="${y+3}" text-anchor="middle" font-size="9" font-weight="800" fill="#C9D3E3">${l}</text>`});
  if(m.wd!=null)s+=`<g transform="rotate(${m.wd} ${c} ${c})"><line x1="${c}" y1="${c-44}" x2="${c}" y2="${c-16}" stroke="${col}" stroke-width="4" stroke-linecap="round"/><polygon points="${c},${c-4} ${c-7},${c-18} ${c+7},${c-18}" fill="${col}"/></g>`;
  return s+`<text x="${c}" y="${c+5}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" ${m.wd==null?'':'style="display:none"'}>${m.ws}</text></svg>`}
 function wxUtc(iso){ // heure locale Paris "YYYY-MM-DDTHH:00" -> ms UTC
@@ -3118,24 +3118,24 @@ function wxCoupe(y,code){ // coupe verticale d'une heure : sol en bas, hauteur d
  wxCbFor(code,y).forEach(c=>{s+=`<g><title>${c.t} ${c.ft} ft (${c.s})</title>${wxCbSvg(c.t,wxY(c.ft))}<text x="23" y="${Math.min(WXH-9,wxY(c.ft)+9)}" text-anchor="middle" font-size="8" font-weight="900" fill="#FFB020" stroke="#0B1B33" stroke-width=".4">${c.t}</text></g>`});
  return s+`<rect x="0" y="${WXH-6}" width="46" height="6" fill="#4C6B3E"/></svg>`}
 function wxAxis(){let s=`<svg viewBox="0 0 24 ${WXH}" width="24" height="${WXH}" class="wxcs wxax" aria-hidden="true">`;
- for(let k=0;k<=10000;k+=2000){const y=k?wxY(k):WXH-6;s+=`<text x="23" y="${y+3}" text-anchor="end" font-size="8" font-weight="700" fill="#9FB0C9">${k?k/1000+'k':'sol'}</text>`}return s+'</svg>'}
+ for(let k=0;k<=10000;k+=2000){const y=k?wxY(k):WXH-6;s+=`<text x="23" y="${y+3}" text-anchor="end" font-size="8" font-weight="700" fill="#9FB0C9">${k?k/1000+'k':LX('sol','sfc')}</text>`}return s+'</svg>'}
 function wxRose(x,B,vr){
  const c=100,P=(deg,r)=>[c+r*Math.sin(deg*Math.PI/180),c-r*Math.cos(deg*Math.PI/180)];
- let s=`<svg viewBox="-14 -14 228 228" class="wxrose" role="img" aria-label="Vent par rapport à la piste"><circle cx="${c}" cy="${c}" r="88" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="2"/>`;
+ let s=`<svg viewBox="-14 -14 228 228" class="wxrose" role="img" aria-label="${LX('Vent par rapport à la piste','Wind relative to the runway')}"><circle cx="${c}" cy="${c}" r="88" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="2"/>`;
  for(let k=0;k<36;k++){const a=P(k*10,88),b=P(k*10,k%9===0?78:83);s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="rgba(255,255,255,.3)" stroke-width="1.5"/>`}
  s+=`<g transform="rotate(${B.rw[0]*10} ${c} ${c})"><rect x="${c-9}" y="${c-56}" width="18" height="112" rx="3" fill="#3A4558"/><line x1="${c}" y1="${c-46}" x2="${c}" y2="${c+46}" stroke="#fff" stroke-width="2" stroke-dasharray="7 6"/></g>`;
  [B.rw[0],B.rw[1]].forEach(r=>{const p=P(r*10+180,40);s+=`<text x="${p[0]}" y="${p[1]+4}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${r}</text>`});
- [['N',0],['E',90],['S',180],['O',270]].forEach(([l,d])=>{const p=P(d,99);s+=`<text x="${p[0]}" y="${p[1]+4}" text-anchor="middle" font-size="12" font-weight="800" fill="#C9D3E3">${l}</text>`});
+ [['N',0],['E',90],['S',180],[LX('O','W'),270]].forEach(([l,d])=>{const p=P(d,99);s+=`<text x="${p[0]}" y="${p[1]+4}" text-anchor="middle" font-size="12" font-weight="800" fill="#C9D3E3">${l}</text>`});
  const col=wxWc(x.sp);
  if(vr)s+=wxCone(c,vr[0],vr[1],88,col,.3);
  s+=`<g transform="rotate(${x.dir} ${c} ${c})"><line x1="${c}" y1="${c-92}" x2="${c}" y2="${c-22}" stroke="${col}" stroke-width="7" stroke-linecap="round"/><polygon points="${c},${c-14} ${c-12},${c-36} ${c+12},${c-36}" fill="${col}"/></g></svg>`;
  return s}
 function wxCur(x,B,sel,dy,d,code){
- const cx=x.cl===undefined?'':' · plafond '+(x.cl==null?'aucun':wxFt(x.cl));
- const side=x.f.xw>=0?'droite':'gauche',hw=Math.round(x.f.hw),xwv=Math.round(Math.abs(x.f.xw));
+ const cx=x.cl===undefined?'':LX(' · plafond ',' · ceiling ')+(x.cl==null?LX('aucun','none'):wxFt(x.cl));
+ const side=x.f.xw>=0?LX('droite','the right'):LX('gauche','the left'),hw=Math.round(x.f.hw),xwv=Math.round(Math.abs(x.f.xw));
  const M=st.wxm&&st.wxm[code],mt=M&&M.mt,vr=wxVarFor(code,x,sel,dy,d);
- const nu='';const nu0=x.cc==null?'':`<div class="wxdc">${wxCloud(x.cc,22)} Nuages <b>${Math.round(x.cc)} % (${wxCl(x.cc)})</b>${x.cb?` · bas ${Math.round(x.cb[0])} % · moy. ${Math.round(x.cb[1])} % · haut ${Math.round(x.cb[2])} %`:''}</div>`;
- return `<div class="wxcur">${wxRose(x,B,vr)}<div><div class="wxdh">${String(sel).padStart(2,'0')} h · vent du ${String(x.dir).padStart(3,'0')}° (${wxCard(x.dir)})</div><div class="wxbig" style="color:${wxWc(x.sp)}">${x.sp} kt <small style="color:${wxWc(x.g)}">R ${x.g}</small></div><div class="wxdd">Piste ${x.f.r} : <b class="${hw<0?'wxr':'wxg'}">${Math.abs(hw)} kt ${hw>=0?'de face':'arrière'}</b> · travers <b class="${wxCol(xwv)}">${xwv} kt de ${side}</b> (rafale ${Math.round(x.f.xg)})${x.t!=null?' · '+Math.round(x.t)+' °C':''}${cx}</div>${nu}${vr?`<div class="wxdc">Secteur de vent (METAR/TAF) : <b>${String(vr[0]).padStart(3,'0')}° → ${String(vr[1]).padStart(3,'0')}°</b></div>`:''}</div></div>`}
+ const nu='';const nu0=x.cc==null?'':`<div class="wxdc">${wxCloud(x.cc,22)} ${LX('Nuages','Cloud')} <b>${Math.round(x.cc)} % (${wxCl(x.cc)})</b>${x.cb?` · ${LX('bas','low')} ${Math.round(x.cb[0])} % · ${LX('moy.','mid')} ${Math.round(x.cb[1])} % · ${LX('haut','high')} ${Math.round(x.cb[2])} %`:''}</div>`;
+ return `<div class="wxcur">${wxRose(x,B,vr)}<div><div class="wxdh">${LX(String(sel).padStart(2,'0')+' h · vent du ',String(sel).padStart(2,'0')+':00 · wind from ')}${String(x.dir).padStart(3,'0')}° (${wxCard(x.dir)})</div><div class="wxbig" style="color:${wxWc(x.sp)}">${x.sp} kt <small style="color:${wxWc(x.g)}">${LX('R','G')} ${x.g}</small></div><div class="wxdd">${LX('Piste','Runway')} ${x.f.r}${LX(' :',':')} <b class="${hw<0?'wxr':'wxg'}">${Math.abs(hw)} kt ${hw>=0?LX('de face','headwind'):LX('arrière','tailwind')}</b> · ${LX('travers','crosswind')} <b class="${wxCol(xwv)}">${xwv} kt ${LX('de','from')} ${side}</b> (${LX('rafale','gust')} ${Math.round(x.f.xg)})${x.t!=null?' · '+Math.round(x.t)+' °C':''}${cx}</div>${nu}${vr?`<div class="wxdc">${LX('Secteur de vent (METAR/TAF) :','Wind sector (METAR/TAF):')} <b>${String(vr[0]).padStart(3,'0')}° → ${String(vr[1]).padStart(3,'0')}°</b></div>`:''}</div></div>`}
 function wxView(d,B,code){
  const dy=(st.wxday&&d.hrs2&&d.hrs2.length)?1:0,hs=dy?d.hrs2:d.hrs,now=dy?12:d.now,sel=(st.wxh!=null&&hs.some(x=>x.h===st.wxh))?st.wxh:hs.reduce((a,y)=>Math.abs(y.h-now)<Math.abs(a-now)?y.h:a,hs[0].h),x=hs.find(y=>y.h===sel);
  const vmin=Math.min(...hs.map(y=>y.vis==null?99999:y.vis)),cls=hs.filter(y=>y.cl!==undefined),clm=cls.length?Math.min(...cls.map(y=>y.cl==null?99999:y.cl)):undefined;
@@ -3143,10 +3143,10 @@ function wxView(d,B,code){
  const xgm=Math.round(Math.max(...hs.map(y=>y.f.xg)));
  const seq=[];hs.forEach(y=>{if(seq[seq.length-1]!==y.f.r)seq.push(y.f.r)});
  const K=(l,v,c)=>`<div class="wxk"><span>${l}</span><b class="${c||''}">${v}</b></div>`;
- const kp=`<div class="wxkl">${K('Visibilité mini',wxKm(vmin),vmin<5000?'wxr':vmin<8000?'wxo':'wxg')}${K('Plafond mini (modèle)',clm===undefined?'—':(clm>=99999?'aucun':wxFt(clm)),clm===undefined?'':clm<1500?'wxr':clm<3000?'wxo':'wxg')}${K('Vent · rafales max',smax+' · '+gmax+' kt',gmax>25?'wxr':gmax>15?'wxo':'wxg')}${K('Travers max (rafales)',xgm+' kt',wxCol(xgm))}${K('Piste conseillée',seq.length>3?seq.join(' · '):seq.join(' puis '))}</div>`;
- const dsel=`<div class="wxday" role="group" aria-label="Choisir le jour"><button data-wxd="0" aria-pressed="${!dy}">Aujourd’hui</button><button data-wxd="1" aria-pressed="${!!dy}">Demain</button></div>`;
- const strip=`<div class="wxstrip" role="group" aria-label="Choisir l’heure (survoler ou toucher)"><div class="wxaxw">${wxAxis()}</div>${hs.map(y=>`<button data-wxh="${y.h}" aria-pressed="${y.h===sel}"><i>${y.h} h</i>${wxArrow(y.dir,wxWc(y.sp),16)}<b style="color:${wxWc(y.sp)}">${y.sp}<small style="color:${wxWc(y.g)}">R${y.g}</small></b><em>${y.f.r}</em>${wxCoupe(y,code)}</button>`).join('')}</div><div class="wxleg" aria-hidden="true"><span style="--c:#4CC17F">&lt; 10 kt</span><span style="--c:#4A9DF0">10–15</span><span style="--c:#F2C83A">15–20</span><span style="--c:#E5584D">≥ 20 kt</span><span class="wxl2">Coupe verticale : sol en bas, traits tous les 2 000 ft (hauteur sol) · CB et TCU d’après METAR/TAF</span></div>`;
-  return `${dsel}<div class="wxrow">${wxCur(x,B,sel,dy,d,code)}${kp}</div>${strip}<p class="wxsrc">Prévision Open-Meteo ${dy?'de demain':'du jour'} (heures locales) : survolez ou touchez une heure. Nuages = couverture modèle, plafond estimé par le modèle : à recouper avec le METAR/TAF. Pistes arrondies à la dizaine de degrés. <span class="vt syn">À confirmer</span> altitudes et QFU sur la VAC.</p>`}
+ const kp=`<div class="wxkl">${K(LX('Visibilité mini','Min visibility'),wxKm(vmin),vmin<5000?'wxr':vmin<8000?'wxo':'wxg')}${K(LX('Plafond mini (modèle)','Min ceiling (model)'),clm===undefined?'—':(clm>=99999?LX('aucun','none'):wxFt(clm)),clm===undefined?'':clm<1500?'wxr':clm<3000?'wxo':'wxg')}${K(LX('Vent · rafales max','Wind · max gusts'),smax+' · '+gmax+' kt',gmax>25?'wxr':gmax>15?'wxo':'wxg')}${K(LX('Travers max (rafales)','Max crosswind (gusts)'),xgm+' kt',wxCol(xgm))}${K(LX('Piste conseillée','Recommended runway'),seq.length>3?seq.join(' · '):seq.join(LX(' puis ',' then ')))}</div>`;
+ const dsel=`<div class="wxday" role="group" aria-label="${LX('Choisir le jour','Choose the day')}"><button data-wxd="0" aria-pressed="${!dy}">${LX('Aujourd’hui','Today')}</button><button data-wxd="1" aria-pressed="${!!dy}">${LX('Demain','Tomorrow')}</button></div>`;
+ const strip=`<div class="wxstrip" role="group" aria-label="${LX('Choisir l’heure (survoler ou toucher)','Choose the hour (hover or tap)')}"><div class="wxaxw">${wxAxis()}</div>${hs.map(y=>`<button data-wxh="${y.h}" aria-pressed="${y.h===sel}"><i>${LX(y.h+' h',String(y.h).padStart(2,'0')+':00')}</i>${wxArrow(y.dir,wxWc(y.sp),16)}<b style="color:${wxWc(y.sp)}">${y.sp}<small style="color:${wxWc(y.g)}">${LX('R','G')}${y.g}</small></b><em>${y.f.r}</em>${wxCoupe(y,code)}</button>`).join('')}</div><div class="wxleg" aria-hidden="true"><span style="--c:#4CC17F">&lt; 10 kt</span><span style="--c:#4A9DF0">10–15</span><span style="--c:#F2C83A">15–20</span><span style="--c:#E5584D">≥ 20 kt</span><span class="wxl2">${LX('Coupe verticale : sol en bas, traits tous les 2 000 ft (hauteur sol) · CB et TCU d’après METAR/TAF','Vertical section: ground at the bottom, lines every 2,000 ft (height above ground) · CB and TCU from METAR/TAF')}</span></div>`;
+  return `${dsel}<div class="wxrow">${wxCur(x,B,sel,dy,d,code)}${kp}</div>${strip}<p class="wxsrc">${LX('Prévision Open-Meteo '+(dy?'de demain':'du jour')+' (heures locales) : survolez ou touchez une heure. Nuages = couverture modèle, plafond estimé par le modèle : à recouper avec le METAR/TAF. Pistes arrondies à la dizaine de degrés.','Open-Meteo forecast for '+(dy?'tomorrow':'today')+' (local times): hover over or tap an hour. Cloud = model cover, ceiling estimated by the model: cross-check with the METAR/TAF. Runways rounded to the nearest ten degrees.')} <span class="vt syn">${LX('À confirmer','To be confirmed')}</span> ${LX('altitudes et QFU sur la VAC.','elevations and QFU on the VAC.')}</p>`}
 
 /* ---------- METAR / TAF ---------- */
 function wxMetar(raw,ms){
@@ -3169,16 +3169,16 @@ function wxMetar(raw,ms){
 const wxLoc=(ms,o)=>new Date(ms).toLocaleString('fr-FR',Object.assign({timeZone:'Europe/Paris'},o));
 const wxHM=(ms,tz)=>new Date(ms).toLocaleString('fr-FR',{timeZone:tz,hour:'2-digit',minute:'2-digit'}).replace(':',' h ');
 function wxMetView(M,code){
- if(!M)return `<div class="wxmc"><div class="wxmh">METAR · ${code}</div><p class="wxraw">Chargement du METAR…</p></div>`;
- if(M.err||!M.mt)return `<div class="wxmc"><div class="wxmh">METAR · ${code}</div><p class="wxraw">METAR indisponible (service ou connexion).</p><p class="wxsrc"><a href="https://aviationweather.gov/data/metar/?ids=${code}" target="_blank" rel="noopener">Ouvrir le METAR ${code}</a> avant le vol.</p></div>`;
+ if(!M)return `<div class="wxmc"><div class="wxmh">METAR · ${code}</div><p class="wxraw">${LX('Chargement du METAR…','Loading the METAR…')}</p></div>`;
+ if(M.err||!M.mt)return `<div class="wxmc"><div class="wxmh">METAR · ${code}</div><p class="wxraw">${LX('METAR indisponible (service ou connexion).','METAR unavailable (service or connection).')}</p><p class="wxsrc"><a href="https://aviationweather.gov/data/metar/?ids=${code}" target="_blank" rel="noopener">${LX('Ouvrir le METAR '+code,'Open the '+code+' METAR')}</a> ${LX('avant le vol.','before the flight.')}</p></div>`;
  const m=M.mt,age=Math.round((Date.now()-m.ms)/60000),old=age>75;
  const L=(l,v,c)=>`<div class="wxml"><span>${l}</span><b class="${c||''}">${v}</b></div>`;
- const cl=m.cavok?'CAVOK (pas de nuage sous 5 000 ft)':(m.clouds.length?m.clouds.map(x=>x.c+' '+wxFt(x.ft)+(x.t?' '+x.t:'')).join(' · '):(m.nsc?'Pas de nuage significatif':'—'));
- const ce=m.ceil==null?'aucun (pas de BKN/OVC)':wxFt(m.ceil);
+ const cl=m.cavok?LX('CAVOK (pas de nuage sous 5 000 ft)','CAVOK (no cloud below 5,000 ft)'):(m.clouds.length?m.clouds.map(x=>x.c+' '+wxFt(x.ft)+(x.t?' '+x.t:'')).join(' · '):(m.nsc?LX('Pas de nuage significatif','No significant cloud'):'—'));
+ const ce=m.ceil==null?LX('aucun (pas de BKN/OVC)','none (no BKN/OVC)'):wxFt(m.ceil);
  const first=m.clouds.length?m.clouds[0]:null;
- return `<div class="wxmc"><div class="wxmh">METAR · ${code}</div><div class="wxmd">${m.ms?wxLoc(m.ms,{day:'2-digit',month:'2-digit'})+' · '+wxHM(m.ms,'Europe/Paris')+' loc. ('+wxHM(m.ms,'UTC')+' UTC)':'heure inconnue'}${m.ms?` <i class="${old?'wxo':''}">${age<=0?'à l’instant':'il y a '+(age>=60?Math.floor(age/60)+' h '+String(age%60).padStart(2,'0'):age+' min')}</i>`:''}</div>
+ return `<div class="wxmc"><div class="wxmh">METAR · ${code}</div><div class="wxmd">${m.ms?wxLoc(m.ms,{day:'2-digit',month:'2-digit'})+' · '+wxHM(m.ms,'Europe/Paris')+LX(' loc. (',' local (')+wxHM(m.ms,'UTC')+' UTC)':LX('heure inconnue','time unknown')}${m.ms?` <i class="${old?'wxo':''}">${age<=0?LX('à l’instant','just now'):LX('il y a ','')+(age>=60?Math.floor(age/60)+' h '+String(age%60).padStart(2,'0'):age+' min')+LX('',' ago')}</i>`:''}</div>
  <div class="wxqnh"><span>QNH</span><b>${m.qnh!=null?m.qnh:'—'}<small> hPa</small></b></div>
- ${L('Visibilité',m.vis==null?'—':wxKm(m.vis),m.vis!=null&&m.vis<5000?'wxr':m.vis!=null&&m.vis<8000?'wxo':'')}${L('Plafond (BKN/OVC)',ce,m.ceil!=null&&m.ceil<1500?'wxr':m.ceil!=null&&m.ceil<3000?'wxo':'')}${L('Nuages',cl)}${m.ws!=null?`<div class="wxmw">${wxMini(m,code)}<div>`:''}${L('Vent',m.ws==null?'—':(m.wd==null?'variable':String(m.wd).padStart(3,'0')+'°')+' '+m.ws+' kt'+(m.wg?' rafales '+m.wg:'')+(m.v?' · variable '+String(m.v[0]).padStart(3,'0')+'° à '+String(m.v[1]).padStart(3,'0')+'°':''),wxWc(m.ws)===('#E5584D')?'wxr':'')}${m.ws!=null?'</div></div>':''}${m.t!=null?L('T / Td',m.t+' / '+m.td+' °C'):''}
+ ${L(LX('Visibilité','Visibility'),m.vis==null?'—':wxKm(m.vis),m.vis!=null&&m.vis<5000?'wxr':m.vis!=null&&m.vis<8000?'wxo':'')}${L(LX('Plafond (BKN/OVC)','Ceiling (BKN/OVC)'),ce,m.ceil!=null&&m.ceil<1500?'wxr':m.ceil!=null&&m.ceil<3000?'wxo':'')}${L(LX('Nuages','Cloud'),cl)}${m.ws!=null?`<div class="wxmw">${wxMini(m,code)}<div>`:''}${L(LX('Vent','Wind'),m.ws==null?'—':(m.wd==null?LX('variable','variable'):String(m.wd).padStart(3,'0')+'°')+' '+m.ws+' kt'+(m.wg?LX(' rafales ',' gusting ')+m.wg:'')+(m.v?' · variable '+String(m.v[0]).padStart(3,'0')+LX('° à ','° to ')+String(m.v[1]).padStart(3,'0')+'°':''),wxWc(m.ws)===('#E5584D')?'wxr':'')}${m.ws!=null?'</div></div>':''}${m.t!=null?L('T / Td',m.t+' / '+m.td+' °C'):''}
  <span class="wxmt">${e(m.raw)}</span>${M.src?`<span class="wxmt">Source : ${e(M.src)}</span>`:''}${M.taf?`<details class="wxtaf"><summary>TAF</summary><span class="wxmt">${e(M.taf)}</span></details>`:''}</div>`}
 async function wxAny(path,ms){const u='https://aviationweather.gov/api/data/'+path;
  const tries=[u,'https://api.allorigins.win/raw?url='+encodeURIComponent(u),'https://corsproxy.io/?url='+encodeURIComponent(u),'https://api.codetabs.com/v1/proxy/?quest='+encodeURIComponent(u)];
@@ -3202,13 +3202,13 @@ async function wxMetLoad(code){
  if(o.mt){const tj=await wxAny('taf?ids='+code+'&format=json',5000);if(tj&&tj[0]){o.taf=tj[0].rawTAF||tj[0].raw_text||'';paint(o)}}}
 const WXTM='https://aviation.meteo.fr';
 function wxTemsi(){ // TEMSI France : raccourci unique vers Aéroweb (pas de lien direct vers l'image)
- return `<a class="wxtm" id="wxtemsi" href="${WXTM}" target="_blank" rel="noopener" title="Ouvrir la TEMSI France sur Aéroweb"><span class="wxtmi">${wxTmMini('')}</span><span class="wxtmt"><em>Carte du temps significatif</em><b>TEMSI France</b><small>Ouvrir sur Aéroweb ↗</small><i>Connexion requise · une carte toutes les 3 h, publiée 2 h avant sa validité (Guide aviation Météo-France 2024, p. 7)</i></span></a>`}
+ return `<a class="wxtm" id="wxtemsi" href="${WXTM}" target="_blank" rel="noopener" title="${LX('Ouvrir la TEMSI France sur Aéroweb','Open the France TEMSI on Aéroweb')}"><span class="wxtmi">${wxTmMini('')}</span><span class="wxtmt"><em>${LX('Carte du temps significatif','Significant weather chart')}</em><b>TEMSI France</b><small>${LX('Ouvrir sur Aéroweb ↗','Open on Aéroweb ↗')}</small><i>Connexion requise · une carte toutes les 3 h, publiée 2 h avant sa validité (Guide aviation Météo-France 2024, p. 7)</i></span></a>`}
 function wxBanner(){
  const code=(st.wxb&&WXB[st.wxb])?st.wxb:'LFTW',B=WXB[code];
  if(typeof window!=='undefined'&&window.fetch)setTimeout(()=>{wxLoad(code);wxMetLoad(code)},0);
  const cached=st.wxd&&st.wxd[code];
  const [utc,loc]=wxClk(new Date());
- return `<div class="wxb" id="wxb"><div class="wxh"><div class="wxid"><em>Météo du jour</em><h3><b>${code}</b>${e(B.n)}</h3><div class="wxmeta"><span>Piste ${B.rw.join(' / ')}</span><span>Altitude ${B.alt} ft</span></div></div><div class="wxclk" id="wxclk"><div><span>UTC</span><b>${utc}</b></div><div><span>Local</span><b>${loc}</b></div></div><div class="wxsel" role="group" aria-label="Choisir le terrain">${Object.keys(WXB).map(k=>`<button data-wx="${k}" aria-pressed="${k===code}">${k}</button>`).join('')}<button data-wxr="1" title="Actualiser" aria-label="Actualiser la météo">↻</button></div></div><div class="wxgrid"><aside class="wxside"><div id="wxmet">${wxMetView(st.wxm&&st.wxm[code],code)}</div>${wxTemsi()}</aside><div id="wxbody">${cached?wxView(cached,B,code):'<p class="wxraw">Chargement de la météo…</p>'}</div></div></div>`}
+ return `<div class="wxb" id="wxb"><div class="wxh"><div class="wxid"><em>${LX('Météo du jour','Today’s weather')}</em><h3><b>${code}</b>${e(B.n)}</h3><div class="wxmeta"><span>${LX('Piste','Runway')} ${B.rw.join(' / ')}</span><span>${LX('Altitude','Elevation')} ${B.alt} ft</span></div></div><div class="wxclk" id="wxclk"><div><span>UTC</span><b>${utc}</b></div><div><span>Local</span><b>${loc}</b></div></div><div class="wxsel" role="group" aria-label="${LX('Choisir le terrain','Choose the aerodrome')}">${Object.keys(WXB).map(k=>`<button data-wx="${k}" aria-pressed="${k===code}">${k}</button>`).join('')}<button data-wxr="1" title="${LX('Actualiser','Refresh')}" aria-label="${LX('Actualiser la météo','Refresh the weather')}">↻</button></div></div><div class="wxgrid"><aside class="wxside"><div id="wxmet">${wxMetView(st.wxm&&st.wxm[code],code)}</div>${wxTemsi()}</aside><div id="wxbody">${cached?wxView(cached,B,code):'<p class="wxraw">'+LX('Chargement de la météo…','Loading the weather…')+'</p>'}</div></div></div>`}
 function wxClk(nd){const p=n=>String(n).padStart(2,'0');return [`${p(nd.getUTCHours())}:${p(nd.getUTCMinutes())}:${p(nd.getUTCSeconds())}`,nd.toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit',second:'2-digit'})]}
 if(typeof window!=='undefined'&&typeof window.setTimeout==='function'&&typeof process==='undefined'){const tick=()=>{const nd=new Date();const c=document.getElementById('wxclk');if(c){const b=c.querySelectorAll('b'),t=wxClk(nd);b[0].textContent=t[0];b[1].textContent=t[1]}setTimeout(tick,1000-nd.getMilliseconds()+5)};tick()}
 async function wxGet(u,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms);try{const r=await fetch(u,{signal:ctl.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(to)}}
@@ -3225,7 +3225,7 @@ async function wxLoad(code){
   const d={hrs,hrs2,now};st.wxd=st.wxd||{};st.wxd[code]=d;
   const b2=document.getElementById('wxbody');if(b2&&(st.wxb||'LFTW')===code){b2.innerHTML=wxView(d,B,code);wxTmRefresh()}
  }catch(err){
-  const b2=document.getElementById('wxbody');if(b2&&!(st.wxd&&st.wxd[code]))b2.innerHTML='<p class="wxraw">Prévision indisponible (connexion ou service). Appuyez sur ↻ pour réessayer, ou consultez le METAR et le TAF officiels.</p>'}}
+  const b2=document.getElementById('wxbody');if(b2&&!(st.wxd&&st.wxd[code]))b2.innerHTML='<p class="wxraw">'+LX('Prévision indisponible (connexion ou service). Appuyez sur ↻ pour réessayer, ou consultez le METAR et le TAF officiels.','Forecast unavailable (connection or service). Press ↻ to retry, or check the official METAR and TAF.')+'</p>'}}
 function wxRedraw(code){const d=st.wxd&&st.wxd[code],c=document.querySelector('#wxbody .wxcur');if(!d||!c)return;
  const dy=(st.wxday&&d.hrs2&&d.hrs2.length)?1:0,hs=dy?d.hrs2:d.hrs,sel=c.querySelector('.wxdh')?+c.querySelector('.wxdh').textContent.slice(0,2):d.now,x=hs.find(y=>y.h===sel);if(x)c.outerHTML=wxCur(x,WXB[code],sel,dy,d,code)}
 function wxPick(h){const code=st.wxb||'LFTW',d=st.wxd&&st.wxd[code];if(!d||st.wxh===h)return;
@@ -5541,21 +5541,21 @@ function axDemo(){const c=axCenter(),t=(Date.now()-AX.t0)/1000,R=[];
   const ang=(b+t*(i%2?2:-1.5))*Math.PI/180,dd=d+Math.sin(t/40+i)*.6;R.push({hex:'demo'+i,flight:cs,r:cs.startsWith('F-')?cs:'',t:ty,lat:c.lat+dd*Math.cos(ang)/60,lon:c.lon+dd*Math.sin(ang)/60/Math.cos(c.lat*Math.PI/180),alt_baro:a+vs*t/60%400,gs:v,track:(b+90+(i%2?0:180))%360,baro_rate:vs})});return R}
 async function axFetch(){if(!AX.run)return;clearTimeout(AX.timer);
  if(!document.getElementById('ax-cv')){axStop();return}
- if(AX.demo){AX.tr=axDemo();AX.src='Démo';AX.last=Date.now();AX.tf=AX.last;AX.err=''}
+ if(AX.demo){AX.tr=axDemo();AX.src=LX('Démo','Demo');AX.last=Date.now();AX.tf=AX.last;AX.err=''}
  else{const c=axView(),d=Math.min(40,Math.max(10,Math.ceil(AX.vr*1.8))),U=[`https://api.adsb.lol/v2/lat/${c.lat.toFixed(4)}/lon/${c.lon.toFixed(4)}/dist/${d}`];
   let ok=false,why='';
   /* 1) relais Cloudflare (autorisation CORS pour le site), 2) appel direct, 3) relais Google */
   const W=`${AX_WORKER}?lat=${c.lat.toFixed(4)}&lon=${c.lon.toFixed(4)}&dist=${d}`;
   if(AX_WORKER){try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),7000);const r=await fetch(W,{signal:ac.signal});clearTimeout(to);
-    if(r.ok){const j=await r.json();AX.tr=j.ac||[];AX.src='adsb.lol · relais Cloudflare';AX.note='';AX.last=Date.now();AX.tf=AX.last;AX.err='';AX.relay=false;ok=true}else why='relais Cloudflare : adsb.lol a répondu '+r.status}catch(er){why=er&&er.name==='AbortError'?'relais Cloudflare trop lent':'relais Cloudflare injoignable'}}
-  if(!ok&&!AX.relay){for(const u of U){try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),6000);const r=await fetch(u,{signal:ac.signal});clearTimeout(to);if(!r.ok){why='adsb.lol a répondu '+r.status;throw 0}const j=await r.json();AX.tr=j.ac||j.aircraft||[];AX.src='adsb.lol · direct';AX.last=Date.now();AX.tf=AX.last;AX.err='';ok=true;break}catch(er){if(!why)why=er&&er.name==='AbortError'?'adsb.lol trop lent':'appel direct bloqué par le navigateur'}}}
+    if(r.ok){const j=await r.json();AX.tr=j.ac||[];AX.src='adsb.lol · relais Cloudflare';AX.note='';AX.last=Date.now();AX.tf=AX.last;AX.err='';AX.relay=false;ok=true}else why=LX('relais Cloudflare : adsb.lol a répondu ','Cloudflare relay: adsb.lol returned ')+r.status}catch(er){why=er&&er.name==='AbortError'?LX('relais Cloudflare trop lent','Cloudflare relay too slow'):LX('relais Cloudflare injoignable','Cloudflare relay unreachable')}}
+  if(!ok&&!AX.relay){for(const u of U){try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),6000);const r=await fetch(u,{signal:ac.signal});clearTimeout(to);if(!r.ok){why=LX('adsb.lol a répondu ','adsb.lol returned ')+r.status;throw 0}const j=await r.json();AX.tr=j.ac||j.aircraft||[];AX.src='adsb.lol · direct';AX.last=Date.now();AX.tf=AX.last;AX.err='';ok=true;break}catch(er){if(!why)why=er&&er.name==='AbortError'?LX('adsb.lol trop lent','adsb.lol too slow'):LX('appel direct bloqué par le navigateur','direct call blocked by the browser')}}}
   /* secours : relais par le serveur de l'application (Apps Script), sans blocage du navigateur */
   const A=typeof authGet==='function'&&authGet();
   if(!ok&&window.MFI_API&&A&&A.token){try{const r=await fetch(window.MFI_API,{method:'POST',body:JSON.stringify({action:'adsb',token:A.token,lat:c.lat,lon:c.lon,dist:d})});const j=await r.json();
-    if(j&&j.ok){AX.tr=j.ac||[];AX.src='adsb.lol · relais Google';AX.note=why;AX.last=Date.now();AX.tf=AX.last;AX.err='';AX.relay=true;ok=true}else{why=(j&&j.error)||why;if(/inconnue/i.test(why))why+=' : redéployer le script Google (version avec le relais ADS-B)';AX.relay=false}}catch(_){why=why||'relais injoignable';AX.relay=false}}
+    if(j&&j.ok){AX.tr=j.ac||[];AX.src='adsb.lol · relais Google';AX.note=why;AX.last=Date.now();AX.tf=AX.last;AX.err='';AX.relay=true;ok=true}else{why=(j&&j.error)||why;if(/inconnue/i.test(why))why+=LX(' : redéployer le script Google (version avec le relais ADS-B)',': redeploy the Google script (version with the ADS-B relay)');AX.relay=false}}catch(_){why=why||LX('relais injoignable','relay unreachable');AX.relay=false}}
   /* un refus passager (429) ne doit pas effacer l'écran : on garde le dernier trafic 30 s et on ralentit */
   AX.busy=!ok&&/429/.test(why);
-  if(!ok){if(AX.last&&Date.now()-AX.last<30000){AX.err='';AX.note=(AX.busy?'adsb.lol saturé, nouvel essai dans 6 s':why)}else AX.err='Trafic indisponible ('+(why||'pas de réseau')+').'}}
+  if(!ok){if(AX.last&&Date.now()-AX.last<30000){AX.err='';AX.note=(AX.busy?LX('adsb.lol saturé, nouvel essai dans 6 s','adsb.lol busy, retrying in 6 s'):why)}else AX.err=LX('Trafic indisponible (','Traffic unavailable (')+(why||LX('pas de réseau','no network'))+').'}}
  axZones();axList();axInfo();AX.timer=setTimeout(axFetch,AX.demo?1000:AX.busy?6000:AX.relay?8000:2000)}
 function axLim(l){if(!l)return {ft:0,t:'?'};const v=l.value||0,u=l.unit,d=l.referenceDatum;
  if(u===6)return {ft:v*100,t:'FL'+String(v).padStart(3,'0')};const ft=u===0?Math.round(v*3.281):v;
@@ -5578,9 +5578,9 @@ function axTraffic(){const o=axCenter(),H=AX.hide.replace(/-/g,'').toUpperCase()
 function axLevel(a){if(a.gnd)return 'g';const v=a.rel==null?null:Math.abs(a.rel);if(a.d<1&&(v==null||v<600))return 'r';if(a.d<3)return 'a';return 'n'}
 const axClock=(b,h)=>{const r=Math.round((((b-(h||0))+360)%360)/30)%12;return (r||12)+' h'};
 function axList(){const L=document.getElementById('ax-list');if(!L)return;const T=axTraffic(),o=axCenter(),age=AX.last?Math.round((Date.now()-AX.last)/1000):null;
- const st=document.getElementById('ax-st');if(st)st.innerHTML=`${AX.demo?'<b class="axdemo">DÉMO</b> ':''}${o.gps?`GPS ±${Math.round(o.acc||0)} m${o.spd!=null?` · ${Math.round(o.spd)} kt`:''}`:`Centre : ${AX.base} (sans GPS)`} · ${AX.src?`${AX.src} · il y a ${age} s`:'recherche…'}${AX.err?` · <span class="axerr">${e(AX.err)}</span>`:''}${AX.note&&!AX.err?` · <span class="axnote">${e(AX.note)}</span>`:''}`;
- L.innerHTML=`<h4>Trafics <small>${T.length} sur la carte${AX.flt?' · 0 à '+AX.flt.toLocaleString('fr-FR')+' ft':''}</small></h4>`+(T.length?T.slice(0,14).map(a=>{const lv=axLevel(a),hd=o.hdg!=null&&!isNaN(o.hdg)?o.hdg:null;
-  return `<div class="axi l-${lv}${a.hex===AX.sel?' axsel':''}" data-axh="${e(a.hex||'')}" role="button" tabindex="0"><b>${e(a.id||'?')}</b><span>${e(a.t||'')}</span><em>${a.d.toFixed(1)} NM · ${hd!=null?axClock(a.b,hd):Math.round(a.b)+'°'}</em><i>${a.gnd?'au sol':a.rel!=null?(a.rel>0?'+':'')+Math.round(a.rel/100)*100+' ft':a.alt!=null?Math.round(a.alt/100)*100+' ft':'alt. ?'}${a.baro_rate>300?' ↑':a.baro_rate<-300?' ↓':''}</i></div>`}).join(''):`<p class="axnone">${AX.src?'Aucun trafic reçu dans la zone.':'En attente des données…'}</p>`)}
+ const st=document.getElementById('ax-st');if(st)st.innerHTML=`${AX.demo?'<b class="axdemo">DÉMO</b> ':''}${o.gps?`GPS ±${Math.round(o.acc||0)} m${o.spd!=null?` · ${Math.round(o.spd)} kt`:''}`:LX(`Centre : ${AX.base} (sans GPS)`,`Centre: ${AX.base} (no GPS)`)} · ${AX.src?`${LX(AX.src,AX.src.replace('relais','relay').replace('direct','direct'))} · ${LX('il y a '+age+' s',age+' s ago')}`:LX('recherche…','searching…')}${AX.err?` · <span class="axerr">${e(AX.err)}</span>`:''}${AX.note&&!AX.err?` · <span class="axnote">${e(AX.note)}</span>`:''}`;
+ L.innerHTML=`<h4>${LX('Trafics','Traffic')} <small>${T.length} ${LX('sur la carte','on the map')}${AX.flt?LX(' · 0 à ',' · 0 to ')+AX.flt.toLocaleString(LX('fr-FR','en-GB'))+' ft':''}</small></h4>`+(T.length?T.slice(0,14).map(a=>{const lv=axLevel(a),hd=o.hdg!=null&&!isNaN(o.hdg)?o.hdg:null;
+  return `<div class="axi l-${lv}${a.hex===AX.sel?' axsel':''}" data-axh="${e(a.hex||'')}" role="button" tabindex="0"><b>${e(a.id||'?')}</b><span>${e(a.t||'')}</span><em>${a.d.toFixed(1)} NM · ${hd!=null?axClock(a.b,hd):Math.round(a.b)+'°'}</em><i>${a.gnd?LX('au sol','on ground'):a.rel!=null?(a.rel>0?'+':'')+Math.round(a.rel/100)*100+' ft':a.alt!=null?Math.round(a.alt/100)*100+' ft':LX('alt. ?','alt. ?')}${a.baro_rate>300?' ↑':a.baro_rate<-300?' ↓':''}</i></div>`}).join(''):`<p class="axnone">${AX.src?LX('Aucun trafic reçu dans la zone.','No traffic received in the area.'):LX('En attente des données…','Waiting for data…')}</p>`)}
 function axTile(z,x,y){const m=AX_MAPS[AX.map],k=AX.map+z+'/'+x+'/'+y;if(AX.tiles[k])return AX.tiles[k];const im=new Image();im.onerror=()=>{im.bad=1};
  im.src=`https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=${m[1]}&STYLE=normal&TILEMATRIXSET=PM&FORMAT=${encodeURIComponent(m[2])}&TILEMATRIX=${z}&TILEROW=${y}&TILECOL=${x}`;AX.tiles[k]=im;return im}
 function axLoop(){if(!AX.run)return;const cv=document.getElementById('ax-cv');if(!cv){axStop();return}requestAnimationFrame(axLoop);const now=performance.now(),ph=AX.map==='photo';
@@ -5601,7 +5601,7 @@ function axLoop(){if(!AX.run)return;const cv=document.getElementById('ax-cv');if
     if(mx>40&&mx<W-40&&my>40&&my<H-30)lbl.push([mx,my,col,(t+' '+z.n.replace(/^(CTR|TMA|CTA|ATZ|TMZ|RMZ)\s*/i,'')).trim().slice(0,24)+(z.c?' · '+z.c:''),z.lt+' / '+z.ht])})});
   g.setLineDash([]);g.textAlign='center';const box=[[cxs-22,cys-22,44,44]],hit=(x,y,w,h)=>box.some(([X,Y,Wb,Hb])=>x<X+Wb&&X<x+w&&y<Y+Hb&&Y<y+h);lbl.reverse().forEach(([x,y,col,a,b])=>{g.font='800 11px Inter,sans-serif';const w=Math.max(g.measureText(a).width,g.measureText(b).width)+12;for(let i=0;i<8&&hit(x-w/2,y-15,w,31);i++)y+=(i%2?-1:1)*34*(i+1);if(hit(x-w/2,y-15,w,31))return;box.push([x-w/2,y-15,w,31]);
    g.fillStyle='rgba(255,255,255,.9)';g.fillRect(x-w/2,y-15,w,31);g.strokeStyle=col;g.lineWidth=1.2;g.strokeRect(x-w/2,y-15,w,31);g.fillStyle=col;g.fillText(a,x,y-2);g.font='600 10.5px Inter,sans-serif';g.fillText(b,x,y+11)});g.textAlign='left'}
- if(bad){g.fillStyle='#4A5468';g.font='600 12px Inter,sans-serif';g.fillText('Fond de carte indisponible ('+AX_MAPS[AX.map][0]+')',10,H-10)}
+ if(bad){g.fillStyle='#4A5468';g.font='600 12px Inter,sans-serif';g.fillText(LX('Fond de carte indisponible (','Base map unavailable (')+AX_MAPS[AX.map][0]+')',10,H-10)}
  g.font='700 11px Inter,sans-serif';
  const [ox,oy]=P(o.lat,o.lon),st1=[.5,1,2,2.5,5,10,20].filter(n=>n<=AX.vr*.55).pop()||.5;
  [st1,st1*2].forEach(d=>{g.strokeStyle=ph?'rgba(255,255,255,.8)':'rgba(16,24,40,.55)';g.lineWidth=1.4;g.setLineDash([5,5]);g.beginPath();g.arc(ox,oy,d*ppn,0,7);g.stroke();g.setLineDash([]);HT(String(d).replace('.',',')+' NM',ox+4,oy-d*ppn-4,'#101828')});
@@ -5618,7 +5618,7 @@ function axLoop(){if(!AX.run)return;const cv=document.getElementById('ax-cv');if
    g.lineWidth=2.4;g.beginPath();g.moveTo(mx-sy*6,my+sx*6);g.lineTo(mx+sy*6,my-sx*6);g.stroke();
    g.fillStyle=col;g.beginPath();g.moveTo(ex+sx*7,ey+sy*7);g.lineTo(ex-sy*5,ey+sx*5);g.lineTo(ex+sy*5,ey-sx*5);g.closePath();g.fill();g.lineCap='butt'}
   g.save();g.translate(x,y);g.rotate((a.track||0)*r);g.fillStyle=col;g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.moveTo(0,-9);g.lineTo(7,7);g.lineTo(0,3);g.lineTo(-7,7);g.closePath();g.fill();g.stroke();g.restore();
-  const lab=(a.id||'')+'  '+(a.gnd?'sol':a.rel!=null?(a.rel>0?'+':'')+String(Math.round(a.rel/100)).padStart(2,'0'):a.alt!=null?Math.round(a.alt/100)*100:'');
+  const lab=(a.id||'')+'  '+(a.gnd?LX('sol','gnd'):a.rel!=null?(a.rel>0?'+':'')+String(Math.round(a.rel/100)).padStart(2,'0'):a.alt!=null?Math.round(a.alt/100)*100:'');
   g.font='700 12px Inter,sans-serif';const w=g.measureText(lab).width;g.fillStyle='rgba(255,255,255,.85)';g.fillRect(x+10,y-18,w+6,16);g.fillStyle=col;g.fillText(lab,x+13,y-6)});
  g.save();g.translate(ox,oy);if(o.gps&&o.hdg!=null&&!isNaN(o.hdg)){g.rotate(o.hdg*r);g.fillStyle='#2F7DE1';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(0,-13);g.lineTo(10,10);g.lineTo(0,5);g.lineTo(-10,10);g.closePath();g.fill();g.stroke()}
  else{g.fillStyle='#2F7DE1';g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(0,0,8,0,7);g.fill();g.stroke()}g.restore()}
@@ -5635,6 +5635,7 @@ if(typeof document!=='undefined'&&document.addEventListener){
 }
 
 /* ===== Carte libre : glisser (doigt ou souris), pincer, molette, toucher un avion ===== */
+const AX_CATE={A1:'Light aircraft (< 7 t)',A2:'Small aircraft (7 to 34 t)',A3:'Large aircraft (34 to 136 t)',A4:'High-vortex large (B757 type)',A5:'Heavy (> 136 t)',A6:'High performance',A7:'Rotorcraft',B1:'Glider',B2:'Balloon or airship',B3:'Parachutist',B4:'Microlight',B6:'Drone (UAV)',C1:'Surface vehicle (emergency)',C2:'Surface vehicle'};
 const AX_CAT={A1:'Avion léger (< 7 t)',A2:'Avion moyen (7 à 34 t)',A3:'Avion lourd (34 à 136 t)',A4:'Gros porteur à fort sillage (type B757)',A5:'Très lourd (> 136 t)',A6:'Haute performance',A7:'Hélicoptère',B1:'Planeur',B2:'Ballon ou dirigeable',B3:'Parachutiste',B4:'ULM',B6:'Drone',C1:'Véhicule de piste (urgence)',C2:'Véhicule de piste'};
 function axSyncZoomBtns(){document.querySelectorAll('.axwrap [data-axr]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.axr===AX.vr));const m=document.querySelector('.axwrap [data-axa="me"]');if(m)m.classList.toggle('axon',!AX.vc)}
 function axPx2Geo(px,py){const G=AX.geo;if(!G)return null;const v=G.v;return {lat:v.lat-(py-G.H/2)/G.ppn/60,lon:v.lon+(px-G.W/2)/G.ppn/60/Math.cos(v.lat*Math.PI/180)}}
@@ -5645,17 +5646,17 @@ function axPan(dx,dy){const G=AX.geo;if(!G)return;const v=axView();AX.vc={lat:v.
 const axFmt=(n,u)=>n==null||n===''||isNaN(n)?'—':Math.round(n).toLocaleString('fr-FR')+(u?' '+u:'');
 function axInfo(){const box=document.getElementById('ax-info');if(!box)return;const a=AX.sel&&axTraffic().concat().find(x=>x.hex===AX.sel)||(AX.sel&&AX.tr.find(x=>x.hex===AX.sel));
  if(!a){box.hidden=true;return}const o=axCenter(),[d,b]=axNM(o.lat,o.lon,a.lat,a.lon),alt=typeof a.alt_baro==='number'?a.alt_baro:null,rel=alt!=null&&o.alt!=null?alt-o.alt:null;
- const L=[['Immatriculation',a.r||'—'],['Indicatif',(a.flight||'').trim()||'—'],['Type',(a.t||'—')+(a.desc?' · '+a.desc:'')],['Catégorie',AX_CAT[a.category]||a.category||'—'],
+ const L=[['Immatriculation',a.r||'—'],['Indicatif',(a.flight||'').trim()||'—'],['Type',(a.t||'—')+(a.desc?' · '+a.desc:'')],['Catégorie',(LX(AX_CAT,AX_CATE)[a.category])||a.category||'—'],
   a.ownOp?['Exploitant',a.ownOp]:null,a.year?['Année',a.year]:null,
-  ['Altitude',a.alt_baro==='ground'?'au sol':axFmt(alt,'ft')+' (1013 hPa)'+(typeof a.alt_geom==='number'?' · GPS '+axFmt(a.alt_geom,'ft'):'')],
+  ['Altitude',a.alt_baro==='ground'?LX('au sol','on ground'):axFmt(alt,'ft')+' (1013 hPa)'+(typeof a.alt_geom==='number'?' · GPS '+axFmt(a.alt_geom,'ft'):'')],
   rel!=null?['Écart avec moi',(rel>0?'+':'')+axFmt(rel,'ft')]:null,
-  ['Vitesse sol',axFmt(a.gs,'kt')+(a.ias?' · Vi '+axFmt(a.ias,'kt'):'')+(a.tas?' · Vp '+axFmt(a.tas,'kt'):'')],
+  ['Vitesse sol',axFmt(a.gs,'kt')+(a.ias?LX(' · Vi ',' · IAS ')+axFmt(a.ias,'kt'):'')+(a.tas?LX(' · Vp ',' · TAS ')+axFmt(a.tas,'kt'):'')],
   ['Route',a.track!=null?String(Math.round(a.track)).padStart(3,'0')+'°':'—'],
   ['Vario',a.baro_rate!=null?(a.baro_rate>0?'+':'')+axFmt(a.baro_rate,'ft/min'):'—'],
   ['Transpondeur',a.squawk||'—'],a.emergency&&a.emergency!=='none'?['Urgence',a.emergency]:null,
-  ['Distance',d.toFixed(1).replace('.',',')+' NM · relèvement '+String(Math.round(b)).padStart(3,'0')+'°'],
-  ['Code OACI 24 bits',(a.hex||'').toUpperCase()],['Dernier message',a.seen!=null?'il y a '+Math.round(a.seen)+' s':'—'],
-  ['Réception',{adsb_icao:'ADS-B',adsb_icao_nt:'ADS-B',mlat:'Multilatération (MLAT)',tisb_icao:'TIS-B',adsr_icao:'ADS-R',mode_s:'Mode S'}[a.type]||a.type||'—']].filter(x=>x&&(x[1]!=='—'||x[0]==='Immatriculation'||x[0]==='Type'));
+  ['Distance',LX(d.toFixed(1).replace('.',','),d.toFixed(1))+LX(' NM · relèvement ',' NM · bearing ')+String(Math.round(b)).padStart(3,'0')+'°'],
+  ['Code OACI 24 bits',(a.hex||'').toUpperCase()],['Dernier message',a.seen!=null?LX('il y a '+Math.round(a.seen)+' s',Math.round(a.seen)+' s ago'):'—'],
+  ['Réception',{adsb_icao:'ADS-B',adsb_icao_nt:'ADS-B',mlat:LX('Multilatération (MLAT)','Multilateration (MLAT)'),tisb_icao:'TIS-B',adsr_icao:'ADS-R',mode_s:'Mode S'}[a.type]||a.type||'—']].filter(x=>x&&(x[1]!=='—'||x[0]==='Immatriculation'||x[0]==='Type'));
  box.hidden=false;box.innerHTML=`<div class="axih"><b>${e(a.r||(a.flight||'').trim()||a.hex)}</b><span>${e(a.t||'')}</span><button data-axa="close" aria-label="Fermer">×</button></div><dl>${L.map(([k,v])=>`<dt>${k}</dt><dd>${e(String(v))}</dd>`).join('')}</dl><a href="https://adsb.lol/?icao=${encodeURIComponent(a.hex||'')}" target="_blank" rel="noopener">Voir sur adsb.lol ↗</a>`}
 function axPick(px,py){let best=null,bd=26;AX.hits.forEach(([x,y,h])=>{const dd=Math.hypot(x-px,y-py);if(dd<bd){bd=dd;best=h}});AX.sel=best;axInfo();axList()}
 if(typeof document!=='undefined'&&document.addEventListener){
@@ -5929,6 +5930,7 @@ if(typeof document!=='undefined'&&document.addEventListener&&typeof process==='u
    Les textes non encore traduits restent en français et sont listés par i18nMissing() pour les blocs suivants.
    Bloc 1 (2026-12-01) : navigation, accueil, titres des leçons, onglets, outils (panne, ADS-B), météo. */
 const I18N={lang:'fr',miss:new Set(),busy:false};
+function LX(fr,en){return (typeof I18N!=='undefined'&&I18N.lang==='en')?en:fr}
 try{I18N.lang=localStorage.getItem('mfi_lang')==='en'?'en':'fr'}catch(_){}
 const I18N_EN={
 /* navigation */
@@ -6028,7 +6030,8 @@ function i18nBtn(){const en=I18N.lang==='en';
  return `<div class="langsw" role="group" aria-label="Langue / Language" data-noi18n><button data-lang="fr" aria-pressed="${!en}" title="Français">${fr}<span>FR</span></button><button data-lang="en" aria-pressed="${en}" title="English (UK)">${uk}<span>EN</span></button></div><p class="langnote" data-noi18n>English version in progress: menus and tools are translated, lesson content is still in French.</p>`}
 function i18nSet(l){if(l===I18N.lang)return;I18N.lang=l;try{localStorage.setItem('mfi_lang',l)}catch(_){}
  document.documentElement.lang=l==='en'?'en-GB':'fr';document.querySelectorAll('.langsw [data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l));
- if(l==='fr')i18nRestore();else i18nApply(document.body)}
+ if(l==='fr')i18nRestore();if(typeof render==='function'){try{render()}catch(_){}}
+ if(l==='en')i18nApply(document.body)}
 window.i18nMissing=()=>[...I18N.miss].sort();
 if(typeof document!=='undefined'&&document.addEventListener){
  document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('.langsw [data-lang]');if(b)i18nSet(b.dataset.lang)});
