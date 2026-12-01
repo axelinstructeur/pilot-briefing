@@ -5527,9 +5527,14 @@ async function axFetch(){if(!AX.run)return;clearTimeout(AX.timer);
  if(!document.getElementById('ax-cv')){axStop();return}
  if(AX.demo){AX.tr=axDemo();AX.src='Démo';AX.last=Date.now();AX.err=''}
  else{const c=axCenter(),d=Math.max(10,AX.range*2),U=[`https://api.adsb.lol/v2/lat/${c.lat.toFixed(4)}/lon/${c.lon.toFixed(4)}/dist/${d}`];
-  let ok=false;for(const u of U){try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),6000);const r=await fetch(u,{signal:ac.signal});clearTimeout(to);if(!r.ok)throw 0;const j=await r.json();AX.tr=j.ac||j.aircraft||[];AX.src='adsb.lol';AX.last=Date.now();ok=true;break}catch(_){}}
-  if(!ok)AX.err=AX.err||'Trafic indisponible (pas de réseau, ou service ADS-B injoignable).'}
- axZones();axList();AX.timer=setTimeout(axFetch,AX.demo?1000:5000)}
+  let ok=false,why='';
+  if(!AX.relay){for(const u of U){try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),6000);const r=await fetch(u,{signal:ac.signal});clearTimeout(to);if(!r.ok){why='adsb.lol a répondu '+r.status;throw 0}const j=await r.json();AX.tr=j.ac||j.aircraft||[];AX.src='adsb.lol';AX.last=Date.now();AX.err='';ok=true;break}catch(er){if(!why)why=er&&er.name==='AbortError'?'adsb.lol trop lent':'appel direct bloqué par le navigateur'}}}
+  /* secours : relais par le serveur de l'application (Apps Script), sans blocage du navigateur */
+  const A=typeof authGet==='function'&&authGet();
+  if(!ok&&window.MFI_API&&A&&A.token){try{const r=await fetch(window.MFI_API,{method:'POST',body:JSON.stringify({action:'adsb',token:A.token,lat:c.lat,lon:c.lon,dist:d})});const j=await r.json();
+    if(j&&j.ok){AX.tr=j.ac||[];AX.src=j.src||'adsb.lol (relais)';AX.last=Date.now();AX.err='';AX.relay=true;ok=true}else{why=(j&&j.error)||why;if(/inconnue/i.test(why))why+=' : redéployer le script Google (version avec le relais ADS-B)';AX.relay=false}}catch(_){why=why||'relais injoignable';AX.relay=false}}
+  if(!ok)AX.err='Trafic indisponible ('+(why||'pas de réseau')+').'}
+ axZones();axList();AX.timer=setTimeout(axFetch,AX.demo?1000:AX.relay?8000:5000)}
 function axLim(l){if(!l)return {ft:0,t:'?'};const v=l.value||0,u=l.unit,d=l.referenceDatum;
  if(u===6)return {ft:v*100,t:'FL'+String(v).padStart(3,'0')};const ft=u===0?Math.round(v*3.281):v;
  return d===0?{ft,t:ft?ft+' ft sol':'SFC'}:{ft,t:ft+' ft'}}
