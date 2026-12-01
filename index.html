@@ -483,6 +483,24 @@ tr.hr td:first-child{background:#FFD9DB;box-shadow:inset 5px 0 #D8262E}tr.ho td:
 .pnlist h4{font:800 17px var(--f-d);margin:8px 0}.pnac{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:8px}.pnac>b{font:800 15px var(--f-d)}
 .pnd{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;border-left:5px solid;padding:6px 10px;margin-top:6px;border-radius:6px;background:var(--bg)}.pnd small{color:var(--muted);margin-left:auto}.pnnone{color:var(--muted)}
 @media (max-width:620px){.pngrav{grid-template-columns:1fr}}
+.axwrap{display:flex;flex-direction:column;gap:10px}
+.axwarn{font:500 13.5px/1.4 var(--f-b);background:var(--amber-soft);border-left:4px solid var(--amber);border-radius:10px;padding:9px 12px}
+.axbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.axseg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.axseg button{border:0;background:var(--panel);color:var(--ink);font:700 13px var(--f-b);padding:9px 12px;cursor:pointer;min-height:40px}
+.axseg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.axbtn{border:1px solid var(--line);background:var(--panel);color:var(--ink);font:700 13px var(--f-b);padding:9px 12px;border-radius:10px;cursor:pointer;min-height:40px}.axbtn[aria-pressed="true"]{background:#D98B1A;color:#fff;border-color:#D98B1A}
+.axbtn[data-axa="gps"]{background:var(--sky);color:#fff;border-color:var(--sky)}
+.axsel{font:600 12.5px var(--f-b);color:var(--muted);display:flex;align-items:center;gap:6px}.axsel select,.axsel input{font:600 14px var(--f-b);padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:auto;max-width:170px}
+.axmain{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:10px;background:var(--bg)}
+.axmapbox{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);height:min(72vh,720px)}#ax-cv{width:100%;height:100%;display:block}
+.axst{position:absolute;left:8px;top:8px;right:8px;font:600 12px var(--f-b);background:rgba(255,255,255,.88);color:#101828;border-radius:8px;padding:5px 9px}.axerr{color:#B42318}.axdemo{background:#D98B1A;color:#fff;padding:1px 6px;border-radius:5px}
+.axlist{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px;overflow:auto;max-height:min(72vh,720px)}.axlist h4{margin:2px 4px 8px;font:800 15px var(--f-d)}.axlist h4 small{font:500 12px var(--f-b);color:var(--muted)}
+.axi{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:8px 10px;border-radius:10px;border-left:5px solid #101828;background:var(--bg);margin-bottom:6px;font:500 12.5px var(--f-b)}
+.axi b{font:800 14px var(--f-d)}.axi span{color:var(--muted);text-align:right}.axi em{font-style:normal;font-weight:700}.axi i{font-style:normal;font-weight:800;text-align:right}
+.axi.l-r{border-left-color:#E2312F;background:#FBE4E3}.axi.l-a{border-left-color:#D98B1A;background:#FFF1DA}.axi.l-g{border-left-color:#8A94A6;opacity:.75}.axnone{color:var(--muted);font-size:13px;margin:4px}
+.axsrc{font:500 11.5px/1.4 var(--f-b);color:var(--muted);margin:0}
+.axmain:fullscreen{padding:10px}.axmain:fullscreen .axmapbox,.axmain:fullscreen .axlist{height:calc(100vh - 20px);max-height:none}
+@media (max-width:900px){.axmain{grid-template-columns:1fr}.axlist{max-height:none}}
 /* ===== relecture (transitoire) ===== */
 .rvd{flex:none;margin-left:auto;width:20px;height:20px;border-radius:50%;color:#fff;font:700 11px/20px var(--f-b);text-align:center}
 .rvn{flex:none;min-width:20px;padding:0 6px;border-radius:10px;background:var(--orange);color:#0C2340;font:700 11px/20px var(--f-b);text-align:center}
@@ -5463,6 +5481,94 @@ if(!RV_ON&&typeof document!=='undefined'&&document.addEventListener){document.ad
   r.style.width=W+'px';r.style.zoom=String(iw/W)}
  fit();window.addEventListener('resize',fit);window.addEventListener('orientationchange',fit)}catch(x){}})();
 
+/* ===== Outil « Trafic ADS-B » : position de l'iPad (GPS) + trafics ADS-B autour, carte IGN =====
+   Données : réseau communautaire adsb.lol (sans clé), secours airplanes.live (usage non commercial, 1 requête/s).
+   Aide à la conscience de la situation SEULEMENT : réception incomplète à basse altitude, retards, avions sans ADS-B invisibles. */
+const AX={run:false,timer:null,watch:null,own:null,src:'',last:0,err:'',tr:[],range:5,map:'plan',demo:false,hide:'',base:'LFTW',north:true,tiles:{},wake:null,t0:Date.now()};
+const AX_BASES={LFTW:[43.7575,4.4164,'Nîmes-Garons'],LFME:[43.8531,4.4144,'Nîmes-Courbessac'],LFMT:[43.5833,3.9614,'Montpellier'],LFOT:[47.4322,0.7275,'Tours'],LFPN:[48.7517,2.1061,'Toussus']};
+const AX_MAPS={plan:['Plan IGN','GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2','image/png'],photo:['Photo','ORTHOIMAGERY.ORTHOPHOTOS','image/jpeg'],oaci:['Carte OACI','GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN-OACI','image/jpeg']};
+try{const s=JSON.parse(localStorage.getItem('mfi_adsb')||'{}');Object.assign(AX,{range:s.range||5,map:s.map||'plan',hide:s.hide||'',base:s.base||'LFTW'})}catch(_){}
+function axSave(){try{localStorage.setItem('mfi_adsb',JSON.stringify({range:AX.range,map:AX.map,hide:AX.hide,base:AX.base}))}catch(_){}}
+const axNM=(a,b,c,d)=>{const r=Math.PI/180,x=(d-b)*Math.cos((a+c)/2*r)*60,y=(c-a)*60;return [Math.hypot(x,y),(Math.atan2(x,y)/r+360)%360]};
+function adsbPage(){const B=AX_BASES;
+ return `<div class="axwrap">
+ <div class="axwarn"><b>Aide à la conscience de la situation seulement.</b> Ne remplace ni la surveillance visuelle, ni le contrôle, ni un équipement anticollision certifié. Les avions sans ADS-B (ou mal reçus à basse altitude) n’apparaissent pas.</div>
+ <div class="axbar">
+  <div class="axseg" role="group" aria-label="Portée">${[2,5,10,20].map(r=>`<button data-axr="${r}" aria-pressed="${AX.range===r}">${r} NM</button>`).join('')}</div>
+  <div class="axseg" role="group" aria-label="Fond de carte">${Object.keys(AX_MAPS).map(k=>`<button data-axm="${k}" aria-pressed="${AX.map===k}">${AX_MAPS[k][0]}</button>`).join('')}</div>
+  <button class="axbtn" data-axa="gps">${AX.watch!=null?'GPS actif':'Utiliser ma position'}</button>
+  <label class="axsel">Sans GPS : <select id="ax-base">${Object.keys(B).map(k=>`<option value="${k}"${AX.base===k?' selected':''}>${k} · ${B[k][2]}</option>`).join('')}</select></label>
+  <label class="axsel">Mon avion (masqué) : <input id="ax-hide" placeholder="F-HGBO" value="${e(AX.hide)}" autocomplete="off"></label>
+  <button class="axbtn" data-axa="demo" aria-pressed="${AX.demo}">Démo</button>
+  <button class="axbtn" data-axa="full">Plein écran</button></div>
+ <div class="axmain"><div class="axmapbox"><canvas id="ax-cv" aria-label="Carte des trafics"></canvas><div id="ax-st" class="axst"></div></div>
+ <aside class="axlist" id="ax-list" aria-live="polite"></aside></div>
+ <p class="axsrc">Trafic : réseau ADS-B communautaire adsb.lol (secours airplanes.live), données reçues par des bénévoles, sans garantie. Altitudes : pression standard (1013 hPa) pour les trafics, GPS pour l’iPad, la différence est approchée. Fond : © IGN. Points VFR : VAC (AD 2 LFTW, LFME, LFMT).</p></div>`}
+function axStart(){if(AX.run)return;AX.run=true;axLoop();axFetch();axWake()}
+function axStop(){AX.run=false;clearTimeout(AX.timer);AX.timer=null;if(AX.watch!=null&&navigator.geolocation){navigator.geolocation.clearWatch(AX.watch);AX.watch=null}try{AX.wake&&AX.wake.release()}catch(_){}AX.wake=null}
+async function axWake(){try{if(navigator.wakeLock)AX.wake=await navigator.wakeLock.request('screen')}catch(_){}}
+function axGps(){if(!navigator.geolocation){AX.err='Ce navigateur ne donne pas la position.';return}
+ AX.watch=navigator.geolocation.watchPosition(p=>{const c=p.coords;AX.own={lat:c.latitude,lon:c.longitude,alt:c.altitude!=null?c.altitude*3.281:null,hdg:c.heading,spd:c.speed!=null?c.speed*1.944:null,acc:c.accuracy,gps:true};AX.err=''},
+  er=>{AX.err=er.code===1?'Position refusée : Réglages › Safari › Position › Autoriser.':'Position indisponible (pas de GPS ? iPad Wi-Fi sans GPS intégré).'},{enableHighAccuracy:true,maximumAge:2000,timeout:15000})}
+function axCenter(){if(AX.own)return AX.own;const b=AX_BASES[AX.base]||AX_BASES.LFTW;return {lat:b[0],lon:b[1],alt:null,hdg:null,gps:false}}
+function axDemo(){const c=axCenter(),t=(Date.now()-AX.t0)/1000,R=[];
+ [[3.2,40,3500,95,'F-GXYZ','DR40',-200],[1.4,200,2200,110,'F-HBAB','C172',0],[7,300,6500,250,'AFR62LP','A320',-1200],[0.8,120,1900,90,'F-GTRK','PA28',300]].forEach(([d,b,a,v,cs,ty,vs],i)=>{
+  const ang=(b+t*(i%2?2:-1.5))*Math.PI/180,dd=d+Math.sin(t/40+i)*.6;R.push({hex:'demo'+i,flight:cs,r:cs.startsWith('F-')?cs:'',t:ty,lat:c.lat+dd*Math.cos(ang)/60,lon:c.lon+dd*Math.sin(ang)/60/Math.cos(c.lat*Math.PI/180),alt_baro:a+vs*t/60%400,gs:v,track:(b+90+(i%2?0:180))%360,baro_rate:vs})});return R}
+async function axFetch(){if(!AX.run)return;clearTimeout(AX.timer);
+ if(!document.getElementById('ax-cv')){axStop();return}
+ if(AX.demo){AX.tr=axDemo();AX.src='Démo';AX.last=Date.now();AX.err=''}
+ else{const c=axCenter(),d=Math.max(10,AX.range*2),U=[`https://api.adsb.lol/v2/lat/${c.lat.toFixed(4)}/lon/${c.lon.toFixed(4)}/dist/${d}`,`https://api.airplanes.live/v2/point/${c.lat.toFixed(4)}/${c.lon.toFixed(4)}/${d}`];
+  let ok=false;for(const u of U){try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),6000);const r=await fetch(u,{signal:ac.signal});clearTimeout(to);if(!r.ok)throw 0;const j=await r.json();AX.tr=j.ac||j.aircraft||[];AX.src=u.includes('adsb.lol')?'adsb.lol':'airplanes.live';AX.last=Date.now();ok=true;break}catch(_){}}
+  if(!ok)AX.err=AX.err||'Trafic indisponible (pas de réseau, ou service ADS-B injoignable).'}
+ axList();AX.timer=setTimeout(axFetch,AX.demo?1000:5000)}
+function axTraffic(){const o=axCenter(),H=AX.hide.replace(/-/g,'').toUpperCase().trim();
+ return AX.tr.filter(a=>a.lat!=null&&a.lon!=null).map(a=>{const [d,b]=axNM(o.lat,o.lon,a.lat,a.lon);const alt=typeof a.alt_baro==='number'?a.alt_baro:(typeof a.alt_geom==='number'?a.alt_geom:null);
+  const rel=(alt!=null&&o.alt!=null)?alt-o.alt:null;return Object.assign({},a,{d,b,alt,rel,gnd:a.alt_baro==='ground',id:(a.r||a.flight||a.hex||'').trim()})})
+  .filter(a=>!(H&&((a.r||'').replace(/-/g,'').toUpperCase()===H||(a.flight||'').trim().toUpperCase()===H)))
+  .filter(a=>!(o.gps&&a.d<.15&&(a.rel==null||Math.abs(a.rel)<300)))
+  .filter(a=>a.d<=AX.range*1.6).sort((x,y)=>x.d-y.d)}
+function axLevel(a){if(a.gnd)return 'g';const v=a.rel==null?null:Math.abs(a.rel);if(a.d<1&&(v==null||v<600))return 'r';if(a.d<3&&(v==null||v<1200))return 'a';return 'n'}
+const axClock=(b,h)=>{const r=Math.round((((b-(h||0))+360)%360)/30)%12;return (r||12)+' h'};
+function axList(){const L=document.getElementById('ax-list');if(!L)return;const T=axTraffic(),o=axCenter(),age=AX.last?Math.round((Date.now()-AX.last)/1000):null;
+ const st=document.getElementById('ax-st');if(st)st.innerHTML=`${AX.demo?'<b class="axdemo">DÉMO</b> ':''}${o.gps?`GPS ±${Math.round(o.acc||0)} m${o.spd!=null?` · ${Math.round(o.spd)} kt`:''}`:`Centre : ${AX.base} (sans GPS)`} · ${AX.src?`${AX.src} · il y a ${age} s`:'recherche…'}${AX.err?` · <span class="axerr">${e(AX.err)}</span>`:''}`;
+ L.innerHTML=`<h4>Trafics <small>${T.length} à moins de ${Math.round(AX.range*1.6)} NM</small></h4>`+(T.length?T.slice(0,14).map(a=>{const lv=axLevel(a),hd=o.hdg!=null&&!isNaN(o.hdg)?o.hdg:null;
+  return `<div class="axi l-${lv}"><b>${e(a.id||'?')}</b><span>${e(a.t||'')}</span><em>${a.d.toFixed(1)} NM · ${hd!=null?axClock(a.b,hd):Math.round(a.b)+'°'}</em><i>${a.gnd?'au sol':a.rel!=null?(a.rel>0?'+':'')+Math.round(a.rel/100)*100+' ft':a.alt!=null?Math.round(a.alt/100)*100+' ft':'alt. ?'}${a.baro_rate>300?' ↑':a.baro_rate<-300?' ↓':''}</i></div>`}).join(''):`<p class="axnone">${AX.src?'Aucun trafic reçu dans la zone.':'En attente des données…'}</p>`)}
+function axTile(z,x,y){const m=AX_MAPS[AX.map],k=AX.map+z+'/'+x+'/'+y;if(AX.tiles[k])return AX.tiles[k];const im=new Image();im.onerror=()=>{im.bad=1};
+ im.src=`https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=${m[1]}&STYLE=normal&TILEMATRIXSET=PM&FORMAT=${encodeURIComponent(m[2])}&TILEMATRIX=${z}&TILEROW=${y}&TILECOL=${x}`;AX.tiles[k]=im;return im}
+function axLoop(){if(!AX.run)return;const cv=document.getElementById('ax-cv');if(!cv){axStop();return}requestAnimationFrame(axLoop);
+ const W=cv.clientWidth,H=cv.clientHeight,dp=window.devicePixelRatio||1;if(cv.width!==W*dp||cv.height!==H*dp){cv.width=W*dp;cv.height=H*dp}
+ const g=cv.getContext('2d');g.setTransform(dp,0,0,dp,0,0);g.fillStyle='#DCE3EA';g.fillRect(0,0,W,H);
+ const o=axCenter(),R=Math.min(W,H)/2-14,ppn=R/AX.range,r=Math.PI/180;
+ const mpp=1852/ppn,z=Math.max(6,Math.min(17,Math.round(Math.log2(156543.03*Math.cos(o.lat*r)/mpp)))),s=156543.03*Math.cos(o.lat*r)/Math.pow(2,z)/mpp;
+ const wp=(la,lo)=>{const n=256*Math.pow(2,z);return [(lo+180)/360*n,(1-Math.log(Math.tan(la*r)+1/Math.cos(la*r))/Math.PI)/2*n]};
+ const [cx,cy]=wp(o.lat,o.lon),cxs=W/2,cys=H/2,P=(la,lo)=>{const [x,y]=wp(la,lo);return [cxs+(x-cx)*s,cys+(y-cy)*s]};
+ const tx0=Math.floor((cx-W/2/s)/256),tx1=Math.floor((cx+W/2/s)/256),ty0=Math.floor((cy-H/2/s)/256),ty1=Math.floor((cy+H/2/s)/256);
+ let bad=0;for(let tx=tx0;tx<=tx1;tx++)for(let ty=ty0;ty<=ty1;ty++){const im=axTile(z,tx,ty);if(im.bad){bad++;continue}if(im.complete&&im.naturalWidth)g.drawImage(im,cxs+(tx*256-cx)*s,cys+(ty*256-cy)*s,256*s+1,256*s+1)}
+ g.fillStyle='rgba(255,255,255,.18)';g.fillRect(0,0,W,H);
+ if(bad){g.fillStyle='#4A5468';g.font='600 12px Inter,sans-serif';g.fillText('Fond de carte indisponible ('+AX_MAPS[AX.map][0]+')',10,H-10)}
+ g.strokeStyle='rgba(16,24,40,.55)';g.lineWidth=1.2;g.setLineDash([5,5]);g.font='700 11px Inter,sans-serif';g.fillStyle='#101828';
+ [AX.range/2,AX.range].forEach(d=>{g.beginPath();g.arc(cxs,cys,d*ppn,0,7);g.stroke();g.fillText(d+' NM',cxs+4,cys-d*ppn-4)});g.setLineDash([]);
+ g.fillText('N',cxs-4,cys-R+14);
+ if(typeof TER!=='undefined')TER.forEach(t=>{const [x,y]=P(t.lat,t.lon);g.strokeStyle='#1C5BB0';g.lineWidth=2;g.beginPath();g.arc(x,y,6,0,7);g.stroke();g.fillStyle='#1C5BB0';g.fillText(t.k,x+9,y+4)});
+ if(typeof PTS!=='undefined')PTS.forEach(p=>{const [x,y]=P(p.lat,p.lon);g.fillStyle='#7A3E9A';g.beginPath();g.moveTo(x,y-5);g.lineTo(x+5,y+4);g.lineTo(x-5,y+4);g.closePath();g.fill();g.fillText(p.c,x+7,y+4)});
+ const T=axTraffic();T.forEach(a=>{const [x,y]=P(a.lat,a.lon),lv=axLevel(a),col={r:'#E2312F',a:'#D98B1A',n:'#101828',g:'#8A94A6'}[lv];
+  if(a.gs&&a.track!=null&&!a.gnd){const k=a.gs/60*ppn,t=a.track*r;g.strokeStyle=col;g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.sin(t)*k,y-Math.cos(t)*k);g.stroke()}
+  g.save();g.translate(x,y);g.rotate((a.track||0)*r);g.fillStyle=col;g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.moveTo(0,-9);g.lineTo(7,7);g.lineTo(0,3);g.lineTo(-7,7);g.closePath();g.fill();g.stroke();g.restore();
+  const lab=(a.id||'')+'  '+(a.gnd?'sol':a.rel!=null?(a.rel>0?'+':'')+String(Math.round(a.rel/100)).padStart(2,'0'):a.alt!=null?Math.round(a.alt/100)*100:'');
+  g.font='700 12px Inter,sans-serif';const w=g.measureText(lab).width;g.fillStyle='rgba(255,255,255,.85)';g.fillRect(x+10,y-18,w+6,16);g.fillStyle=col;g.fillText(lab,x+13,y-6)});
+ g.save();g.translate(cxs,cys);if(o.gps&&o.hdg!=null&&!isNaN(o.hdg)){g.rotate(o.hdg*r);g.fillStyle='#2F7DE1';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(0,-13);g.lineTo(10,10);g.lineTo(0,5);g.lineTo(-10,10);g.closePath();g.fill();g.stroke()}
+ else{g.fillStyle='#2F7DE1';g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(0,0,8,0,7);g.fill();g.stroke()}g.restore()}
+if(typeof document!=='undefined'&&document.addEventListener){
+ document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('.axwrap [data-axr],.axwrap [data-axm],.axwrap [data-axa]');if(!t)return;
+  if(t.dataset.axr){AX.range=+t.dataset.axr;axFetch()}else if(t.dataset.axm){AX.map=t.dataset.axm}
+  else if(t.dataset.axa==='gps'){if(AX.watch==null)axGps()}else if(t.dataset.axa==='demo'){AX.demo=!AX.demo;AX.tr=[];AX.src='';axFetch()}
+  else if(t.dataset.axa==='full'){const b=document.querySelector('.axmain');try{(b.requestFullscreen||b.webkitRequestFullscreen).call(b)}catch(_){}return}
+  axSave();document.querySelectorAll('.axwrap [data-axr]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.axr===AX.range));document.querySelectorAll('.axwrap [data-axm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.axm===AX.map));
+  const g=document.querySelector('[data-axa="gps"]');if(g)g.textContent=AX.watch!=null?'GPS actif':'Utiliser ma position';const d=document.querySelector('[data-axa="demo"]');if(d)d.setAttribute('aria-pressed',AX.demo)});
+ document.addEventListener('change',ev=>{if(ev.target.id==='ax-base'){AX.base=ev.target.value;axSave();AX.tr=[];axFetch()}});
+ document.addEventListener('input',ev=>{if(ev.target.id==='ax-hide'){AX.hide=ev.target.value;axSave();axList()}});
+}
+
 /* ===== Outils : signalement de panne / défaut (instructeurs) + ADS-B (en préparation) =====
    Envoi au script Google (config.js → MFI_API), action « defect ». Liste des défauts ouverts : action « defects ».
    Sans adresse ou sans réponse du script : mode démonstration (rien n'est envoyé). */
@@ -5529,11 +5635,9 @@ async function pnSend(){pnSave();PN.err='';
  catch(e){if(e.message==='demo'||/inconnue/i.test(e.message))PN.done={demo:true};else PN.err='Envoi impossible : '+e.message+'. Le signalement est gardé, réessayez.'}
  PN.sending=false;if(PN.done){Object.assign(PN,{sys:'',grav:'',phase:'',rep:'',photos:[],desc:'',hor:'',crm:false})}render()}
 function pnShrink(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',.8))};im.onerror=()=>res(null);im.src=r.result};r.onerror=()=>res(null);r.readAsDataURL(file)})}
-function adsbPage(){return `<div class="pnwrap"><div class="pnwarn"><b>En préparation.</b> Carte de la position en temps réel et des trafics ADS-B autour de l’avion, pour l’iPad en double écran.</div>
- <p class="pncrm top">Aide à la conscience de la situation seulement : ne remplace ni la surveillance visuelle ni un équipement certifié.</p></div>`}
 function toolRender(c){$('#nav').innerHTML=navHtml();
- $('#main').innerHTML=`<div class="wrap"><header class="chead"><div><div class="kick">Outils</div><h1>${e(c.title)}</h1><div class="vol">${c.tool==='panne'?'Réservé aux instructeurs · alerte envoyée à la mécanique':'Bientôt disponible'}</div></div></header>${c.tool==='panne'?pnPage():adsbPage()}</div>`;
- $('#main').scrollTop=0;document.title='AXAILES Briefing'}
+ $('#main').innerHTML=`<div class="wrap"><header class="chead"><div><div class="kick">Outils</div><h1>${e(c.title)}</h1><div class="vol">${c.tool==='panne'?'Réservé aux instructeurs · alerte envoyée à la mécanique':'Ma position et les trafics ADS-B autour · iPad en double écran'}</div></div></header>${c.tool==='panne'?pnPage():adsbPage()}</div>`;
+ $('#main').scrollTop=0;document.title='AXAILES Briefing';if(c.tool==='adsb'&&typeof axStart==='function')axStart()}
 if(typeof document!=='undefined'&&document.addEventListener){
  document.addEventListener('click',ev=>{const t=ev.target.closest?ev.target:null;if(!t||!t.closest('.pnwrap'))return;
   const b=t.closest('[data-pnsys],[data-pngrav],[data-pnph],[data-pnrep],[data-pndel],[data-pn]');if(!b)return;pnSave();
