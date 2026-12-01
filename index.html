@@ -499,6 +499,11 @@ tr.hr td:first-child{background:#FFD9DB;box-shadow:inset 5px 0 #D8262E}tr.ho td:
 .axi b{font:800 14px var(--f-d)}.axi span{color:var(--muted);text-align:right}.axi em{font-style:normal;font-weight:700}.axi i{font-style:normal;font-weight:800;text-align:right}
 .axi.l-r{border-left-color:#E2312F;background:#FBE4E3}.axi.l-a{border-left-color:#D98B1A;background:#FFF1DA}.axi.l-g{border-left-color:#8A94A6;opacity:.75}.axnone{color:var(--muted);font-size:13px;margin:4px}
 .axsrc{font:500 11.5px/1.4 var(--f-b);color:var(--muted);margin:0}
+.brand{position:relative}.langsw{display:flex;gap:4px;justify-content:center;margin:0 0 10px}
+.langsw button{display:flex;align-items:center;gap:5px;border:1px solid rgba(255,255,255,.22);background:transparent;color:#C9D3E0;font:800 11.5px var(--f-b);letter-spacing:.06em;padding:5px 8px;border-radius:8px;cursor:pointer}
+.langnote{display:none;margin:0 0 10px;font:500 11px/1.35 var(--f-b);color:#C9D3E0;text-align:center}html[lang=en-GB] .langnote{display:block}@media (max-width:760px){html[lang=en-GB] .langnote{display:none}}
+.langsw button svg{border-radius:2px;display:block}.langsw button[aria-pressed="true"]{background:#fff;color:#101828;border-color:#fff}
+@media (max-width:760px){.langsw{position:absolute;right:8px;top:50%;transform:translateY(-50%);margin:0}.langsw span{display:none}}
 #ax-cv{touch-action:none;cursor:grab}#ax-cv:active{cursor:grabbing}
 .axmapbox{-webkit-user-select:none;user-select:none}.axinfo{-webkit-user-select:text;user-select:text}.axfab{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
 .axfab button{min-width:44px;height:44px;border-radius:12px;border:1px solid rgba(16,24,40,.15);background:rgba(255,255,255,.94);color:#101828;font:800 22px/1 var(--f-b);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px}
@@ -5918,5 +5923,121 @@ async function authStart(){if(!window.MFI_API)return;const a=authGet();
 if(typeof document!=='undefined'&&document.addEventListener&&typeof process==='undefined'){
  document.addEventListener('click',ev=>{if(ev.target.closest&&ev.target.closest('[data-authout]')){authSet(null);window.MFI_ROLE=null;authBadge();authGate()}});
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',authStart);else authStart()}
+
+/* ===== Version anglaise (anglais britannique) : couche de traduction posée sur l'affichage =====
+   Le site reste écrit en français ; en mode EN, chaque texte affiché est remplacé par sa traduction s'il est dans le dictionnaire.
+   Les textes non encore traduits restent en français et sont listés par i18nMissing() pour les blocs suivants.
+   Bloc 1 (2026-12-01) : navigation, accueil, titres des leçons, onglets, outils (panne, ADS-B), météo. */
+const I18N={lang:'fr',miss:new Set(),busy:false};
+try{I18N.lang=localStorage.getItem('mfi_lang')==='en'?'en':'fr'}catch(_){}
+const I18N_EN={
+/* navigation */
+'Accueil':'Home','Connaissances':'Knowledge','Avant le vol':'Before the flight','Cours':'Lessons','Outils':'Tools','Clair / sombre':'Light / dark',
+'Briefings FI':'FI Briefings','BRIEFINGS FI':'FI BRIEFINGS','Instructeurs et élèves pilotes':'Instructors and student pilots',
+'Socle de connaissances à maîtriser':'Core knowledge to master','Socle de connaissances':'Core knowledge','FLOW : sol et vol':'FLOW: ground and flight',
+'Tour avion : visite pré-vol':'Walk-around: pre-flight inspection','Visite pré-vol':'Pre-flight inspection','Préparation du vol':'Flight preparation','Briefing du vol':'Flight briefing',
+'Data card':'Data card','Programme par vol':'Programme by flight','Programme':'Programme','Briefings par leçon':'Briefings by lesson',
+'Connaissances VFR':'VFR knowledge','Les avions':'The aircraft','Terrain':'Aerodrome','Minima':'Minima','Carburant':'Fuel','Memory Items':'Memory items','Plan de vol':'Flight plan','Quiz':'Quiz',
+'Signaler une panne':'Report a defect','Trafic ADS-B':'ADS-B traffic',
+/* leçons */
+'Assiette, inclinaison, ligne droite':'Attitude, bank and straight flight','Moteur et compensation':'Engine and trim','Alignement et décollage':'Line-up and take-off',
+'Assiette – vitesse, assiette – trajectoire':'Attitude – airspeed, attitude – flight path','Relation puissance – vitesse – incidence':'Power – airspeed – angle of attack relationship',
+'Contrôle du cap':'Heading control','Palier, montée, descente, symétrie du vol':'Level flight, climb, descent and balance','Virages symétriques en palier':'Balanced level turns',
+'Virages en montée et en descente':'Climbing and descending turns','Relations dans le virage':'Relationships in the turn','Effets du vent traversier sur les trajectoires sol':'Crosswind effects on ground tracks',
+'Le vol lent':'Slow flight','Changements de configuration':'Configuration changes','Approche 1,3 Vs et approche interrompue':'1.3 Vs approach and go-around','L’atterrissage':'The landing',
+'Atterrissage':'Landing','Circuit d’aérodrome':'Aerodrome circuit','Décrochages':'Stalling','Sortie de virage engagé':'Spiral dive recovery','Pannes au décollage':'Failures on take-off',
+'Virages à forte inclinaison':'Steep turns','Interruption volontaire du vol':'Precautionary landing','Vol moteur réduit':'Flight with power at idle','Procédures anormales et d’urgence':'Abnormal and emergency procedures',
+'Virage à forte inclinaison en descente moteur réduit':'Steep gliding turn','Radionavigation':'Radio navigation','Perte des références extérieures':'Loss of external references',
+/* onglets et structure des cours */
+'Formules':'Formulas','Questions':'Questions','Briefing court':'Short briefing','Pédagogie':'Teaching','Pédagogie · instructeur':'Teaching · instructor','Méthode':'Method',
+'Objectif':'Objective','Rappels':'Reminders','Exécution':'Execution','Idées maîtresses':'Key ideas','Valeurs':'Values','Conditions':'Conditions','Exemple':'Example',
+'À confirmer':'To be confirmed','À vérifier':'To be checked','Ouvrir le briefing court':'Open the short briefing','Voir le programme':'See the programme',
+'Choisir l’avion':'Choose the aircraft','Choisir le terrain':'Choose the aerodrome','Quel avion ?':'Which aircraft?',
+/* accueil */
+'Tout le briefing. Au même endroit.':'The whole briefing. In one place.','Cours, schémas, valeurs, questions. Un briefing par cours, un briefing par vol.':'Lessons, diagrams, values, questions. One briefing per lesson, one briefing per flight.',
+'Pour commencer':'Getting started','Socle d’abord':'Core knowledge first',': ce qu’il faut savoir avant les cours.':': what to know before the lessons.',
+'Après le socle de connaissances':'After the core knowledge',': déroulé sol et vol, tour de l’avion.':': ground and flight sequence, aircraft walk-around.',
+'Un briefing, 8 pages':'One briefing, 8 pages',': même fil à chaque cours.':': the same thread for every lesson.',
+'Valeurs et dessins':'Values and diagrams',': valeurs de l’avion choisi.':': values for the selected aircraft.',
+'Sources, par ordre de priorité':'Sources, in order of priority',': référence de l’école.':': the school reference.','AFM et QRH':'AFM and QRH','de l’avion concerné.':'of the aircraft concerned.',
+'Training Programme Ed. 3 et OM.':'Training Programme Ed. 3 and OM.','ENAC et autres':'ENAC and others',': en complément seulement.':': as a complement only.',': information absente des documents.':': information not found in the documents.',
+'cours par cours':'lesson by lesson',': un cours, un briefing.':': one lesson, one briefing.','Vols du Training Programme Ed. 3 :':'Training Programme Ed. 3 flights:',': le Training Programme.':': the Training Programme.',
+': le socle à maîtriser.':': the core knowledge to master.','« Briefing court » : la fiche à garder en main.':'“Short briefing”: the sheet to keep at hand.',
+'Page « Pédagogie » :':'“Teaching” page:','réservée à l’instructeur':'instructor only',', selon le programme.':', according to the programme.','Élève pilote':'Student pilot','Instructeur':'Instructor',
+'Briefer avec structure':'Brief with a structure','Organisation':'Organisation','Version générale':'General version','Mission':'Mission','Local':'Local','Puis':'Then','ou':'or',
+/* météo */
+'Météo du jour':'Today’s weather','Actualiser':'Refresh','Actualiser la météo':'Refresh the weather','Chargement du METAR…':'Loading the METAR…','Carte du temps significatif':'Significant weather chart',
+'Ouvrir la TEMSI France sur Aéroweb':'Open the France TEMSI on Aéroweb','Ouvrir sur Aéroweb ↗':'Open on Aéroweb ↗','BASSE ALTITUDE':'LOW LEVEL',
+'Connexion requise · une carte toutes les 3 h, publiée 2 h avant sa validité (Guide aviation Météo-France 2024, p. 7)':'Login required · one chart every 3 h, published 2 h before its validity (Météo-France aviation guide 2024, p. 7)',
+'Prévision indisponible (connexion ou service). Appuyez sur ↻ pour réessayer, ou consultez le METAR et le TAF officiels.':'Forecast unavailable (connection or service). Press ↻ to retry, or check the official METAR and TAF.',
+/* outil panne */
+'Réservé aux instructeurs · alerte envoyée à la mécanique':'Instructors only · alert sent to maintenance','Immatriculation':'Registration','Type':'Type','Base':'Base',
+'Qu’est-ce qui est touché ?':'What is affected?','Moteur':'Engine','Hélice':'Propeller','Carburant ':'Fuel','Électrique':'Electrical','Avionique / radio':'Avionics / radio','Commandes de vol':'Flight controls',
+'Train, freins, pneus':'Landing gear, brakes, tyres','Structure / verrière':'Structure / canopy','Cabine / sièges':'Cabin / seats','Autre':'Other','Gravité':'Severity',
+'Avion arrêté':'Aircraft grounded','Je ne repars pas avec cet avion.':'I will not fly this aircraft again.','À vérifier ':'To be checked','Avant le prochain vol.':'Before the next flight.',
+'Pour information':'For information','Rien d’urgent, à noter.':'Nothing urgent, for the record.','Photos':'Photos','Prendre ou ajouter une photo':'Take or add a photo',
+'4 au maximum · une vue d’ensemble et un gros plan':'4 at most · one overall view and one close-up','Phase':'Phase','Mise en route / roulage':'Start-up / taxi','Décollage':'Take-off','En vol':'In flight',
+'Après le vol':'After the flight','Reproductible ?':'Reproducible?','Oui':'Yes','Non':'No','Pas essayé':'Not tried','Ce qui s’est passé':'What happened','Description':'Description',
+'Ex. : en montée à 2 500 ft, voyant ALT allumé, ampèremètre à −5 A, revenu au sol.':'E.g. climbing through 2,500 ft, ALT light on, ammeter at −5 A, returned to land.',
+'Horamètre (facultatif)':'Hour meter (optional)','J’ai inscrit (ou je vais inscrire) le défaut au compte rendu matériel.':'I have entered (or will enter) the defect in the technical log.',
+'Envoyer à la mécanique':'Send to maintenance','Cet outil prévient la mécanique. Il ne remplace pas l’inscription au':'This tool alerts maintenance. It does not replace the entry in the',
+'compte rendu matériel':'technical log','de l’avion par le commandant de bord.':'by the pilot in command.','Mode démonstration':'Demonstration mode',
+'Le script Google n’a pas encore l’outil « Pannes » : le formulaire fonctionne, mais rien n’est envoyé.':'The Google script does not have the “Defects” tool yet: the form works, but nothing is sent.',
+/* outil ADS-B */
+'Ma position et les trafics ADS-B autour · iPad en double écran':'My position and nearby ADS-B traffic · iPad split screen',
+'Aide à la conscience de la situation seulement.':'Situational awareness aid only.',
+'Ne remplace ni la surveillance visuelle, ni le contrôle, ni un équipement anticollision certifié. Les avions sans ADS-B (ou mal reçus à basse altitude) n’apparaissent pas.':'Does not replace lookout, ATC or certified collision avoidance equipment. Aircraft without ADS-B (or poorly received at low level) are not shown.',
+'Portée':'Range','Filtre d’altitude':'Altitude filter','Tout':'All','Fond de carte':'Base map','Plan IGN':'IGN map','Satellite (photo IGN)':'Satellite (IGN aerial photo)',
+'Utiliser ma position':'Use my position','GPS actif':'GPS on','Sans GPS :':'Without GPS:','Mon avion (masqué) :':'My aircraft (hidden):','Démo':'Demo','Plein écran':'Full screen',
+'Zoomer':'Zoom in','Dézoomer':'Zoom out','Centrer':'Centre','Centrer sur mon avion':'Centre on my aircraft','Fermer':'Close','Trafics':'Traffic','En attente des données…':'Waiting for data…',
+'Aucun trafic reçu dans la zone.':'No traffic received in the area.','Carte des trafics : glisser pour déplacer, pincer ou molette pour zoomer, toucher un avion pour ses informations':'Traffic map: drag to move, pinch or scroll to zoom, tap an aircraft for its details',
+'Indicatif':'Callsign','Catégorie':'Category','Exploitant':'Operator','Année':'Year','Altitude':'Altitude','Écart avec moi':'Difference from me','Vitesse sol':'Ground speed','Route':'Track',
+'Vario':'Vertical speed','Transpondeur':'Transponder','Urgence':'Emergency','Distance':'Distance','Code OACI 24 bits':'ICAO 24-bit address','Dernier message':'Last message','Réception':'Reception',
+'Voir sur adsb.lol ↗':'View on adsb.lol ↗','au sol':'on ground','Avion léger (< 7 t)':'Light aircraft (< 7 t)','Hélicoptère':'Helicopter','Planeur':'Glider','ULM':'Microlight',
+/* repères de section */
+'1 · Cours':'1 · Lesson','ce que l’on vient apprendre':'what we are here to learn','ce qu’il faut avoir en tête avant de voler':'what to have in mind before flying',
+'la méthode en vol, toujours dans cet ordre':'the in-flight method, always in this order','Le schéma':'The diagram','À retenir':'Key points','Utilité':'Purpose','Où dans la progression':'Where in the syllabus',
+'METAR indisponible (service ou connexion).':'METAR unavailable (service or connection).','avant le vol.':'before the flight.',
+/* connexion */
+'Se connecter':'Sign in','Se déconnecter':'Sign out','Adresse e-mail':'Email address','Code d’accès':'Access code','Administrateur':'Administrator','Élève':'Student'
+};
+/* motifs (numéros, vols, leçons) */
+const I18N_RX=[
+ [/^Vol (.+)$/,'Flight $1'],[/^Leçon (\d+\w*)$/,'Lesson $1'],[/^LEÇON (\d+\w*)$/,'LESSON $1'],[/^Briefing court · (.+)$/,'Short briefing · $1'],
+ [/^(\d+) sur la carte · 0 à (.+) ft$/,'$1 on the map · 0 to $2 ft'],[/^(\d+) sur la carte$/,'$1 on the map'],[/^0 – (.+) ft$/,'0 – $1 ft'],
+ [/^Piste (.+)$/,'Runway $1'],[/^Altitude (\d+) ft$/,'Elevation $1 ft'],[/^Ouvrir le METAR (\w+)$/,'Open the $1 METAR'],
+ [/^il y a (\d+) s$/,'$1 s ago'],[/^Version du (.+)$/,'Version of $1']
+];
+function i18nOne(t){const k=t.replace(/\s+/g,' ').trim();if(!k||!/[a-zà-ü]/i.test(k))return null;
+ if(I18N_EN[k]!=null)return I18N_EN[k];
+ let m=/^(\d+\w? · )(.+)$/.exec(k);if(m){const r=i18nOne(m[2]);if(r!=null)return m[1]+r}
+ for(const [rx,to] of I18N_RX)if(rx.test(k))return k.replace(rx,to);
+ I18N.miss.add(k);return null}
+function i18nNode(n){if(n.__fr==null){const r=i18nOne(n.nodeValue);if(r==null)return;n.__fr=n.nodeValue;const lead=n.nodeValue.match(/^\s*/)[0],trail=n.nodeValue.match(/\s*$/)[0];n.__en=lead+r+trail;}
+ if(n.nodeValue!==n.__en)n.nodeValue=n.__en}
+function i18nApply(root){if(I18N.lang!=='en'||!root||typeof document.createTreeWalker!=='function')return;I18N.busy=true;
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:x=>{const p=x.parentElement;return p&&!/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName)&&!p.closest('[data-noi18n]')?1:3}});let n;
+ while(n=w.nextNode()){if(n.__fr!=null&&n.nodeValue!==n.__en&&n.nodeValue!==n.__fr){n.__fr=null}i18nNode(n)}
+ root.querySelectorAll&&root.querySelectorAll('[title],[aria-label],[placeholder]').forEach(el=>['title','aria-label','placeholder'].forEach(a=>{const v=el.getAttribute(a);if(!v||el['__i'+a]===v)return;const r=i18nOne(v);if(r!=null){el.setAttribute(a,r);el['__i'+a]=r;el['__f'+a]=v}}));
+ I18N.busy=false}
+function i18nRestore(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.__fr!=null){n.nodeValue=n.__fr;n.__fr=null}}
+ document.querySelectorAll('[title],[aria-label],[placeholder]').forEach(el=>['title','aria-label','placeholder'].forEach(a=>{if(el['__f'+a]){el.setAttribute(a,el['__f'+a]);el['__f'+a]=null;el['__i'+a]=null}}))}
+function i18nBtn(){const en=I18N.lang==='en';
+ const fr='<svg viewBox="0 0 3 2" width="20" height="14" aria-hidden="true"><rect width="1" height="2" fill="#0055A4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#EF4135"/></svg>';
+ const uk='<svg viewBox="0 0 60 30" width="20" height="14" aria-hidden="true"><clipPath id="ukc"><path d="M0 0v30h60V0z"/></clipPath><g clip-path="url(#ukc)"><path d="M0 0v30h60V0z" fill="#012169"/><path d="M0 0l60 30m0-30L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30m0-30L0 30" stroke="#C8102E" stroke-width="2"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></g></svg>';
+ return `<div class="langsw" role="group" aria-label="Langue / Language" data-noi18n><button data-lang="fr" aria-pressed="${!en}" title="Français">${fr}<span>FR</span></button><button data-lang="en" aria-pressed="${en}" title="English (UK)">${uk}<span>EN</span></button></div><p class="langnote" data-noi18n>English version in progress: menus and tools are translated, lesson content is still in French.</p>`}
+function i18nSet(l){if(l===I18N.lang)return;I18N.lang=l;try{localStorage.setItem('mfi_lang',l)}catch(_){}
+ document.documentElement.lang=l==='en'?'en-GB':'fr';document.querySelectorAll('.langsw [data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l));
+ if(l==='fr')i18nRestore();else i18nApply(document.body)}
+window.i18nMissing=()=>[...I18N.miss].sort();
+if(typeof document!=='undefined'&&document.addEventListener){
+ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('.langsw [data-lang]');if(b)i18nSet(b.dataset.lang)});
+ let q=0;const go=()=>{q=0;i18nApply(document.body)};
+ const start=()=>{document.documentElement.lang=I18N.lang==='en'?'en-GB':'fr';
+  const s=document.querySelector('.side .brand');if(s&&s.querySelector&&!s.querySelector('.langsw'))s.insertAdjacentHTML('afterbegin',i18nBtn());
+  if(typeof MutationObserver!=='undefined')new MutationObserver(()=>{if(I18N.lang==='en'&&!I18N.busy&&!q)q=requestAnimationFrame(go)}).observe(document.body,{childList:true,subtree:true,characterData:true});
+  try{i18nApply(document.body)}catch(_){}};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(start,0));else setTimeout(start,0);
+}
 
 </script>
