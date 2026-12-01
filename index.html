@@ -499,6 +499,14 @@ tr.hr td:first-child{background:#FFD9DB;box-shadow:inset 5px 0 #D8262E}tr.ho td:
 .axi b{font:800 14px var(--f-d)}.axi span{color:var(--muted);text-align:right}.axi em{font-style:normal;font-weight:700}.axi i{font-style:normal;font-weight:800;text-align:right}
 .axi.l-r{border-left-color:#E2312F;background:#FBE4E3}.axi.l-a{border-left-color:#D98B1A;background:#FFF1DA}.axi.l-g{border-left-color:#8A94A6;opacity:.75}.axnone{color:var(--muted);font-size:13px;margin:4px}
 .axsrc{font:500 11.5px/1.4 var(--f-b);color:var(--muted);margin:0}
+#ax-cv{touch-action:none;cursor:grab}#ax-cv:active{cursor:grabbing}
+.axmapbox{-webkit-user-select:none;user-select:none}.axinfo{-webkit-user-select:text;user-select:text}.axfab{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.axfab button{min-width:44px;height:44px;border-radius:12px;border:1px solid rgba(16,24,40,.15);background:rgba(255,255,255,.94);color:#101828;font:800 22px/1 var(--f-b);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px}
+.axfab .axme{font-size:13.5px;color:#1C5BB0}.axfab .axme.axon{background:#2F7DE1;color:#fff;border-color:#2F7DE1}
+.axinfo{position:absolute;left:10px;bottom:10px;width:min(330px,calc(100% - 80px));max-height:calc(100% - 70px);overflow:auto;background:rgba(255,255,255,.97);color:#101828;border-radius:14px;border:1px solid rgba(16,24,40,.12);padding:10px 12px;font:500 12.5px/1.35 var(--f-b)}
+.axih{display:flex;align-items:center;gap:8px;margin-bottom:6px}.axih b{font:800 17px var(--f-d)}.axih span{color:#4A5468;flex:1}.axih button{border:0;background:#EEF2F6;border-radius:8px;width:32px;height:32px;font-size:20px;cursor:pointer}
+.axinfo dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0 0 8px}.axinfo dt{color:#4A5468}.axinfo dd{margin:0;font-weight:700}.axinfo a{color:#1C5BB0;font-weight:700}
+.axi[data-axh]{cursor:pointer}.axi.axsel{outline:2px solid #2F7DE1;outline-offset:1px}.axnote{color:#8A5300}
 .axkey{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font:500 13px/1.45 var(--f-b)}.axkey summary{cursor:pointer;font-weight:700}.axkey p{margin:6px 0}.axkey input{min-width:260px}
 .axok{color:#1E7F4F}.axno{color:var(--amber-ink)}
 .axi.l-a,.axi.l-r{position:relative}.axi.l-a::after,.axi.l-r::after{content:"";position:absolute;right:8px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:currentColor;color:#F08C00;animation:axp 1.4s ease-out infinite}
@@ -5491,12 +5499,14 @@ if(!RV_ON&&typeof document!=='undefined'&&document.addEventListener){document.ad
 /* ===== Outil « Trafic ADS-B » : position de l'iPad (GPS) + trafics ADS-B autour, carte IGN =====
    Données : réseau communautaire adsb.lol (sans clé, ODbL). Fonds IGN (Licence ouverte Etalab 2.0). Seulement des sources ouvertes, utilisables par l'école.
    Aide à la conscience de la situation SEULEMENT : réception incomplète à basse altitude, retards, avions sans ADS-B invisibles. */
-const AX={run:false,timer:null,watch:null,own:null,src:'',last:0,err:'',tr:[],range:5,map:'photo',flt:5000,zon:true,key:'',zs:[],zc:null,zerr:'',zbusy:false,demo:false,hide:'',base:'LFTW',north:true,tiles:{},wake:null,t0:Date.now()};
+const AX={run:false,timer:null,watch:null,own:null,src:'',last:0,err:'',tr:[],range:5,map:'photo',flt:5000,zon:true,key:'',zs:[],zc:null,zerr:'',zbusy:false,demo:false,hide:'',base:'LFTW',north:true,tiles:{},wake:null,t0:Date.now(),vc:null,vr:5,sel:null,hits:[],note:'',lastPan:0};
 const AX_WORKER='https://axailes-adsb.axelinstructeur.workers.dev';
 const AX_FLT=[[5000,'0 – 5000 ft'],[10000,'0 – 10 000 ft'],[20000,'0 – 20 000 ft'],[0,'Tout']];
 const AX_BASES={LFTW:[43.7575,4.4164,'Nîmes-Garons'],LFME:[43.8531,4.4144,'Nîmes-Courbessac'],LFMT:[43.5833,3.9614,'Montpellier'],LFOT:[47.4322,0.7275,'Tours'],LFPN:[48.7517,2.1061,'Toussus']};
 const AX_MAPS={plan:['Plan IGN','GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2','image/png'],photo:['Satellite (photo IGN)','ORTHOIMAGERY.ORTHOPHOTOS','image/jpeg']};
 try{const s=JSON.parse(localStorage.getItem('mfi_adsb')||'{}');Object.assign(AX,{range:s.range||5,map:(s.v>=2&&AX_MAPS[s.map]&&s.map)||'photo',flt:s.flt!=null?s.flt:5000,zon:s.zon!==false,hide:s.hide||'',base:s.base||'LFTW'})}catch(_){}
+AX.vr=AX.range;
+const axView=()=>AX.vc||axCenter();
 function axSave(){try{localStorage.setItem('mfi_adsb',JSON.stringify({v:2,range:AX.range,map:AX.map,flt:AX.flt,zon:AX.zon,hide:AX.hide,base:AX.base}))}catch(_){}}
 const axNM=(a,b,c,d)=>{const r=Math.PI/180,x=(d-b)*Math.cos((a+c)/2*r)*60,y=(c-a)*60;return [Math.hypot(x,y),(Math.atan2(x,y)/r+360)%360]};
 function adsbPage(){const B=AX_BASES;
@@ -5511,7 +5521,7 @@ function adsbPage(){const B=AX_BASES;
   <label class="axsel">Mon avion (masqué) : <input id="ax-hide" placeholder="F-HGBO" value="${e(AX.hide)}" autocomplete="off"></label>
   <button class="axbtn" data-axa="demo" aria-pressed="${AX.demo}">Démo</button>
   <button class="axbtn" data-axa="full">Plein écran</button></div>
- <div class="axmain"><div class="axmapbox"><canvas id="ax-cv" aria-label="Carte des trafics"></canvas><div id="ax-st" class="axst"></div></div>
+ <div class="axmain"><div class="axmapbox"><canvas id="ax-cv" aria-label="Carte des trafics : glisser pour déplacer, pincer ou molette pour zoomer, toucher un avion pour ses informations"></canvas><div class="axfab"><button data-axa="zin" aria-label="Zoomer">+</button><button data-axa="zout" aria-label="Dézoomer">−</button><button data-axa="me" class="axme${AX.vc?'':' axon'}" aria-label="Centrer sur mon avion"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="currentColor" stroke-width="2"/></svg><span>Centrer</span></button></div><div id="ax-info" class="axinfo" hidden></div><div id="ax-st" class="axst"></div></div>
  <aside class="axlist" id="ax-list" aria-live="polite"></aside></div>
  <p class="axsrc">Trafic : adsb.lol, réseau ADS-B communautaire, données sous licence ODbL (usage commercial permis avec attribution), reçues par des bénévoles, sans garantie. Filtre : altitude pression des trafics (1013 hPa) ; les trafics sans altitude restent affichés. Altitude de l’iPad : GPS, la différence est approchée. Fonds : Plan IGN et photographies aériennes IGN (BD ORTHO), © IGN, Licence ouverte Etalab 2.0. Points VFR : VAC (AD 2 LFTW, LFME, LFMT).</p></div>`}
 function axStart(){if(AX.run)return;AX.run=true;axLoop();axFetch();axWake()}
@@ -5527,19 +5537,19 @@ function axDemo(){const c=axCenter(),t=(Date.now()-AX.t0)/1000,R=[];
 async function axFetch(){if(!AX.run)return;clearTimeout(AX.timer);
  if(!document.getElementById('ax-cv')){axStop();return}
  if(AX.demo){AX.tr=axDemo();AX.src='Démo';AX.last=Date.now();AX.err=''}
- else{const c=axCenter(),d=Math.max(10,AX.range*2),U=[`https://api.adsb.lol/v2/lat/${c.lat.toFixed(4)}/lon/${c.lon.toFixed(4)}/dist/${d}`];
+ else{const c=axView(),d=Math.min(40,Math.max(10,Math.ceil(AX.vr*1.8))),U=[`https://api.adsb.lol/v2/lat/${c.lat.toFixed(4)}/lon/${c.lon.toFixed(4)}/dist/${d}`];
   let ok=false,why='';
   /* 1) relais Cloudflare (autorisation CORS pour le site), 2) appel direct, 3) relais Google */
   const W=`${AX_WORKER}?lat=${c.lat.toFixed(4)}&lon=${c.lon.toFixed(4)}&dist=${d}`;
   if(AX_WORKER){try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),7000);const r=await fetch(W,{signal:ac.signal});clearTimeout(to);
-    if(r.ok){const j=await r.json();AX.tr=j.ac||[];AX.src='adsb.lol';AX.last=Date.now();AX.err='';AX.relay=false;ok=true}else why='relais Cloudflare : adsb.lol a répondu '+r.status}catch(er){why=er&&er.name==='AbortError'?'relais Cloudflare trop lent':'relais Cloudflare injoignable'}}
-  if(!ok&&!AX.relay){for(const u of U){try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),6000);const r=await fetch(u,{signal:ac.signal});clearTimeout(to);if(!r.ok){why='adsb.lol a répondu '+r.status;throw 0}const j=await r.json();AX.tr=j.ac||j.aircraft||[];AX.src='adsb.lol';AX.last=Date.now();AX.err='';ok=true;break}catch(er){if(!why)why=er&&er.name==='AbortError'?'adsb.lol trop lent':'appel direct bloqué par le navigateur'}}}
+    if(r.ok){const j=await r.json();AX.tr=j.ac||[];AX.src='adsb.lol · relais Cloudflare';AX.note='';AX.last=Date.now();AX.err='';AX.relay=false;ok=true}else why='relais Cloudflare : adsb.lol a répondu '+r.status}catch(er){why=er&&er.name==='AbortError'?'relais Cloudflare trop lent':'relais Cloudflare injoignable'}}
+  if(!ok&&!AX.relay){for(const u of U){try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),6000);const r=await fetch(u,{signal:ac.signal});clearTimeout(to);if(!r.ok){why='adsb.lol a répondu '+r.status;throw 0}const j=await r.json();AX.tr=j.ac||j.aircraft||[];AX.src='adsb.lol · direct';AX.last=Date.now();AX.err='';ok=true;break}catch(er){if(!why)why=er&&er.name==='AbortError'?'adsb.lol trop lent':'appel direct bloqué par le navigateur'}}}
   /* secours : relais par le serveur de l'application (Apps Script), sans blocage du navigateur */
   const A=typeof authGet==='function'&&authGet();
   if(!ok&&window.MFI_API&&A&&A.token){try{const r=await fetch(window.MFI_API,{method:'POST',body:JSON.stringify({action:'adsb',token:A.token,lat:c.lat,lon:c.lon,dist:d})});const j=await r.json();
-    if(j&&j.ok){AX.tr=j.ac||[];AX.src=j.src||'adsb.lol (relais)';AX.last=Date.now();AX.err='';AX.relay=true;ok=true}else{why=(j&&j.error)||why;if(/inconnue/i.test(why))why+=' : redéployer le script Google (version avec le relais ADS-B)';AX.relay=false}}catch(_){why=why||'relais injoignable';AX.relay=false}}
+    if(j&&j.ok){AX.tr=j.ac||[];AX.src='adsb.lol · relais Google';AX.note=why;AX.last=Date.now();AX.err='';AX.relay=true;ok=true}else{why=(j&&j.error)||why;if(/inconnue/i.test(why))why+=' : redéployer le script Google (version avec le relais ADS-B)';AX.relay=false}}catch(_){why=why||'relais injoignable';AX.relay=false}}
   if(!ok)AX.err='Trafic indisponible ('+(why||'pas de réseau')+').'}
- axZones();axList();AX.timer=setTimeout(axFetch,AX.demo?1000:AX.relay?8000:5000)}
+ axZones();axList();axInfo();AX.timer=setTimeout(axFetch,AX.demo?1000:AX.relay?8000:5000)}
 function axLim(l){if(!l)return {ft:0,t:'?'};const v=l.value||0,u=l.unit,d=l.referenceDatum;
  if(u===6)return {ft:v*100,t:'FL'+String(v).padStart(3,'0')};const ft=u===0?Math.round(v*3.281):v;
  return d===0?{ft,t:ft?ft+' ft sol':'SFC'}:{ft,t:ft+' ft'}}
@@ -5553,22 +5563,22 @@ function axTraffic(){const o=axCenter(),H=AX.hide.replace(/-/g,'').toUpperCase()
   .filter(a=>!(H&&((a.r||'').replace(/-/g,'').toUpperCase()===H||(a.flight||'').trim().toUpperCase()===H)))
   .filter(a=>!(o.gps&&a.d<.15&&(a.rel==null||Math.abs(a.rel)<300)))
   .filter(a=>!AX.flt||a.gnd||a.alt==null||a.alt<=AX.flt)
-  .filter(a=>a.d<=AX.range*1.6).sort((x,y)=>x.d-y.d)}
+  .filter(a=>{const v=axView();return axNM(v.lat,v.lon,a.lat,a.lon)[0]<=AX.vr*1.9}).sort((x,y)=>x.d-y.d)}
 function axLevel(a){if(a.gnd)return 'g';const v=a.rel==null?null:Math.abs(a.rel);if(a.d<1&&(v==null||v<600))return 'r';if(a.d<3)return 'a';return 'n'}
 const axClock=(b,h)=>{const r=Math.round((((b-(h||0))+360)%360)/30)%12;return (r||12)+' h'};
 function axList(){const L=document.getElementById('ax-list');if(!L)return;const T=axTraffic(),o=axCenter(),age=AX.last?Math.round((Date.now()-AX.last)/1000):null;
- const st=document.getElementById('ax-st');if(st)st.innerHTML=`${AX.demo?'<b class="axdemo">DÉMO</b> ':''}${o.gps?`GPS ±${Math.round(o.acc||0)} m${o.spd!=null?` · ${Math.round(o.spd)} kt`:''}`:`Centre : ${AX.base} (sans GPS)`} · ${AX.src?`${AX.src} · il y a ${age} s`:'recherche…'}${AX.err?` · <span class="axerr">${e(AX.err)}</span>`:''}`;
- L.innerHTML=`<h4>Trafics <small>${T.length} à moins de ${Math.round(AX.range*1.6)} NM${AX.flt?' · 0 à '+AX.flt.toLocaleString('fr-FR')+' ft':''}</small></h4>`+(T.length?T.slice(0,14).map(a=>{const lv=axLevel(a),hd=o.hdg!=null&&!isNaN(o.hdg)?o.hdg:null;
-  return `<div class="axi l-${lv}"><b>${e(a.id||'?')}</b><span>${e(a.t||'')}</span><em>${a.d.toFixed(1)} NM · ${hd!=null?axClock(a.b,hd):Math.round(a.b)+'°'}</em><i>${a.gnd?'au sol':a.rel!=null?(a.rel>0?'+':'')+Math.round(a.rel/100)*100+' ft':a.alt!=null?Math.round(a.alt/100)*100+' ft':'alt. ?'}${a.baro_rate>300?' ↑':a.baro_rate<-300?' ↓':''}</i></div>`}).join(''):`<p class="axnone">${AX.src?'Aucun trafic reçu dans la zone.':'En attente des données…'}</p>`)}
+ const st=document.getElementById('ax-st');if(st)st.innerHTML=`${AX.demo?'<b class="axdemo">DÉMO</b> ':''}${o.gps?`GPS ±${Math.round(o.acc||0)} m${o.spd!=null?` · ${Math.round(o.spd)} kt`:''}`:`Centre : ${AX.base} (sans GPS)`} · ${AX.src?`${AX.src} · il y a ${age} s`:'recherche…'}${AX.err?` · <span class="axerr">${e(AX.err)}</span>`:''}${AX.note&&!AX.err?` · <span class="axnote">Cloudflare : ${e(AX.note)}</span>`:''}`;
+ L.innerHTML=`<h4>Trafics <small>${T.length} sur la carte${AX.flt?' · 0 à '+AX.flt.toLocaleString('fr-FR')+' ft':''}</small></h4>`+(T.length?T.slice(0,14).map(a=>{const lv=axLevel(a),hd=o.hdg!=null&&!isNaN(o.hdg)?o.hdg:null;
+  return `<div class="axi l-${lv}${a.hex===AX.sel?' axsel':''}" data-axh="${e(a.hex||'')}" role="button" tabindex="0"><b>${e(a.id||'?')}</b><span>${e(a.t||'')}</span><em>${a.d.toFixed(1)} NM · ${hd!=null?axClock(a.b,hd):Math.round(a.b)+'°'}</em><i>${a.gnd?'au sol':a.rel!=null?(a.rel>0?'+':'')+Math.round(a.rel/100)*100+' ft':a.alt!=null?Math.round(a.alt/100)*100+' ft':'alt. ?'}${a.baro_rate>300?' ↑':a.baro_rate<-300?' ↓':''}</i></div>`}).join(''):`<p class="axnone">${AX.src?'Aucun trafic reçu dans la zone.':'En attente des données…'}</p>`)}
 function axTile(z,x,y){const m=AX_MAPS[AX.map],k=AX.map+z+'/'+x+'/'+y;if(AX.tiles[k])return AX.tiles[k];const im=new Image();im.onerror=()=>{im.bad=1};
  im.src=`https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=${m[1]}&STYLE=normal&TILEMATRIXSET=PM&FORMAT=${encodeURIComponent(m[2])}&TILEMATRIX=${z}&TILEROW=${y}&TILECOL=${x}`;AX.tiles[k]=im;return im}
 function axLoop(){if(!AX.run)return;const cv=document.getElementById('ax-cv');if(!cv){axStop();return}requestAnimationFrame(axLoop);const now=performance.now(),ph=AX.map==='photo';
  const W=cv.clientWidth,H=cv.clientHeight,dp=window.devicePixelRatio||1;if(cv.width!==W*dp||cv.height!==H*dp){cv.width=W*dp;cv.height=H*dp}
  const g=cv.getContext('2d');g.setTransform(dp,0,0,dp,0,0);g.fillStyle='#DCE3EA';g.fillRect(0,0,W,H);
- const o=axCenter(),R=Math.min(W,H)/2-14,ppn=R/AX.range,r=Math.PI/180;
- const mpp=1852/ppn,z=Math.max(6,Math.min(17,Math.round(Math.log2(156543.03*Math.cos(o.lat*r)/mpp)))),s=156543.03*Math.cos(o.lat*r)/Math.pow(2,z)/mpp;
+ const o=axCenter(),v=axView(),R=Math.min(W,H)/2-14,ppn=R/AX.vr,r=Math.PI/180;AX.geo={v,ppn,W,H};
+ const mpp=1852/ppn,z=Math.max(6,Math.min(18,Math.round(Math.log2(156543.03*Math.cos(v.lat*r)/mpp)))),s=156543.03*Math.cos(v.lat*r)/Math.pow(2,z)/mpp;
  const wp=(la,lo)=>{const n=256*Math.pow(2,z);return [(lo+180)/360*n,(1-Math.log(Math.tan(la*r)+1/Math.cos(la*r))/Math.PI)/2*n]};
- const [cx,cy]=wp(o.lat,o.lon),cxs=W/2,cys=H/2,P=(la,lo)=>{const [x,y]=wp(la,lo);return [cxs+(x-cx)*s,cys+(y-cy)*s]};
+ const [cx,cy]=wp(v.lat,v.lon),cxs=W/2,cys=H/2,P=(la,lo)=>{const [x,y]=wp(la,lo);return [cxs+(x-cx)*s,cys+(y-cy)*s]};
  const tx0=Math.floor((cx-W/2/s)/256),tx1=Math.floor((cx+W/2/s)/256),ty0=Math.floor((cy-H/2/s)/256),ty1=Math.floor((cy+H/2/s)/256);
  let bad=0;for(let tx=tx0;tx<=tx1;tx++)for(let ty=ty0;ty<=ty1;ty++){const im=axTile(z,tx,ty);if(im.bad){bad++;continue}if(im.complete&&im.naturalWidth)g.drawImage(im,cxs+(tx*256-cx)*s,cys+(ty*256-cy)*s,256*s+1,256*s+1)}
  g.fillStyle=ph?'rgba(16,24,40,.12)':'rgba(255,255,255,.18)';g.fillRect(0,0,W,H);
@@ -5582,28 +5592,74 @@ function axLoop(){if(!AX.run)return;const cv=document.getElementById('ax-cv');if
    g.fillStyle='rgba(255,255,255,.9)';g.fillRect(x-w/2,y-15,w,31);g.strokeStyle=col;g.lineWidth=1.2;g.strokeRect(x-w/2,y-15,w,31);g.fillStyle=col;g.fillText(a,x,y-2);g.font='600 10.5px Inter,sans-serif';g.fillText(b,x,y+11)});g.textAlign='left'}
  if(bad){g.fillStyle='#4A5468';g.font='600 12px Inter,sans-serif';g.fillText('Fond de carte indisponible ('+AX_MAPS[AX.map][0]+')',10,H-10)}
  g.font='700 11px Inter,sans-serif';
- [AX.range/2,AX.range].forEach(d=>{g.strokeStyle=ph?'rgba(255,255,255,.8)':'rgba(16,24,40,.55)';g.lineWidth=1.4;g.setLineDash([5,5]);g.beginPath();g.arc(cxs,cys,d*ppn,0,7);g.stroke();g.setLineDash([]);HT(d+' NM',cxs+4,cys-d*ppn-4,'#101828')});
- HT('N',cxs-4,cys-R+14,'#101828');
+ const [ox,oy]=P(o.lat,o.lon),st1=[.5,1,2,2.5,5,10,20].filter(n=>n<=AX.vr*.55).pop()||.5;
+ [st1,st1*2].forEach(d=>{g.strokeStyle=ph?'rgba(255,255,255,.8)':'rgba(16,24,40,.55)';g.lineWidth=1.4;g.setLineDash([5,5]);g.beginPath();g.arc(ox,oy,d*ppn,0,7);g.stroke();g.setLineDash([]);HT(String(d).replace('.',',')+' NM',ox+4,oy-d*ppn-4,'#101828')});
+ HT('N ↑',W-40,56,'#101828');
  if(typeof TER!=='undefined')TER.forEach(t=>{const [x,y]=P(t.lat,t.lon);g.strokeStyle='#1C5BB0';g.lineWidth=2;g.beginPath();g.arc(x,y,6,0,7);g.stroke();HT(t.k,x+9,y+4,'#1C5BB0')});
  if(typeof PTS!=='undefined')PTS.forEach(p=>{const [x,y]=P(p.lat,p.lon);g.fillStyle='#7A3E9A';g.beginPath();g.moveTo(x,y-5);g.lineTo(x+5,y+4);g.lineTo(x-5,y+4);g.closePath();g.fill();HT(p.c,x+7,y+4,'#7A3E9A')});
- const T=axTraffic();T.forEach(a=>{const [x,y]=P(a.lat,a.lon),lv=axLevel(a),col={r:'#E2312F',a:'#F08C00',n:'#101828',g:'#8A94A6'}[lv];
+ const T=axTraffic();AX.hits=[];T.forEach(a=>{const [x,y]=P(a.lat,a.lon),lv=axLevel(a),col={r:'#E2312F',a:'#F08C00',n:'#101828',g:'#8A94A6'}[lv];AX.hits.push([x,y,a.hex]);
+  if(a.hex===AX.sel){g.strokeStyle='#2F7DE1';g.lineWidth=3;g.beginPath();g.arc(x,y,18,0,7);g.stroke();g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.arc(x,y,21,0,7);g.stroke()}
   if(lv==='a'||lv==='r'){const per=lv==='r'?750:1400,q0=(now%per)/per;g.strokeStyle=col;[0,.5].forEach(o=>{const q=(q0+o)%1;g.globalAlpha=(1-q)*.95;g.lineWidth=3.5*(1-q)+.8;g.beginPath();g.arc(x,y,13+q*30,0,7);g.stroke()});
    g.globalAlpha=.22;g.fillStyle=col;g.beginPath();g.arc(x,y,14,0,7);g.fill();g.globalAlpha=1;g.lineWidth=2;g.beginPath();g.arc(x,y,14,0,7);g.stroke()}
-  if(a.gs&&a.track!=null&&!a.gnd){const k=a.gs/60*ppn,t=a.track*r;g.strokeStyle=col;g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.sin(t)*k,y-Math.cos(t)*k);g.stroke()}
+  if(a.gs&&a.track!=null&&!a.gnd){const k=a.gs/60*ppn,t=a.track*r,sx=Math.sin(t),sy=-Math.cos(t),ex=x+sx*2*k,ey=y+sy*2*k,mx=x+sx*k,my=y+sy*k;
+   g.lineCap='round';g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=4.5;g.beginPath();g.moveTo(x,y);g.lineTo(ex,ey);g.stroke();
+   g.strokeStyle=col;g.lineWidth=2.2;g.beginPath();g.moveTo(x,y);g.lineTo(ex,ey);g.stroke();
+   g.lineWidth=2.4;g.beginPath();g.moveTo(mx-sy*6,my+sx*6);g.lineTo(mx+sy*6,my-sx*6);g.stroke();
+   g.fillStyle=col;g.beginPath();g.moveTo(ex+sx*7,ey+sy*7);g.lineTo(ex-sy*5,ey+sx*5);g.lineTo(ex+sy*5,ey-sx*5);g.closePath();g.fill();g.lineCap='butt'}
   g.save();g.translate(x,y);g.rotate((a.track||0)*r);g.fillStyle=col;g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.moveTo(0,-9);g.lineTo(7,7);g.lineTo(0,3);g.lineTo(-7,7);g.closePath();g.fill();g.stroke();g.restore();
   const lab=(a.id||'')+'  '+(a.gnd?'sol':a.rel!=null?(a.rel>0?'+':'')+String(Math.round(a.rel/100)).padStart(2,'0'):a.alt!=null?Math.round(a.alt/100)*100:'');
   g.font='700 12px Inter,sans-serif';const w=g.measureText(lab).width;g.fillStyle='rgba(255,255,255,.85)';g.fillRect(x+10,y-18,w+6,16);g.fillStyle=col;g.fillText(lab,x+13,y-6)});
- g.save();g.translate(cxs,cys);if(o.gps&&o.hdg!=null&&!isNaN(o.hdg)){g.rotate(o.hdg*r);g.fillStyle='#2F7DE1';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(0,-13);g.lineTo(10,10);g.lineTo(0,5);g.lineTo(-10,10);g.closePath();g.fill();g.stroke()}
+ g.save();g.translate(ox,oy);if(o.gps&&o.hdg!=null&&!isNaN(o.hdg)){g.rotate(o.hdg*r);g.fillStyle='#2F7DE1';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(0,-13);g.lineTo(10,10);g.lineTo(0,5);g.lineTo(-10,10);g.closePath();g.fill();g.stroke()}
  else{g.fillStyle='#2F7DE1';g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(0,0,8,0,7);g.fill();g.stroke()}g.restore()}
 if(typeof document!=='undefined'&&document.addEventListener){
  document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('.axwrap [data-axr],.axwrap [data-axm],.axwrap [data-axa],.axwrap [data-axf]');if(!t)return;
-  if(t.dataset.axf!=null){AX.flt=+t.dataset.axf;axList()}else if(t.dataset.axr){AX.range=+t.dataset.axr;axFetch()}else if(t.dataset.axm){AX.map=t.dataset.axm}
+  if(t.dataset.axf!=null){AX.flt=+t.dataset.axf;axList()}else if(t.dataset.axr){AX.range=+t.dataset.axr;AX.vr=AX.range;axFetch()}
+  else if(t.dataset.axa==='zin'||t.dataset.axa==='zout'){axZoom(t.dataset.axa==='zin'?1/1.5:1.5);return}else if(t.dataset.axa==='me'){AX.vc=null;axList();axFetch();return}else if(t.dataset.axa==='close'){AX.sel=null;axInfo();axList();return}else if(t.dataset.axm){AX.map=t.dataset.axm}
   else if(t.dataset.axa==='gps'){if(AX.watch==null)axGps()}else if(t.dataset.axa==='demo'){AX.demo=!AX.demo;AX.tr=[];AX.src='';axFetch()}
   else if(t.dataset.axa==='full'){const b=document.querySelector('.axmain');try{(b.requestFullscreen||b.webkitRequestFullscreen).call(b)}catch(_){}return}
-  axSave();document.querySelectorAll('.axwrap [data-axr]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.axr===AX.range));document.querySelectorAll('.axwrap [data-axf]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.axf===AX.flt));document.querySelectorAll('.axwrap [data-axm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.axm===AX.map));
+  axSave();document.querySelectorAll('.axwrap [data-axr]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.axr===AX.vr));document.querySelectorAll('.axwrap [data-axf]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.axf===AX.flt));document.querySelectorAll('.axwrap [data-axm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.axm===AX.map));
   const g=document.querySelector('[data-axa="gps"]');if(g)g.textContent=AX.watch!=null?'GPS actif':'Utiliser ma position';const d=document.querySelector('[data-axa="demo"]');if(d)d.setAttribute('aria-pressed',AX.demo)});
- document.addEventListener('change',ev=>{if(ev.target.id==='ax-base'){AX.base=ev.target.value;axSave();AX.tr=[];axFetch()}});
+ document.addEventListener('change',ev=>{if(ev.target.id==='ax-base'){AX.base=ev.target.value;AX.vc=null;axSave();AX.tr=[];axFetch()}});
  document.addEventListener('input',ev=>{if(ev.target.id==='ax-hide'){AX.hide=ev.target.value;axSave();axList()}});
+}
+
+/* ===== Carte libre : glisser (doigt ou souris), pincer, molette, toucher un avion ===== */
+const AX_CAT={A1:'Avion léger (< 7 t)',A2:'Avion moyen (7 à 34 t)',A3:'Avion lourd (34 à 136 t)',A4:'Gros porteur à fort sillage (type B757)',A5:'Très lourd (> 136 t)',A6:'Haute performance',A7:'Hélicoptère',B1:'Planeur',B2:'Ballon ou dirigeable',B3:'Parachutiste',B4:'ULM',B6:'Drone',C1:'Véhicule de piste (urgence)',C2:'Véhicule de piste'};
+function axSyncZoomBtns(){document.querySelectorAll('.axwrap [data-axr]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.axr===AX.vr));const m=document.querySelector('.axwrap [data-axa="me"]');if(m)m.classList.toggle('axon',!AX.vc)}
+function axPx2Geo(px,py){const G=AX.geo;if(!G)return null;const v=G.v;return {lat:v.lat-(py-G.H/2)/G.ppn/60,lon:v.lon+(px-G.W/2)/G.ppn/60/Math.cos(v.lat*Math.PI/180)}}
+function axZoom(f,px,py){const G=AX.geo,old=AX.vr;AX.vr=Math.max(.4,Math.min(40,AX.vr*f));
+ if(G&&px!=null){const p=axPx2Geo(px,py),k=AX.vr/old,v=axView();AX.vc={lat:p.lat+(v.lat-p.lat)*k,lon:p.lon+(v.lon-p.lon)*k}}
+ axSyncZoomBtns();axList();if(Date.now()-AX.lastPan>1200){AX.lastPan=Date.now();axFetch()}}
+function axPan(dx,dy){const G=AX.geo;if(!G)return;const v=axView();AX.vc={lat:v.lat+dy/G.ppn/60,lon:v.lon-dx/G.ppn/60/Math.cos(v.lat*Math.PI/180)};axSyncZoomBtns()}
+const axFmt=(n,u)=>n==null||n===''||isNaN(n)?'—':Math.round(n).toLocaleString('fr-FR')+(u?' '+u:'');
+function axInfo(){const box=document.getElementById('ax-info');if(!box)return;const a=AX.sel&&axTraffic().concat().find(x=>x.hex===AX.sel)||(AX.sel&&AX.tr.find(x=>x.hex===AX.sel));
+ if(!a){box.hidden=true;return}const o=axCenter(),[d,b]=axNM(o.lat,o.lon,a.lat,a.lon),alt=typeof a.alt_baro==='number'?a.alt_baro:null,rel=alt!=null&&o.alt!=null?alt-o.alt:null;
+ const L=[['Immatriculation',a.r||'—'],['Indicatif',(a.flight||'').trim()||'—'],['Type',(a.t||'—')+(a.desc?' · '+a.desc:'')],['Catégorie',AX_CAT[a.category]||a.category||'—'],
+  a.ownOp?['Exploitant',a.ownOp]:null,a.year?['Année',a.year]:null,
+  ['Altitude',a.alt_baro==='ground'?'au sol':axFmt(alt,'ft')+' (1013 hPa)'+(typeof a.alt_geom==='number'?' · GPS '+axFmt(a.alt_geom,'ft'):'')],
+  rel!=null?['Écart avec moi',(rel>0?'+':'')+axFmt(rel,'ft')]:null,
+  ['Vitesse sol',axFmt(a.gs,'kt')+(a.ias?' · Vi '+axFmt(a.ias,'kt'):'')+(a.tas?' · Vp '+axFmt(a.tas,'kt'):'')],
+  ['Route',a.track!=null?String(Math.round(a.track)).padStart(3,'0')+'°':'—'],
+  ['Vario',a.baro_rate!=null?(a.baro_rate>0?'+':'')+axFmt(a.baro_rate,'ft/min'):'—'],
+  ['Transpondeur',a.squawk||'—'],a.emergency&&a.emergency!=='none'?['Urgence',a.emergency]:null,
+  ['Distance',d.toFixed(1).replace('.',',')+' NM · relèvement '+String(Math.round(b)).padStart(3,'0')+'°'],
+  ['Code OACI 24 bits',(a.hex||'').toUpperCase()],['Dernier message',a.seen!=null?'il y a '+Math.round(a.seen)+' s':'—'],
+  ['Réception',{adsb_icao:'ADS-B',adsb_icao_nt:'ADS-B',mlat:'Multilatération (MLAT)',tisb_icao:'TIS-B',adsr_icao:'ADS-R',mode_s:'Mode S'}[a.type]||a.type||'—']].filter(x=>x&&(x[1]!=='—'||x[0]==='Immatriculation'||x[0]==='Type'));
+ box.hidden=false;box.innerHTML=`<div class="axih"><b>${e(a.r||(a.flight||'').trim()||a.hex)}</b><span>${e(a.t||'')}</span><button data-axa="close" aria-label="Fermer">×</button></div><dl>${L.map(([k,v])=>`<dt>${k}</dt><dd>${e(String(v))}</dd>`).join('')}</dl><a href="https://adsb.lol/?icao=${encodeURIComponent(a.hex||'')}" target="_blank" rel="noopener">Voir sur adsb.lol ↗</a>`}
+function axPick(px,py){let best=null,bd=26;AX.hits.forEach(([x,y,h])=>{const dd=Math.hypot(x-px,y-py);if(dd<bd){bd=dd;best=h}});AX.sel=best;axInfo();axList()}
+if(typeof document!=='undefined'&&document.addEventListener){
+ const P=new Map();let moved=0,t0=0,pinch=0;
+ document.addEventListener('pointerdown',ev=>{if(ev.target.id!=='ax-cv')return;ev.target.setPointerCapture&&ev.target.setPointerCapture(ev.pointerId);P.set(ev.pointerId,[ev.offsetX,ev.offsetY]);if(P.size===1){moved=0;t0=Date.now()}pinch=0});
+ document.addEventListener('pointermove',ev=>{if(ev.target.id!=='ax-cv'||!P.has(ev.pointerId))return;const [px,py]=P.get(ev.pointerId),x=ev.offsetX,y=ev.offsetY;
+  if(P.size===1){axPan(x-px,y-py);moved+=Math.abs(x-px)+Math.abs(y-py)}
+  else if(P.size===2){const [a,b]=[...P.entries()],other=a[0]===ev.pointerId?b[1]:a[1],d0=Math.hypot(px-other[0],py-other[1]),d1=Math.hypot(x-other[0],y-other[1]);
+   if(d0>10&&d1>10){axZoom(d0/d1,(x+other[0])/2,(y+other[1])/2);axPan((x-px)/2,(y-py)/2)}moved+=99;pinch=1}
+  P.set(ev.pointerId,[x,y])});
+ const end=ev=>{if(ev.target.id!=='ax-cv'||!P.has(ev.pointerId))return;P.delete(ev.pointerId);
+  if(P.size===0){if(moved<8&&!pinch&&Date.now()-t0<600)axPick(ev.offsetX,ev.offsetY);else{axList();if(Date.now()-AX.lastPan>1200){AX.lastPan=Date.now();axFetch()}}}};
+ document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
+ document.addEventListener('wheel',ev=>{if(ev.target.id!=='ax-cv')return;ev.preventDefault();axZoom(Math.exp(ev.deltaY*.0016),ev.offsetX,ev.offsetY)},{passive:false});
+ document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('.axwrap [data-axh]');if(!t)return;AX.sel=t.dataset.axh===AX.sel?null:t.dataset.axh;axInfo();axList()});
 }
 
 /* ===== Outils : signalement de panne / défaut (instructeurs) + ADS-B (en préparation) =====
