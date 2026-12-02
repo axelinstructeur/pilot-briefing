@@ -6011,10 +6011,12 @@ function authBadge(){let b=document.getElementById('authbadge');const a=authGet(
  b.innerHTML=`<span>${e(a.name||a.email)} · ${R}</span><button data-authout="1">Se déconnecter</button>`}
 function authGate(msg){if(document.getElementById('authov'))return;const d=document.createElement('div');d.id='authov';
  d.innerHTML=`<form id="authf"><div class="authl">${axailesLogo('#101828','#E2312F')}</div><h2>Briefings FI</h2><p>Connectez-vous avec l’adresse e-mail et le code d’accès reçus par e-mail.</p>
- <label>Adresse e-mail<input name="email" type="email" autocomplete="email" required></label>
- <label>Code d’accès<input name="code" autocomplete="one-time-code" required style="text-transform:uppercase;letter-spacing:.15em"></label>
+ <label>Adresse e-mail<input name="email" type="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+ <label>Code d’accès<input name="code" type="password" autocomplete="current-password" autocapitalize="characters" autocorrect="off" spellcheck="false" required style="letter-spacing:.15em"></label>
+ <button type="button" id="authshow" style="all:unset;cursor:pointer;color:#2F7DE1;font-weight:600;font-size:14px;margin:-4px 0 10px;display:block">Afficher le code</button>
  <button type="submit">Se connecter</button><p class="autherr" id="autherr">${msg?e(msg):''}</p><p class="authh">Pas de code ? Demandez-le à votre instructeur.</p></form>`;
  document.body.appendChild(d);
+ {const sb=d.querySelector('#authshow'),ci=d.querySelector('input[name=code]');sb.addEventListener('click',()=>{const h=ci.type==='password';ci.type=h?'text':'password';sb.textContent=h?'Masquer le code':'Afficher le code'})}
  d.querySelector('form').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,err=document.getElementById('autherr'),btn=f.querySelector('button');
   btn.disabled=true;err.textContent='Connexion…';
   try{const r=await authCall({action:'login',email:f.email.value.trim(),code:f.code.value.trim().toUpperCase()});
