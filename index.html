@@ -881,6 +881,9 @@ body.role-eleve .instbanner{display:none}
 @media(min-width:901px){.side .nav>li{flex:none}}
 @media(min-width:901px){.side{overflow-y:auto;overflow-x:hidden}.side .nav{flex:none;min-height:auto;overflow:visible}.nfoot{margin-top:0;position:static;background:none}}
 @media(min-width:901px){.nfoot{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;padding-top:8px}.nfoot .nout{width:auto;min-height:34px;padding:6px 12px}.nfoot .nlegal{grid-column:1/-1;min-height:30px;padding:4px 6px}.themebtn{min-height:40px;padding:8px}}
+@media(min-width:901px){.axcol{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}.axcol.hasinfo .axlist{max-height:min(30vh,300px)}
+#ax-slot .axinfo{position:static;width:auto;max-height:none;box-shadow:none;border:1px solid var(--line)}
+.axwrap.axtool .axinfo{left:auto;right:10px;top:64px;bottom:auto;width:min(330px,calc(100% - 20px));max-height:calc(100% - 140px)}}
 </style>
 <script src="config.js"></script><script>
 /* ===== Avions Mermoz Académy : valeurs AFM (EASA) + valeurs calculées ===== */
@@ -5602,20 +5605,15 @@ if(!RV_ON&&typeof document!=='undefined'&&document.addEventListener){document.ad
   r.style.width=W+'px';r.style.zoom=String(iw/W)}
  fit();window.addEventListener('resize',fit);window.addEventListener('orientationchange',fit)}catch(x){}})();
 
-/* ===== Flotte Mermoz Académy (liste fournie par Alexandre le 01/12/2026, base Nîmes) =====
+/* ===== Flotte Mermoz Académy (liste fournie par Alexandre les 01/12 et 03/12/2026 d'après ses captures ; FICTIF exclu ; base Nîmes à confirmer pour les nouveaux avions) =====
    Types P-2010 / P-Mentor déduits des photos : À CONFIRMER par Alexandre (aucun document du projet ne les donne). F-GAUT = Mudry CAP 10B (Alexandre, 01/12/2026).
    La feuille « Flotte » du script Google, si elle est remplie, complète ou corrige cette liste. */
-const MZ_FLEET=[
- {immat:'F-HEDU',type:'P-2010',base:'Nîmes'},{immat:'F-HGBO',type:'P-2010',base:'Nîmes'},{immat:'F-HPMX',type:'P-2010',base:'Nîmes'},
- {immat:'F-HMZE',type:'P-Mentor',base:'Nîmes'},{immat:'F-HMZG',type:'P-Mentor',base:'Nîmes'},{immat:'F-HMZJ',type:'P-Mentor',base:'Nîmes'},
- {immat:'F-HMZM',type:'P-Mentor',base:'Nîmes'},{immat:'F-HMZO',type:'P-Mentor',base:'Nîmes'},{immat:'F-HMZP',type:'P-Mentor',base:'Nîmes'},
- {immat:'F-HMZR',type:'P-Mentor',base:'Nîmes'},{immat:'F-HPMR',type:'P-Mentor',base:'Nîmes'},
- {immat:'F-GAUT',type:'CAP 10B',base:'Nîmes'}];
+const MZ_FLEET=[{immat:'F-HBDE',type:'P2006',base:'Nîmes'},{immat:'F-HCLC',type:'P2006',base:'Nîmes'},{immat:'F-HMZA',type:'P2006',base:'Nîmes'},{immat:'F-HNHD',type:'P2006',base:'Nîmes'},{immat:'F-HXBA',type:'P2006',base:'Nîmes'},{immat:'F-HXHI',type:'P2006',base:'Nîmes'},{immat:'OE-FOU',type:'P2006',base:'Nîmes'},{immat:'F-HAOF',type:'P-2010',base:'Nîmes'},{immat:'F-HEDU',type:'P-2010',base:'Nîmes'},{immat:'F-HFMO',type:'P-2010',base:'Nîmes'},{immat:'F-HGBO',type:'P-2010',base:'Nîmes'},{immat:'F-HMSZ',type:'P-2010',base:'Nîmes'},{immat:'F-HPMX',type:'P-2010',base:'Nîmes'},{immat:'F-HSGO',type:'P-2010',base:'Nîmes'},{immat:'I-TFAE',type:'P-2010',base:'Nîmes'},{immat:'F-HMZB',type:'P-Mentor',base:'Nîmes'},{immat:'F-HMZC',type:'P-Mentor',base:'Nîmes'},{immat:'F-HMZD',type:'P-Mentor',base:'Nîmes'},{immat:'F-HMZE',type:'P-Mentor',base:'Nîmes'},{immat:'F-HMZF',type:'P-Mentor',base:'Nîmes'},{immat:'F-HMZG',type:'P-Mentor',base:'Nîmes'},{immat:'F-HMZI',type:'P-Mentor',base:'Nîmes'},{immat:'F-HMZJ',type:'P-Mentor',base:'Nîmes'},{immat:'F-HMZL',type:'P-Mentor',base:'Nîmes'},{immat:'F-HMZM',type:'P-Mentor',base:'Nîmes'},{immat:'F-HMZO',type:'P-Mentor',base:'Nîmes'},{immat:'F-HMZP',type:'P-Mentor',base:'Nîmes'},{immat:'F-HMZR',type:'P-Mentor',base:'Nîmes'},{immat:'F-HPMR',type:'P-Mentor',base:'Nîmes'},{immat:'F-GAUT',type:'CAP 10B',base:'Nîmes'}];
 const mzKey=s=>String(s||'').replace(/[^A-Z0-9]/gi,'').toUpperCase();
 /* liste complète : la feuille « Flotte » (si reçue) l'emporte sur la liste intégrée, immatriculation par immatriculation */
 function mzFleet(extra){const by={};MZ_FLEET.forEach(f=>by[mzKey(f.immat)]=Object.assign({},f));
  (extra||[]).filter(f=>f&&f.immat&&f.actif!==false).forEach(f=>{const k=mzKey(f.immat);by[k]=Object.assign(by[k]||{},{immat:String(f.immat).toUpperCase()},f.type?{type:String(f.type),note:''}:{},f.base?{base:String(f.base)}:{})});
- const ord={'P-2010':0,'P-Mentor':1,'CAP 10B':2};return Object.values(by).sort((a,b)=>(ord[a.type]??3)-(ord[b.type]??3)||a.immat.localeCompare(b.immat))}
+ const ord={'P-2010':0,'P-Mentor':1,'P2006':2,'CAP 10B':3};return Object.values(by).sort((a,b)=>(ord[a.type]??3)-(ord[b.type]??3)||a.immat.localeCompare(b.immat))}
 function mzFind(id,extra){const k=mzKey(id);return k?mzFleet(extra).find(f=>mzKey(f.immat)===k)||null:null}
 /* un trafic ADS-B est un avion de la flotte si son immatriculation (ou son indicatif) en fait partie */
 const MZ_IDX={};MZ_FLEET.forEach(f=>MZ_IDX[mzKey(f.immat)]=f);
@@ -5654,7 +5652,7 @@ function adsbPage(){const B=AX_BASES;
   <button class="axbtn" data-axa="demo" aria-pressed="${AX.demo}">Démo</button>
   <button class="axbtn axtoolbtn" data-axa="tool"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg> Mode outil (plein écran)</button><button class="axbtn axonly" data-axa="set">Fermer les réglages</button></div>
  <div class="axmain"><div class="axmapbox"><canvas id="ax-cv" aria-label="Carte des trafics : glisser pour déplacer, pincer ou molette pour zoomer, toucher un avion pour ses informations"></canvas><div class="axtop"><button data-axa="tool" aria-label="Quitter le mode outil">✕</button><button data-axa="set" aria-label="Réglages"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.6 4.9-1.9-.3a6.9 6.9 0 0 1-.6 1.5l1.1 1.6-1.6 1.6-1.6-1.1c-.5.3-1 .5-1.5.6l-.3 1.9h-2.3l-.3-1.9a6.9 6.9 0 0 1-1.5-.6L7 17.8l-1.6-1.6 1.1-1.6a6.9 6.9 0 0 1-.6-1.5l-1.9-.3v-2.3l1.9-.3c.1-.5.3-1 .6-1.5L5.4 7.1l1.6-1.6 1.6 1.1c.5-.3 1-.5 1.5-.6l.3-1.9h2.3l.3 1.9c.5.1 1 .3 1.5.6L16.1 5.5l1.6 1.6-1.1 1.6c.3.5.5 1 .6 1.5l1.9.3Z" fill="currentColor"/></svg></button></div><div class="axchips"><button data-axa="fcy" id="ax-fchip" aria-label="Filtre d’altitude">${AX.flt?'0 – '+AX.flt.toLocaleString('fr-FR')+' ft':'Tout'}</button><button data-axa="gps" class="axgpschip">${AX.watch!=null?'GPS actif':'GPS'}</button><button data-axa="all" class="axallchip" aria-pressed="${AX.all}">${LX('Tous','All')}</button><button data-axa="fleet" class="axfleetchip" aria-pressed="${axFh()}">${LX('Flotte','Fleet')}</button><button data-axa="lst" aria-label="Liste des trafics">Trafics <b id="ax-n">0</b></button></div><div class="axfab"><button data-axa="fr" class="axfr" aria-label="Voir toute la France">France</button><button data-axa="zin" aria-label="Zoomer">+</button><button data-axa="zout" aria-label="Dézoomer">−</button><button data-axa="me" class="axme${AX.vc?'':' axon'}" aria-label="Centrer sur mon avion"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="currentColor" stroke-width="2"/></svg><span>Centrer</span></button></div><div id="ax-info" class="axinfo" hidden></div><div id="ax-st" class="axst"></div></div>
- <aside class="axlist" id="ax-list" aria-live="polite"></aside></div>
+ <div class="axcol" id="ax-col"><aside class="axlist" id="ax-list" aria-live="polite"></aside><div id="ax-slot"></div></div></div>
  <p class="axsrc"><b>Version du 03/12/2026</b> (mise à jour toutes les 2 s, positions extrapolées entre deux réceptions). Trafic : adsb.lol, réseau ADS-B communautaire, données sous licence ODbL (usage commercial permis avec attribution), reçues par des bénévoles, sans garantie. Filtre : altitude pression des trafics (1013 hPa) ; les trafics sans altitude restent affichés. Altitude de l’iPad : GPS, la différence est approchée. Fonds : Plan IGN et photographies aériennes IGN (BD ORTHO), © IGN, Licence ouverte Etalab 2.0. Points VFR : VAC (AD 2 LFTW, LFME, LFMT).</p></div>`}
 function axStart(){if(AX.run)return;AX.run=true;axLoop();axFetch();axWake()}
 function axStop(){AX.run=false;clearTimeout(AX.timer);AX.timer=null;if(AX.watch!=null&&navigator.geolocation){navigator.geolocation.clearWatch(AX.watch);AX.watch=null}try{AX.wake&&AX.wake.release()}catch(_){}AX.wake=null}
@@ -5692,10 +5690,15 @@ async function axGet(lat,lon,d,alt){const r=await axGet0(lat,lon,d);if(!alt||AX.
   if(!x.ok)throw 0;const j=await x.json(),L=j.ac||j.aircraft||[];AX.noAlt=0;AX.altN=L.length;
   return Object.assign({},r,{ac:(r.ac||[]).concat(L),src:(r.ac?r.src+' + ':'')+'airplanes.live',why:r.ac?r.why:''})}catch(_){AX.noAlt=(AX.noAlt||0)+1;AX.altN=-1;return r}}
 /* Mémoire des avions : un avion qui n'est plus reçu reste affiché, à la position estimée d'après sa dernière vitesse et sa dernière route, jusqu'à ce que la durée limite soit atteinte (ou qu'il soit reçu de nouveau, auquel cas la vraie position reprend la main) */
-function axCap(a){return a.alt_baro==='ground'?60:(typeof a.alt_baro==='number'&&a.alt_baro<1500)?60:120}
+function axCap(a){if(typeof mzOf==='function'&&mzOf(a))return 240;return a.alt_baro==='ground'?60:(typeof a.alt_baro==='number'&&a.alt_baro<1500)?60:120}
 function axMem(L){const now=Date.now(),M=AX.mem=AX.mem||{},seen={};
  L.forEach(a=>{if(!a.hex)return;a._t=now-(+a.seen_pos||0)*1000;a._g=0;M[a.hex]=a;seen[a.hex]=1});
  Object.keys(M).forEach(h=>{const a=M[h];if(seen[h])return;if((now-a._t)/1000>axCap(a)){delete M[h];return}a._g=1;L.push(a)});return L}
+/* Priorité flotte Mermoz : dernières positions enregistrées par le Worker (KV), pour que ces avions restent affichés même si adsb.lol sature */
+async function axFleetFill(force){if(typeof AX_WORKER==='undefined'||!AX_WORKER||AX.demo)return 0;const n=Date.now();if(!force&&AX.ff&&n-AX.ff<20000)return 0;AX.ff=n;let k=0;
+ try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),5000);const r=await fetch(AX_WORKER+'?flotte=1',{signal:ac.signal});clearTimeout(to);if(!r.ok)return 0;const j=await r.json();AX.tr=AX.tr||[];AX.mem=AX.mem||{};
+  (j.ac||[]).forEach(a=>{if(!a||!a.hex||a.lat==null||!(typeof mzOf==='function'&&mzOf(a)))return;a._t=n-(+a.seen_pos||0)*1000;a._g=0;const o=AX.tr.find(x=>x.hex===a.hex);if(o&&o._t>=a._t)return;if(o)Object.assign(o,a);else AX.tr.push(a);AX.mem[a.hex]=o||a;k++})}catch(_){}
+ return k}
 async function axFetch(){if(!AX.run)return;clearTimeout(AX.timer);
  if(!document.getElementById('ax-cv')){axStop();return}
  let cells=1;
@@ -5710,6 +5713,7 @@ async function axFetch(){if(!AX.run)return;clearTimeout(AX.timer);
   else{AX.relay=false;AX.busy=/429/.test(why);
    if(AX.last&&Date.now()-AX.last<30000){AX.err='';AX.note=(AX.busy?LX('adsb.lol saturé, nouvel essai dans quelques secondes','adsb.lol busy, retrying shortly'):why)}else AX.err=LX('Trafic indisponible (','Traffic unavailable (')+(why||LX('pas de réseau','no network'))+').'}
   if(okR.length){AX.busy=false;AX.bo=0}else AX.bo=Math.min((AX.bo||0)+1,4)}
+ if(!AX.demo){const kf=await axFleetFill(AX.bo>0);if(kf&&AX.err){AX.err='';AX.note=LX('Flotte Mermoz seule : trafic général indisponible','Mermoz fleet only: general traffic unavailable')}}
  axZones();axList();axInfo();AX.timer=setTimeout(axFetch,AX.demo?1000:AX.bo?[6,10,16,25,40][AX.bo]*1000:cells>1?7000:AX.vr>60?4000:AX.relay?8000:3500)}
 /* ===== Trajectoire du vol en cours (avions Mermoz seulement, visible quand on touche l'avion) ===== */
 /* historique : fichier « trace » d'adsb.lol relayé par le Worker (?trace=hex) ; sinon positions mémorisées depuis l'ouverture de l'application */
@@ -5753,9 +5757,9 @@ function axTraffic(){const o=axCenter(),H=AX.hide.replace(/-/g,'').toUpperCase()
   const rel=(alt!=null&&o.alt!=null)?alt-o.alt:null;const mz=typeof mzOf==='function'?mzOf(a):null;if(a.hex===AX.sel)AX.selPos=[a.lat,a.lon];return Object.assign({},a,{d,b,alt,rel,gnd:a.alt_baro==='ground',id:(mz?mz.immat:(a.r||a.flight||a.hex||'')).trim(),mz})}).filter(Boolean)
   .filter(a=>!(H&&((a.r||'').replace(/-/g,'').toUpperCase()===H||(a.flight||'').trim().toUpperCase()===H)))
   .filter(a=>!(o.gps&&a.d<.15&&(a.rel==null||Math.abs(a.rel)<300)))
-  .filter(a=>!AX.flt||a.gnd||a.alt==null||a.alt<=AX.flt)
+  .filter(a=>a.mz||!AX.flt||a.gnd||a.alt==null||a.alt<=AX.flt)
   .filter(a=>AX.all||a.mz)
-  .filter(a=>{const v=axView(),G=AX.geo;if(G&&G.ppn){const hy=G.H/2/G.ppn*1.06,hx=G.W/2/G.ppn*1.06,[dd,bb]=axNM(v.lat,v.lon,a.lat,a.lon),br=bb*rr;return Math.abs(dd*Math.cos(br))<=hy&&Math.abs(dd*Math.sin(br))<=hx}return axNM(v.lat,v.lon,a.lat,a.lon)[0]<=AX.vr*1.9}).sort((x,y)=>x.d-y.d)}
+  .filter(a=>{const v=axView(),G=AX.geo;if(G&&G.ppn){const hy=G.H/2/G.ppn*1.06,hx=G.W/2/G.ppn*1.06,[dd,bb]=axNM(v.lat,v.lon,a.lat,a.lon),br=bb*rr;return Math.abs(dd*Math.cos(br))<=hy&&Math.abs(dd*Math.sin(br))<=hx}return axNM(v.lat,v.lon,a.lat,a.lon)[0]<=AX.vr*1.9}).sort((x,y)=>(!!y.mz-!!x.mz)||x.d-y.d)}
 function axLevel(a){if(a.gnd)return 'g';const v=a.rel==null?null:Math.abs(a.rel);if(a.d<1&&(v==null||v<600))return 'r';if(a.d<2)return 'a';return 'n'}
 const axClock=(b,h)=>{const r=Math.round((((b-(h||0))+360)%360)/30)%12;return (r||12)+' h'};
 function axList(){const L=document.getElementById('ax-list');if(!L)return;const T=axTraffic(),o=axCenter(),age=AX.last?Math.round((Date.now()-AX.last)/1000):null;axToolSync(T.length);
@@ -5791,7 +5795,7 @@ function axLoop(){if(!AX.run)return;if(AX.follow&&AX.sel&&AX.selPos)AX.vc={lat:A
  HT('N ↑',W-40,AX.tool?118:56,'#101828');
  if(typeof TER!=='undefined')TER.forEach(t=>{const [x,y]=P(t.lat,t.lon);g.strokeStyle='#1C5BB0';g.lineWidth=2;g.beginPath();g.arc(x,y,6,0,7);g.stroke();HT(t.k,x+9,y+4,'#1C5BB0')});
  if(typeof PTS!=='undefined')PTS.forEach(p=>{const [x,y]=P(p.lat,p.lon);g.fillStyle='#7A3E9A';g.beginPath();g.moveTo(x,y-5);g.lineTo(x+5,y+4);g.lineTo(x-5,y+4);g.closePath();g.fill();HT(p.c,x+7,y+4,'#7A3E9A')});
- const T=axTraffic();AX.hits=[];axDrawTrail(g,P,HT);T.forEach(a=>{const [x,y]=P(a.lat,a.lon),lv=axLevel(a),col=a.mz&&(lv==='n'||lv==='g')?'#1C5BB0':{r:'#E2312F',a:'#F08C00',n:(axFh()&&!a.mz?'#6B7686':'#101828'),g:'#8A94A6'}[lv];AX.hits.push([x,y,a.hex]);
+ const T=axTraffic();AX.hits=[];axDrawTrail(g,P,HT);T.slice().sort((x,y)=>(!!x.mz-!!y.mz)).forEach(a=>{const [x,y]=P(a.lat,a.lon),lv=axLevel(a),col=a.mz&&(lv==='n'||lv==='g')?'#1C5BB0':{r:'#E2312F',a:'#F08C00',n:(axFh()&&!a.mz?'#6B7686':'#101828'),g:'#8A94A6'}[lv];AX.hits.push([x,y,a.hex]);
   if(a.hex===AX.sel){g.strokeStyle='#2F7DE1';g.lineWidth=3;g.beginPath();g.arc(x,y,18,0,7);g.stroke();g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.arc(x,y,21,0,7);g.stroke()}
   if(a.mz&&axFh()){g.save();g.lineWidth=7;g.strokeStyle='rgba(255,255,255,.95)';g.beginPath();g.arc(x,y,19,0,7);g.stroke();g.lineWidth=4;g.strokeStyle='#1C5BB0';g.beginPath();g.arc(x,y,19,Math.PI/2,Math.PI*1.5);g.stroke();g.strokeStyle='#E2312F';g.beginPath();g.arc(x,y,19,-Math.PI/2,Math.PI/2);g.stroke();g.restore()}
   if(lv==='a'||lv==='r'){const per=lv==='r'?750:1400,q0=(now%per)/per;g.strokeStyle=col;[0,.5].forEach(o=>{const q=(q0+o)%1;g.globalAlpha=(1-q)*.95;g.lineWidth=3.5*(1-q)+.8;g.beginPath();g.arc(x,y,13+q*30,0,7);g.stroke()});
@@ -5839,8 +5843,9 @@ function axZoom(f,px,py){const G=AX.geo,old=AX.vr;AX.vr=Math.max(.4,Math.min(AX_
  axSyncZoomBtns();axList();if(Date.now()-AX.lastPan>1200){AX.lastPan=Date.now();axFetch()}}
 function axPan(dx,dy){const G=AX.geo;if(!G)return;if(AX.follow){AX.follow=false;axSyncChips()}const v=axView();AX.vc={lat:v.lat+dy/G.ppn/60,lon:v.lon-dx/G.ppn/60/Math.cos(v.lat*Math.PI/180)};axSyncZoomBtns()}
 const axFmt=(n,u)=>n==null||n===''||isNaN(n)?'—':Math.round(n).toLocaleString('fr-FR')+(u?' '+u:'');
+function axDock(box){const col=document.getElementById('ax-col'),slot=document.getElementById('ax-slot');if(!col||!slot)return;const dock=!document.querySelector('.axwrap.axtool')&&window.matchMedia&&matchMedia('(min-width:901px)').matches&&!document.fullscreenElement;const tgt=dock?slot:document.querySelector('.axmapbox');if(tgt&&box.parentNode!==tgt)tgt.appendChild(box);col.classList.toggle('hasinfo',dock&&!box.hidden)}
 function axInfo(){const box=document.getElementById('ax-info');if(!box)return;axTrailEnsure();const a=AX.sel&&axTraffic().concat().find(x=>x.hex===AX.sel)||(AX.sel&&AX.tr.find(x=>x.hex===AX.sel));
- if(!a){box.hidden=true;return}const o=axCenter(),[d,b]=axNM(o.lat,o.lon,a.lat,a.lon),alt=typeof a.alt_baro==='number'?a.alt_baro:null,rel=alt!=null&&o.alt!=null?alt-o.alt:null;
+ if(!a){box.hidden=true;axDock(box);return}const o=axCenter(),[d,b]=axNM(o.lat,o.lon,a.lat,a.lon),alt=typeof a.alt_baro==='number'?a.alt_baro:null,rel=alt!=null&&o.alt!=null?alt-o.alt:null;
  const gs=a.gs!=null?Math.round(a.gs):null,trk=a.track!=null?String(Math.round(a.track)).padStart(3,'0')+'°':'—',vr=a.baro_rate!=null?(a.baro_rate>0?'+':'')+Math.round(a.baro_rate)+' ft/min':'—';
  const altT=a.alt_baro==='ground'?LX('Au sol','Ground'):(alt!=null?alt.toLocaleString('fr-FR')+' ft':'—');
  const mz=typeof mzOf==='function'?mzOf(a):null,name=mz?mz.immat:(a.r||(a.flight||'').trim()||a.hex),fl=(a.flight||'').trim();
@@ -5853,7 +5858,7 @@ function axInfo(){const box=document.getElementById('ax-info');if(!box)return;ax
   ['Altitude GPS',typeof a.alt_geom==='number'?axFmt(a.alt_geom,'ft'):'—'],['Vi / Vp',(a.ias?axFmt(a.ias,'kt'):'—')+' / '+(a.tas?axFmt(a.tas,'kt'):'—')],['Transpondeur',a.squawk||'—'],
   ['Code OACI 24 bits',(a.hex||'').toUpperCase()],['Dernier message',a.seen!=null?LX('il y a '+Math.round(a.seen)+' s',Math.round(a.seen)+' s ago'):'—'],
   ['Réception',{adsb_icao:'ADS-B',adsb_icao_nt:'ADS-B',mlat:'MLAT',tisb_icao:'TIS-B',adsr_icao:'ADS-R',mode_s:'Mode S'}[a.type]||a.type||'—']].filter(x=>x[1]!=='—');
- box.hidden=false;box.innerHTML=(PH&&PH.src?`<div class="axphw"><img src="${e(PH.src)}" alt="${e(name)}" referrerpolicy="no-referrer"><small>© ${e(PH.by||'')} · <a href="${e(PH.link||'https://www.planespotters.net')}" target="_blank" rel="noopener">Planespotters.net</a></small></div>`:'')
+ box.hidden=false;axDock(box);box.innerHTML=(PH&&PH.src?`<div class="axphw"><img src="${e(PH.src)}" alt="${e(name)}" referrerpolicy="no-referrer"><small>© ${e(PH.by||'')} · <a href="${e(PH.link||'https://www.planespotters.net')}" target="_blank" rel="noopener">Planespotters.net</a></small></div>`:'')
  +`<div class="axih"><b>${e(name)}</b><span></span>${mz?`<button class="axfollow axsolo" data-axa="solo" aria-pressed="${!!(AX.solo&&AX.solo[a.hex])}">Solo</button>`:''}<button class="axfollow" data-axa="follow" aria-pressed="${AX.follow}">${LX('Suivre','Follow')}</button><button data-axa="close" aria-label="Fermer">×</button></div>`
  +(sub?`<p class="axsub">${e(sub)}</p>`:'')
  +`<div class="axk">${tile(LX('Altitude','Altitude'),altT)}${tile(LX('Vitesse sol','Ground speed'),gs!=null?gs+' kt':'—')}${tile(LX('Route','Track'),trk)}${tile(LX('Vario','V/S'),vr)}</div>`
