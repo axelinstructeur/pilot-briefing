@@ -840,6 +840,29 @@ body.role-eleve .instbanner{display:none}
 .axih button.axsolo[aria-pressed="true"]{background:#E2312F;color:#fff}
 .axinfo .axih b{white-space:nowrap}.axinfo .axih span{min-width:0;font-size:11.5px;line-height:1.25}
 .axinfo .axsub{margin:-2px 0 6px;color:#4A5468;font-size:12px}
+
+.mark .mlnk{position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);pointer-events:auto;background:none;border:0;color:var(--muted);font:600 12px var(--f-b);letter-spacing:.04em;padding:8px 6px;min-height:34px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+.mark .mlnk:hover,.mark .mlnk:focus-visible{color:var(--orange-ink);text-decoration-color:currentColor}
+@media(max-width:640px){.mark{justify-content:flex-start;padding-left:14px}.mark .mlnk{font-size:11px}}
+.lgw{max-width:820px;margin:18px 0 60px}
+.lgtop{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between;align-items:center;padding:16px 20px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.lgtop b{display:block;font:700 16px var(--f-d)}.lgtop span{color:var(--muted);font-size:13px}
+.lgmail{font:600 14px var(--f-b);color:var(--sky-ink);text-decoration:none;border-bottom:1px solid currentColor}
+.lgtoc{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
+.lgtoc a{display:flex;align-items:center;gap:8px;padding:8px 13px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);font:600 13px var(--f-b);text-decoration:none}
+.lgtoc a:hover{border-color:var(--sky);color:var(--sky-ink)}
+.lgtoc i,.lgs h2 i{font:700 12px var(--f-d);font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--sky-soft);color:var(--sky-ink)}
+.lgs{margin-top:14px;padding:22px 24px;background:var(--panel);border:1px solid var(--line);border-radius:16px;scroll-margin-top:90px}
+.lgs h2{display:flex;align-items:center;gap:10px;margin:0 0 12px;font:700 19px var(--f-d)}
+.lgs p{margin:0 0 10px;line-height:1.6;max-width:68ch}.lgs p:last-child{margin-bottom:0}.lgs a{color:var(--sky-ink)}
+.lgdl{display:grid;grid-template-columns:minmax(150px,280px) 1fr;gap:0;margin:0;border-top:1px solid var(--line)}
+.lgdl dt,.lgdl dd{margin:0;padding:11px 0;border-bottom:1px solid var(--line)}.lgdl dt{color:var(--muted);font:600 13px var(--f-b)}
+@media(max-width:560px){.lgdl{grid-template-columns:1fr}.lgdl dt{border-bottom:0;padding-bottom:0}.lgs{padding:18px}}
+.lgul{margin:0 0 10px;padding-left:20px;line-height:1.6}.lgul li{margin-bottom:6px}
+.lgwarn{margin-top:12px;padding:14px 16px;border-left:4px solid var(--orange);background:var(--orange-soft);border-radius:0 12px 12px 0;line-height:1.55;color:var(--ink)}
+.lgcta{display:inline-block;margin-top:6px;padding:12px 20px;border-radius:12px;background:var(--sky-ink);color:#fff!important;font:700 14px var(--f-b);text-decoration:none}
+.lgcta:hover{filter:brightness(1.1)}
+.lgnote{margin:12px 0 0!important;font-size:13px;color:var(--muted)}.lgwarn.lgblue{border-left-color:var(--sky);background:var(--sky-soft)}
 </style>
 <script src="config.js"></script><script>
 /* ===== Avions Mermoz Académy : valeurs AFM (EASA) + valeurs calculées ===== */
@@ -5850,7 +5873,7 @@ function axToolSync(n){const c=document.getElementById('ax-fchip');if(c)c.textCo
 /* ===== Outils : signalement de panne / défaut (instructeurs) + ADS-B (en préparation) =====
    Envoi au script Google (config.js → MFI_API), action « defect ». Liste des défauts ouverts : action « defects ».
    Sans adresse ou sans réponse du script : mode démonstration (rien n'est envoyé). */
-const TOOLS=[{id:'panne',n:'',title:'Signaler une panne',tool:'panne'},{id:'adsb',n:'',title:'Trafic ADS-B',tool:'adsb'}];
+const TOOLS=[{id:'panne',n:'',title:'Signaler une panne',tool:'panne'},{id:'adsb',n:'',title:'Trafic ADS-B',tool:'adsb'},{id:'legal',n:'',title:'Mentions légales',tool:'legal',hid:true}];
 const PN_SYS=[['moteur','Moteur','<path d="M4 9h3l2-2h6l2 2h3v7h-3l-2 2H9l-2-2H4z"/><path d="M10 11h4"/>'],
  ['helice','Hélice','<circle cx="12" cy="12" r="2"/><path d="M12 10C11 6 11 3 12 2c1 1 1 4 0 8M14 12c4-1 7-1 8 0-1 1-4 1-8 0M10 12c-4 1-7 1-8 0 1-1 4-1 8 0"/>'],
  ['elec','Électrique','<path d="M13 2 5 13h6l-1 9 8-11h-6z"/>'],
@@ -5917,7 +5940,7 @@ async function pnSend(){pnSave();PN.err='';
  PN.sending=false;if(PN.done){Object.assign(PN,{sys:'',grav:'',phase:'',rep:'',photos:[],desc:'',hor:'',crm:false})}render()}
 function pnShrink(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',.8))};im.onerror=()=>res(null);im.src=r.result};r.onerror=()=>res(null);r.readAsDataURL(file)})}
 function toolRender(c){$('#nav').innerHTML=navHtml();
- $('#main').innerHTML=`<div class="wrap"><header class="chead"><div><div class="kick">Outils</div><h1>${e(c.title)}</h1><div class="vol">${c.tool==='panne'?'Réservé aux instructeurs · alerte envoyée à la mécanique':'Ma position et les trafics ADS-B autour · iPad en double écran'}</div></div></header>${c.tool==='panne'?pnPage():adsbPage()}</div>`;
+ $('#main').innerHTML=`<div class="wrap"><header class="chead"><div><div class="kick">${c.tool==='legal'?'Informations':'Outils'}</div><h1>${e(c.title)}</h1><div class="vol">${c.tool==='panne'?'Réservé aux instructeurs · alerte envoyée à la mécanique':c.tool==='legal'?'Éditeur, hébergement, limites d’usage, données personnelles':'Ma position et les trafics ADS-B autour · iPad en double écran'}</div></div></header>${c.tool==='panne'?pnPage():c.tool==='legal'?legalPage():adsbPage()}</div>`;
  $('#main').scrollTop=0;document.title='AXAILES Briefing';if(c.tool==='adsb'&&typeof axStart==='function')axStart()}
 if(typeof document!=='undefined'&&document.addEventListener){
  document.addEventListener('click',ev=>{const t=ev.target.closest?ev.target:null;if(!t||!t.closest('.pnwrap'))return;
@@ -5931,6 +5954,26 @@ if(typeof document!=='undefined'&&document.addEventListener){
  document.addEventListener('change',async ev=>{if(ev.target.id!=='pn-file')return;pnSave();const fs=[...ev.target.files].slice(0,4-PN.photos.length);for(const f of fs){const d=await pnShrink(f);if(d)PN.photos.push(d)}const sc=$('#main').scrollTop;render();$('#main').scrollTop=sc});
 }
 
+/* ===== Mentions légales (page d'information, accessible depuis le pied de page) ===== */
+const LG_MAIL='axelinstructeur@gmail.com',LG_DATE='3 décembre 2026';
+const lgTbc=t=>`<span class="vt syn">${t||'À compléter'}</span>`;
+function legalPage(){
+ const S=(n,t,b)=>`<section class="lgs" id="lg${n}"><h2><i>${n}</i>${t}</h2>${b}</section>`;
+ const toc=[['1','Éditeur'],['2','Hébergement'],['3','Nature et limites d’usage'],['4','Propriété intellectuelle'],['5','Données personnelles'],['6','Sources et crédits'],['7','Signaler une erreur'],['8','Droit applicable']];
+ return `<div class="lgw">
+ <div class="lgtop"><div><b>AXAILES Briefing</b><span>Dernière mise à jour : ${LG_DATE}</span></div><a class="lgmail" href="mailto:${LG_MAIL}?subject=AXAILES%20Briefing%20%E2%80%94%20correction">${LG_MAIL}</a></div>
+ <nav class="lgtoc" aria-label="Sommaire">${toc.map(([n,t])=>`<a href="#lg${n}" data-lg="${n}"><i>${n}</i>${t}</a>`).join('')}</nav>
+ ${S(1,'Éditeur',`<dl class="lgdl"><dt>Site</dt><dd>AXAILES Briefing, outil d’aide à l’instruction pour instructeurs et élèves pilotes</dd><dt>Éditeur et directeur de la publication</dt><dd>Alexandre Rougé</dd><dt>Qualité</dt><dd>Personne physique, éditant ce site à titre non professionnel</dd><dt>Contact</dt><dd><a href="mailto:${LG_MAIL}">${LG_MAIL}</a></dd></dl><p class="lgnote">Conformément à l’article 6 III 2 de la loi pour la confiance dans l’économie numérique, l’identité complète de l’éditeur a été communiquée à l’hébergeur indiqué ci-dessous.</p>`)}
+ ${S(2,'Hébergement',`<dl class="lgdl"><dt>Hébergeur</dt><dd>GitHub, Inc. (service GitHub Pages)</dd><dt>Adresse</dt><dd>88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis</dd><dt>Relais de données</dt><dd>Cloudflare, Inc. (relais des données de trafic aérien, sans compte ni stockage de données d’identité)</dd></dl>`)}
+ ${S(3,'Nature et limites d’usage',`<p>AXAILES Briefing est un <b>outil d’aide à la préparation et à l’instruction</b>. Il ne remplace ni les documents officiels de l’école (CPTM, Training Programme, OM), ni le manuel de vol (AFM) et la check-list de l’avion concerné, ni l’avis de l’instructeur en charge de la formation.</p><p>En cas de divergence, les documents officiels de l’école font foi. Toute valeur ou procédure publiée ici doit être vérifiée dans le document de référence avant d’être utilisée en vol.</p><div class="lgwarn"><b>Trafic ADS-B.</b> Cette fonction est une aide à la conscience de la situation. Elle ne remplace ni la surveillance visuelle, ni le contrôle de la circulation aérienne, ni un équipement anticollision certifié. Les avions sans ADS-B, ou mal reçus à basse altitude, n’apparaissent pas ; les positions affichées peuvent être retardées ou estimées.</div>`)}
+ ${S(4,'Propriété intellectuelle',`<p><b>© AXAILES — Alexandre Rougé. Tous droits réservés.</b> La marque, le logo et le nom AXAILES, ainsi que la conception, le code, les schémas et la mise en forme du site, sont la propriété de leur auteur. Toute reproduction, extraction ou réutilisation, totale ou partielle, sans autorisation écrite préalable est interdite.</p><p>Les contenus de formation reprennent, en les citant, des documents appartenant à leurs propriétaires respectifs : Mermoz Académy, la Direction générale de l’aviation civile et l’ENAC, les constructeurs des aéronefs. Leur mention n’emporte aucun transfert de droits.</p><div class="lgwarn lgblue"><b>Usage pédagogique, sans but commercial.</b> Les documents qui ne sont pas la propriété de l’éditeur (notamment le CPTM) sont utilisés uniquement dans un but pédagogique, dans le cadre de l’entraînement d’un instructeur de vol stagiaire. Ils ne font l’objet d’aucune exploitation commerciale. Leurs titulaires restent seuls propriétaires de ces contenus ; toute demande de retrait peut être adressée à l’éditeur.</div>`)}
+ ${S(5,'Données personnelles',`<p>Le site ne place aucun cookie publicitaire et ne réalise aucune mesure d’audience. Il enregistre uniquement dans votre appareil (stockage local du navigateur) vos préférences d’affichage et, le cas échéant, l’état de votre session.</p><ul class="lgul"><li><b>Trafic ADS-B</b> : les coordonnées du centre de la carte (ou votre position si vous activez le GPS) sont envoyées aux services de données de trafic cités ci-dessous pour obtenir les avions alentour. Votre position n’est ni conservée ni partagée par le site.</li><li><b>Signalement de panne</b> : les informations saisies (immatriculation, description, photos) sont transmises au service de maintenance et conservées le temps de leur traitement.</li></ul><p>Conformément au règlement général sur la protection des données et à la loi « Informatique et Libertés », vous disposez d’un droit d’accès, de rectification et de suppression. Pour l’exercer, écrivez à <a href="mailto:${LG_MAIL}">${LG_MAIL}</a>. En cas de difficulté, vous pouvez saisir la CNIL (cnil.fr).</p>`)}
+ ${S(6,'Sources et crédits',`<ul class="lgul"><li>Données de trafic : adsb.lol et airplanes.live, réseaux communautaires de récepteurs ADS-B.</li><li>Photographies d’aéronefs : Planespotters.net, avec mention du photographe.</li><li>Fonds de carte : Institut national de l’information géographique et forestière (IGN), Géoplateforme.</li><li>Documentation de référence : CPTM P-Mentor et P2010, AFM et QRH des aéronefs, Training Programme ATPI, ENAC.</li></ul>`)}
+ ${S(7,'Signaler une erreur',`<p>Une erreur, une valeur douteuse, une correction à proposer ? Écrivez-nous en précisant la page concernée.</p><a class="lgcta" href="mailto:${LG_MAIL}?subject=AXAILES%20Briefing%20%E2%80%94%20correction&body=Page%20concern%C3%A9e%20%3A%0AErreur%20ou%20modification%20%3A%0ASource%20(document%2C%20section%2C%20page)%20%3A">Écrire à ${LG_MAIL}</a>`)}
+ ${S(8,'Droit applicable',`<p>Le présent site est soumis au droit français. À défaut de résolution amiable, les tribunaux français sont seuls compétents.</p>`)}
+ </div>`}
+if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('click',ev=>{const a=ev.target.closest&&ev.target.closest('a[data-lg]');if(!a)return;ev.preventDefault();const t=document.getElementById('lg'+a.dataset.lg);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
+
 /* ===== Application ===== */
 const PAGES=['Objectif','Idées maîtresses','Méthode','Valeurs','Connaissances','Conditions','Questions','Briefing court','Pédagogie'];
 const LAST=PAGES.length-1,INST=LAST;
@@ -5943,7 +5986,7 @@ const $=s=>document.querySelector(s);
 const brandSvg=`<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="bc"><circle cx="20" cy="20" r="18"/></clipPath></defs><g clip-path="url(#bc)"><rect width="40" height="40" fill="#5DB2E8"/><rect y="20" width="40" height="20" fill="#143760"/></g><circle cx="20" cy="20" r="18" fill="none" stroke="#F5F2EA" stroke-width="2"/><path d="M8 20h24" stroke="#F5F2EA" stroke-width="2"/><path d="M13 27l7-7 7 7" fill="none" stroke="#F28C28" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 function course(){return COURSES.find(c=>c.id===st.c)||(typeof TOOLS!=='undefined'&&TOOLS.find(t=>t.id===st.c))||COURSES[0]}
 function hash(){return (st.c==='home'?'accueil':st.c)+(st.a?'-'+st.a:'')}
-function setFromHash(){const m=/^(c\d+b?|home|accueil|prog|flow|tour|rem|adsb|trafic|panne)(?:-(pm|p2))?$/.exec(location.hash.slice(1));if(m&&m[1]==='accueil')m[1]='home';if(m&&m[1]==='trafic'){m[1]='adsb';if(typeof AX!=='undefined')AX.tool=true}if(m&&(COURSES.some(c=>c.id===m[1])||(typeof TOOLS!=='undefined'&&TOOLS.some(t=>t.id===m[1])))){st.c=m[1];st.a=m[2]||null;st.p=0}else{try{const s=JSON.parse(localStorage.getItem('mfi')||'{}');if(s.a&&AC[s.a])st.a=s.a;}catch(_){}}}
+function setFromHash(){const m=/^(c\d+b?|home|accueil|prog|flow|tour|rem|adsb|trafic|panne|legal|mentions)(?:-(pm|p2))?$/.exec(location.hash.slice(1));if(m&&m[1]==='mentions')m[1]='legal';if(m&&m[1]==='accueil')m[1]='home';if(m&&m[1]==='trafic'){m[1]='adsb';if(typeof AX!=='undefined')AX.tool=true}if(m&&(COURSES.some(c=>c.id===m[1])||(typeof TOOLS!=='undefined'&&TOOLS.some(t=>t.id===m[1])))){st.c=m[1];st.a=m[2]||null;st.p=0}else{try{const s=JSON.parse(localStorage.getItem('mfi')||'{}');if(s.a&&AC[s.a])st.a=s.a;}catch(_){}}}
 function save(){try{localStorage.setItem('mfi',JSON.stringify({a:st.a}))}catch(_){}}
 function go(){const h=hash();if(location.hash.slice(1)!==h){try{history.replaceState(null,'','#'+h)}catch(_){location.hash=h}}render()}
 function rows(c){const k=K(st.a),out=[];let cur=null;for(const key of c.vals){if(key[0]==='#'){cur={t:key.slice(1),r:[]};out.push(cur);continue}if(!cur){cur={t:'',r:[]};out.push(cur)}const d=k[key];if(d)cur.r.push(d)}return out}
@@ -6014,7 +6057,7 @@ let NAVO=null;function navOpen(){if(NAVO)return NAVO;try{NAVO=JSON.parse(localSt
 function navSave(){try{localStorage.setItem('mfi_nav',JSON.stringify(NAVO))}catch(_){}}
 function navGroups(){const L=COURSES.filter(x=>rvKeep(x)&&!x.home),pre=[],les=[];let soc=null;
  L.forEach(x=>{if(x.solo)soc=x;else if(['flow','tour','c01','bfg','dcard'].includes(x.id))pre.push(x);else les.push(x)});
- return [{k:'soc',t:'Connaissances',ic:'book',items:SOC_MENU.map((m,i)=>({soc:m,ic:SOCI[i]||'book'}))},{k:'pre',t:'Avant le vol',ic:'check',items:pre.map(x=>({c:x}))},{k:'les',t:'Cours',ic:'plane',items:les.map(x=>({c:x}))},{k:'out',t:'Outils',ic:'tool',items:(typeof TOOLS!=='undefined'?TOOLS:[]).map(x=>({c:x}))}]}
+ return [{k:'soc',t:'Connaissances',ic:'book',items:SOC_MENU.map((m,i)=>({soc:m,ic:SOCI[i]||'book'}))},{k:'pre',t:'Avant le vol',ic:'check',items:pre.map(x=>({c:x}))},{k:'les',t:'Cours',ic:'plane',items:les.map(x=>({c:x}))},{k:'out',t:'Outils',ic:'tool',items:(typeof TOOLS!=='undefined'?TOOLS.filter(x=>!x.hid):[]).map(x=>({c:x}))}]}
 const navItem=it=>it.soc?`<li><button data-c="c00" data-sp="${it.soc[1]}" aria-current="${st.c==='c00'&&st.p===it.soc[1]}">${nI(it.ic,'nmi')}<span class="tt">${e(it.soc[0])}</span></button></li>`
  :`<li><button data-c="${it.c.id}" aria-current="${it.c.id===st.c}">${NPRE[it.c.id]?nI(NPRE[it.c.id],'nmi'):`<span class="no">${it.c.id==='prog'?nI('prog','nmi'):e(it.c.n)}</span>`}<span class="tt">${e(it.c.id==='prog'?'Programme par vol':it.c.title)}${TPMAP[it.c.id]?`<small>Vol ${e(TPMAP[it.c.id].slice(0,2).map(flShort).join(' · ')+(TPMAP[it.c.id].length>2?' …':''))}</small>`:''}</span>${rvNavTag(it.c)}</button></li>`;
 const navHtml=()=>{const O=navOpen();return `<li class="nhome"><button data-c="home" aria-current="${st.c==='home'}">${nI('home','nmi')}<span class="tt">Accueil</span></button></li>`+navGroups().map(g=>{
@@ -6068,7 +6111,7 @@ document.addEventListener('click',ev=>{
  if(t.id==='theme'){const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark'}
 });
 addEventListener('hashchange',()=>{setFromHash();render()});
-function init(){document.body.insertAdjacentHTML('afterbegin',`<div class="app"><aside class="side"><div class="brand">${axailesLogo('#FFFFFF','#E2312F')}${axailesLogo('#FFFFFF','#E2312F','row')}<span>Briefings FI</span></div><button class="menubtn" id="menubtn" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Menu</span></button><ul class="nav" id="nav"></ul><div class="menuback" id="menuback"></div><div id="rvside"></div><button class="themebtn" id="theme">Clair / sombre</button></aside><main class="main" id="main"></main></div><div class="mark"><span>—</span><b>A.ROUGE</b><span>—</span></div>`);
+function init(){document.body.insertAdjacentHTML('afterbegin',`<div class="app"><aside class="side"><div class="brand">${axailesLogo('#FFFFFF','#E2312F')}${axailesLogo('#FFFFFF','#E2312F','row')}<span>Briefings FI</span></div><button class="menubtn" id="menubtn" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Menu</span></button><ul class="nav" id="nav"></ul><div class="menuback" id="menuback"></div><div id="rvside"></div><button class="themebtn" id="theme">Clair / sombre</button></aside><main class="main" id="main"></main></div><div class="mark"><span>—</span><b>A.ROUGE</b><span>—</span><button class="mlnk" data-c="legal">Mentions légales</button></div>`);
 silDefs();setFromHash();render();rvDisc();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
