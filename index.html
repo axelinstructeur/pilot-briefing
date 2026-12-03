@@ -833,6 +833,7 @@ body.role-eleve .instbanner{display:none}
 
 
 .axfab .axfr{font-size:13.5px;color:#1C5BB0;font-weight:800}.axbtn.axfollow[aria-pressed="true"]{background:#1C5BB0;color:#fff;border-color:#1C5BB0}
+.axih button.axfollow{width:auto;padding:0 12px;font:700 14px var(--f-b);color:#1C5BB0}.axih button.axfollow[aria-pressed="true"]{background:#1C5BB0;color:#fff}.axwrap.axtool .axinfo{bottom:calc(116px + env(safe-area-inset-bottom));max-height:calc(100% - 200px)}
 </style>
 <script src="config.js"></script><script>
 /* ===== Avions Mermoz Académy : valeurs AFM (EASA) + valeurs calculées ===== */
@@ -5576,7 +5577,7 @@ function mzOf(a){return a?MZ_IDX[mzKey(a.r)]||MZ_IDX[mzKey(a.flight)]||null:null
 /* ===== Outil « Trafic ADS-B » : position de l'iPad (GPS) + trafics ADS-B autour, carte IGN =====
    Données : réseau communautaire adsb.lol (sans clé, ODbL). Fonds IGN (Licence ouverte Etalab 2.0). Seulement des sources ouvertes, utilisables par l'école.
    Aide à la conscience de la situation SEULEMENT : réception incomplète à basse altitude, retards, avions sans ADS-B invisibles. */
-const AX={run:false,timer:null,watch:null,own:null,src:'',last:0,err:'',tr:[],range:5,map:'photo',flt:5000,zon:true,key:'',zs:[],zc:null,zerr:'',zbusy:false,demo:false,hide:'',base:'LFTW',north:true,tiles:{},wake:null,t0:Date.now(),vc:null,vr:5,sel:null,hits:[],note:'',lastPan:0,fleet:true,all:true,follow:false,selPos:null};
+const AX={run:false,timer:null,watch:null,own:null,src:'',last:0,err:'',tr:[],range:5,map:'photo',flt:5000,zon:true,key:'',zs:[],zc:null,zerr:'',zbusy:false,demo:false,hide:'',base:'LFTW',north:true,tiles:{},wake:null,t0:Date.now(),vc:null,vr:5,sel:null,hits:[],note:'',lastPan:0,fleet:true,all:true,follow:false,selPos:null,trails:{},acc:{}};
 const AX_WORKER='https://axailes-adsb.axelinstructeur.workers.dev';
 const AX_FLT=[[5000,'0 – 5000 ft'],[10000,'0 – 10 000 ft'],[20000,'0 – 20 000 ft'],[0,'Tout']];
 const AX_BASES={LFTW:[43.7575,4.4164,'Nîmes-Garons'],LFME:[43.8531,4.4144,'Nîmes-Courbessac'],LFMT:[43.5833,3.9614,'Montpellier'],LFOT:[47.4322,0.7275,'Tours'],LFPN:[48.7517,2.1061,'Toussus']};
@@ -5644,7 +5645,7 @@ async function axFetch(){if(!AX.run)return;clearTimeout(AX.timer);
  else{const Z=axPlan();cells=Z.length;const R=await Promise.all(Z.map(([la,lo,d])=>axGet(la,lo,d)));
   const okR=R.filter(x=>x.ac),why=(R.find(x=>x.why)||{}).why||'';
   if(okR.length){const M=new Map();let seen=0;okR.forEach(x=>x.ac.forEach(a=>{const k=a.hex||Math.random();const o=M.get(k);if(!o||(a.seen_pos!=null?a.seen_pos:99)<(o.seen_pos!=null?o.seen_pos:99))M.set(k,a)}));
-   AX.tr=[...M.values()];AX.src=okR[0].src+(Z.length>1?' · '+Z.length+LX(' zones',' areas'):'');AX.relay=okR.every(x=>x.relay);AX.last=Date.now();AX.tf=AX.last;AX.err='';
+   AX.tr=[...M.values()];axAcc();AX.src=okR[0].src+(Z.length>1?' · '+Z.length+LX(' zones',' areas'):'');AX.relay=okR.every(x=>x.relay);AX.last=Date.now();AX.tf=AX.last;AX.err='';
    AX.note=okR.length<Z.length?LX('Zone partielle : '+(Z.length-okR.length)+' requête(s) sans réponse','Partial area: '+(Z.length-okR.length)+' request(s) failed'):'';
    /* le relais limite-t-il la portée ? (beaucoup d'avions mais tous près du centre de la zone) */
    const z0=Z[0];if(Z.length===1&&z0[2]>=100&&AX.tr.length>=5){const mx=Math.max(...AX.tr.map(a=>a.lat!=null?axNM(z0[0],z0[1],a.lat,a.lon)[0]:0));if(mx<z0[2]*.4)AX.note=LX('Portée du relais limitée (≈'+Math.round(mx)+' NM) : mettre à jour le Worker Cloudflare','Relay range limited (≈'+Math.round(mx)+' NM): update the Cloudflare Worker')}}
@@ -5652,6 +5653,30 @@ async function axFetch(){if(!AX.run)return;clearTimeout(AX.timer);
    if(AX.last&&Date.now()-AX.last<30000){AX.err='';AX.note=(AX.busy?LX('adsb.lol saturé, nouvel essai dans 6 s','adsb.lol busy, retrying in 6 s'):why)}else AX.err=LX('Trafic indisponible (','Traffic unavailable (')+(why||LX('pas de réseau','no network'))+').'}
   if(okR.length)AX.busy=false}
  axZones();axList();axInfo();AX.timer=setTimeout(axFetch,AX.demo?1000:AX.busy?6000:cells>1?7000:AX.vr>60?4000:AX.relay?8000:2000)}
+/* ===== Trajectoire du vol en cours (avions Mermoz seulement, visible quand on touche l'avion) ===== */
+/* historique : fichier « trace » d'adsb.lol relayé par le Worker (?trace=hex) ; sinon positions mémorisées depuis l'ouverture de l'application */
+function axCut(j){if(!j||!Array.isArray(j.trace))return null;const t0=+j.timestamp||0,P=[];
+ j.trace.forEach(e=>{if(e&&e[1]!=null&&e[2]!=null)P.push([e[1],e[2],e[3],t0+(+e[0]||0),e[6]|0])});
+ let s=0,later=null;
+ for(let i=P.length-1;i>=0;i--){const p=P[i];
+  if(later){if(later[3]-p[3]>900){s=i+1;break}if(p[2]==='ground'&&later[2]!=='ground'&&later[3]-p[3]>120){s=i;break}}
+  if(p[4]&2){s=i;break}later=p}
+ const out=P.slice(s),k=Math.ceil(out.length/700);return k>1?out.filter((_,i)=>i%k===0||i===out.length-1):out}
+function axAcc(){if(typeof mzOf!=='function')return;const now=Date.now()/1000;
+ AX.tr.forEach(a=>{if(a.lat==null||a.lon==null||!mzOf(a))return;const L=AX.acc[a.hex]||(AX.acc[a.hex]=[]),l=L[L.length-1],t=now-(+a.seen_pos||0);
+  if(l&&t-l[3]<20)return;if(l&&axNM(l[0],l[1],a.lat,a.lon)[0]<.1&&t-l[3]<120)return;L.push([a.lat,a.lon,a.alt_baro,t]);if(L.length>900)L.shift()})}
+function axTrailEnsure(){const h=AX.sel;if(!h||AX.demo)return;const a=AX.tr.find(x=>x.hex===h);if(!a||typeof mzOf!=='function'||!mzOf(a))return;
+ const T=AX.trails[h]||(AX.trails[h]={pts:[],at:0,src:'',busy:false});if(T.busy||Date.now()-T.at<25000)return;T.busy=true;T.at=Date.now();
+ (async()=>{let pts=null;
+  if(AX_WORKER){try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),9000);const r=await fetch(`${AX_WORKER}?trace=${encodeURIComponent(h)}`,{signal:ac.signal});clearTimeout(to);if(r.ok)pts=axCut(await r.json())}catch(_){}}
+  const acc=AX.acc[h]||[];
+  if(pts&&pts.length>1){const lt=pts[pts.length-1][3];T.pts=pts.concat(acc.filter(p=>p[3]>lt));T.src='serveur'}else{T.pts=acc.slice();T.src='app'}
+  T.busy=false;axInfo()})()}
+function axDrawTrail(g,P,HT){const h=AX.sel,TT=h&&AX.trails[h];if(!TT||TT.pts.length<2)return;const pts=TT.pts;g.save();g.lineJoin='round';g.lineCap='round';
+ const path=()=>{g.beginPath();pts.forEach((p,i)=>{const [x,y]=P(p[0],p[1]);i?g.lineTo(x,y):g.moveTo(x,y)});if(AX.selPos){const [x,y]=P(AX.selPos[0],AX.selPos[1]);g.lineTo(x,y)}};
+ path();g.strokeStyle='rgba(255,255,255,.92)';g.lineWidth=6;g.stroke();path();g.strokeStyle='#1C5BB0';g.lineWidth=3.2;g.stroke();
+ const [sx,sy]=P(pts[0][0],pts[0][1]);g.fillStyle='#17603A';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(sx,sy,6,0,7);g.fill();g.stroke();
+ g.font='700 11px Inter,sans-serif';HT(LX('Départ ','Start ')+new Date(pts[0][3]*1000).toLocaleTimeString(LX('fr-FR','en-GB'),{hour:'2-digit',minute:'2-digit'}),sx+9,sy+4,'#17603A');g.restore()}
 function axLim(l){if(!l)return {ft:0,t:'?'};const v=l.value||0,u=l.unit,d=l.referenceDatum;
  if(u===6)return {ft:v*100,t:'FL'+String(v).padStart(3,'0')};const ft=u===0?Math.round(v*3.281):v;
  return d===0?{ft,t:ft?ft+' ft sol':'SFC'}:{ft,t:ft+' ft'}}
@@ -5706,7 +5731,7 @@ function axLoop(){if(!AX.run)return;if(AX.follow&&AX.sel&&AX.selPos)AX.vc={lat:A
  HT('N ↑',W-40,AX.tool?118:56,'#101828');
  if(typeof TER!=='undefined')TER.forEach(t=>{const [x,y]=P(t.lat,t.lon);g.strokeStyle='#1C5BB0';g.lineWidth=2;g.beginPath();g.arc(x,y,6,0,7);g.stroke();HT(t.k,x+9,y+4,'#1C5BB0')});
  if(typeof PTS!=='undefined')PTS.forEach(p=>{const [x,y]=P(p.lat,p.lon);g.fillStyle='#7A3E9A';g.beginPath();g.moveTo(x,y-5);g.lineTo(x+5,y+4);g.lineTo(x-5,y+4);g.closePath();g.fill();HT(p.c,x+7,y+4,'#7A3E9A')});
- const T=axTraffic();AX.hits=[];T.forEach(a=>{const [x,y]=P(a.lat,a.lon),lv=axLevel(a),col=a.mz&&(lv==='n'||lv==='g')?'#1C5BB0':{r:'#E2312F',a:'#F08C00',n:'#101828',g:'#8A94A6'}[lv];AX.hits.push([x,y,a.hex]);
+ const T=axTraffic();AX.hits=[];axDrawTrail(g,P,HT);T.forEach(a=>{const [x,y]=P(a.lat,a.lon),lv=axLevel(a),col=a.mz&&(lv==='n'||lv==='g')?'#1C5BB0':{r:'#E2312F',a:'#F08C00',n:'#101828',g:'#8A94A6'}[lv];AX.hits.push([x,y,a.hex]);
   if(a.hex===AX.sel){g.strokeStyle='#2F7DE1';g.lineWidth=3;g.beginPath();g.arc(x,y,18,0,7);g.stroke();g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.arc(x,y,21,0,7);g.stroke()}
   if(a.mz&&axFh()){g.save();g.lineWidth=7;g.strokeStyle='rgba(255,255,255,.95)';g.beginPath();g.arc(x,y,19,0,7);g.stroke();g.lineWidth=4;g.strokeStyle='#1C5BB0';g.beginPath();g.arc(x,y,19,Math.PI/2,Math.PI*1.5);g.stroke();g.strokeStyle='#E2312F';g.beginPath();g.arc(x,y,19,-Math.PI/2,Math.PI/2);g.stroke();g.restore()}
   if(lv==='a'||lv==='r'){const per=lv==='r'?750:1400,q0=(now%per)/per;g.strokeStyle=col;[0,.5].forEach(o=>{const q=(q0+o)%1;g.globalAlpha=(1-q)*.95;g.lineWidth=3.5*(1-q)+.8;g.beginPath();g.arc(x,y,13+q*30,0,7);g.stroke()});
@@ -5751,7 +5776,7 @@ function axZoom(f,px,py){const G=AX.geo,old=AX.vr;AX.vr=Math.max(.4,Math.min(AX_
  axSyncZoomBtns();axList();if(Date.now()-AX.lastPan>1200){AX.lastPan=Date.now();axFetch()}}
 function axPan(dx,dy){const G=AX.geo;if(!G)return;if(AX.follow){AX.follow=false;axSyncChips()}const v=axView();AX.vc={lat:v.lat+dy/G.ppn/60,lon:v.lon-dx/G.ppn/60/Math.cos(v.lat*Math.PI/180)};axSyncZoomBtns()}
 const axFmt=(n,u)=>n==null||n===''||isNaN(n)?'—':Math.round(n).toLocaleString('fr-FR')+(u?' '+u:'');
-function axInfo(){const box=document.getElementById('ax-info');if(!box)return;const a=AX.sel&&axTraffic().concat().find(x=>x.hex===AX.sel)||(AX.sel&&AX.tr.find(x=>x.hex===AX.sel));
+function axInfo(){const box=document.getElementById('ax-info');if(!box)return;axTrailEnsure();const a=AX.sel&&axTraffic().concat().find(x=>x.hex===AX.sel)||(AX.sel&&AX.tr.find(x=>x.hex===AX.sel));
  if(!a){box.hidden=true;return}const o=axCenter(),[d,b]=axNM(o.lat,o.lon,a.lat,a.lon),alt=typeof a.alt_baro==='number'?a.alt_baro:null,rel=alt!=null&&o.alt!=null?alt-o.alt:null;
  const L=[['Immatriculation',a.r||'—'],['Indicatif',(a.flight||'').trim()||'—'],['Type',(a.t||'—')+(a.desc?' · '+a.desc:'')],['Catégorie',(LX(AX_CAT,AX_CATE)[a.category])||a.category||'—'],
   a.ownOp?['Exploitant',a.ownOp]:null,a.year?['Année',a.year]:null,
@@ -5764,7 +5789,8 @@ function axInfo(){const box=document.getElementById('ax-info');if(!box)return;co
   ['Distance',LX(d.toFixed(1).replace('.',','),d.toFixed(1))+LX(' NM · relèvement ',' NM · bearing ')+String(Math.round(b)).padStart(3,'0')+'°'],
   ['Code OACI 24 bits',(a.hex||'').toUpperCase()],['Dernier message',a.seen!=null?LX('il y a '+Math.round(a.seen)+' s',Math.round(a.seen)+' s ago'):'—'],
   ['Réception',{adsb_icao:'ADS-B',adsb_icao_nt:'ADS-B',mlat:LX('Multilatération (MLAT)','Multilateration (MLAT)'),tisb_icao:'TIS-B',adsr_icao:'ADS-R',mode_s:'Mode S'}[a.type]||a.type||'—']].filter(x=>x&&(x[1]!=='—'||x[0]==='Immatriculation'||x[0]==='Type'));
- box.hidden=false;box.innerHTML=`<div class="axih"><b>${e(a.r||(a.flight||'').trim()||a.hex)}</b><span>${e(a.t||'')}</span><button data-axa="close" aria-label="Fermer">×</button></div><dl>${L.map(([k,v])=>`<dt>${k}</dt><dd>${e(String(v))}</dd>`).join('')}</dl><button class="axbtn axfollow" data-axa="follow" aria-pressed="${AX.follow}" style="margin:8px 8px 0 0">${LX('Suivre cet avion','Follow this aircraft')}</button><a href="https://adsb.lol/?icao=${encodeURIComponent(a.hex||'')}" target="_blank" rel="noopener">Voir sur adsb.lol ↗</a>`}
+ const TT=AX.trails[a.hex];if(TT&&TT.pts.length>1)L.push([LX('Trajectoire','Track'),TT.pts.length+LX(' points depuis ',' points since ')+new Date(TT.pts[0][3]*1000).toLocaleTimeString(LX('fr-FR','en-GB'),{hour:'2-digit',minute:'2-digit'})+(TT.src==='app'?LX(' (depuis l’ouverture de l’application)',' (since the app was opened)'):'')]);
+ box.hidden=false;box.innerHTML=`<div class="axih"><b>${e(a.r||(a.flight||'').trim()||a.hex)}</b><span>${e(a.t||'')}</span><button class="axfollow" data-axa="follow" aria-pressed="${AX.follow}">${LX('Suivre','Follow')}</button><button data-axa="close" aria-label="Fermer">×</button></div><dl>${L.map(([k,v])=>`<dt>${k}</dt><dd>${e(String(v))}</dd>`).join('')}</dl><a href="https://adsb.lol/?icao=${encodeURIComponent(a.hex||'')}" target="_blank" rel="noopener">Voir sur adsb.lol ↗</a>`}
 function axPick(px,py){let best=null,bd=26;AX.hits.forEach(([x,y,h])=>{const dd=Math.hypot(x-px,y-py);if(dd<bd){bd=dd;best=h}});AX.sel=best;axInfo();axList()}
 if(typeof document!=='undefined'&&document.addEventListener){
  const P=new Map();let moved=0,t0=0,pinch=0;
