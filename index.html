@@ -5676,7 +5676,7 @@ function axDrawTrail(g,P,HT){const h=AX.sel,TT=h&&AX.trails[h];if(!TT||TT.pts.le
  const path=()=>{g.beginPath();pts.forEach((p,i)=>{const [x,y]=P(p[0],p[1]);i?g.lineTo(x,y):g.moveTo(x,y)});if(AX.selPos){const [x,y]=P(AX.selPos[0],AX.selPos[1]);g.lineTo(x,y)}};
  path();g.strokeStyle='rgba(255,255,255,.92)';g.lineWidth=6;g.stroke();path();g.strokeStyle='#1C5BB0';g.lineWidth=3.2;g.stroke();
  const [sx,sy]=P(pts[0][0],pts[0][1]);g.fillStyle='#17603A';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(sx,sy,6,0,7);g.fill();g.stroke();
- g.font='700 11px Inter,sans-serif';HT(LX('Départ ','Start ')+new Date(pts[0][3]*1000).toLocaleTimeString(LX('fr-FR','en-GB'),{hour:'2-digit',minute:'2-digit'}),sx+9,sy+4,'#17603A');g.restore()}
+ g.font='700 11px Inter,sans-serif';HT((pts[0][2]==='ground'?LX('Départ ','Start '):LX('Trace dès ','Track from '))+new Date(pts[0][3]*1000).toLocaleTimeString(LX('fr-FR','en-GB'),{hour:'2-digit',minute:'2-digit'}),sx+9,sy+4,'#17603A');g.restore()}
 function axLim(l){if(!l)return {ft:0,t:'?'};const v=l.value||0,u=l.unit,d=l.referenceDatum;
  if(u===6)return {ft:v*100,t:'FL'+String(v).padStart(3,'0')};const ft=u===0?Math.round(v*3.281):v;
  return d===0?{ft,t:ft?ft+' ft sol':'SFC'}:{ft,t:ft+' ft'}}
