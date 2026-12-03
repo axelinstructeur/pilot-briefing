@@ -863,6 +863,22 @@ body.role-eleve .instbanner{display:none}
 .lgcta{display:inline-block;margin-top:6px;padding:12px 20px;border-radius:12px;background:var(--sky-ink);color:#fff!important;font:700 14px var(--f-b);text-decoration:none}
 .lgcta:hover{filter:brightness(1.1)}
 .lgnote{margin:12px 0 0!important;font-size:13px;color:var(--muted)}.lgwarn.lgblue{border-left-color:var(--sky);background:var(--sky-soft)}
+.nacct{list-style:none;margin:16px 6px 8px;padding:14px 8px 4px;border-top:1px solid rgba(255,255,255,.14);display:flex;flex-direction:column;gap:8px}
+.nacct .nwho{display:flex;flex-direction:column;gap:2px;padding:0 6px;color:#fff}.nacct .nwho b{font:700 14px var(--f-b);overflow-wrap:anywhere}.nacct .nwho span{font:600 12px var(--f-b);color:var(--side-mut)}
+.nacct button{width:100%;text-align:left;border:1px solid rgba(255,255,255,.2);background:none;color:var(--side-mut);border-radius:10px;padding:10px 12px;min-height:44px;font:600 13px var(--f-b);cursor:pointer}
+.nacct button:hover,.nacct button:focus-visible{color:#fff;border-color:rgba(255,255,255,.5)}
+.nacct .nlegal{border-color:transparent;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.25);padding-left:6px;min-height:40px}
+#authbadge{display:none!important}
+@media(min-width:901px){.nacct{position:sticky;bottom:0;z-index:3;background:var(--side);margin-bottom:0;padding-bottom:8px}}
+@media(min-width:901px){.nacct{display:none}
+.side{overflow:hidden}.side .nav{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:2px}
+.nfoot{flex:none;display:flex;flex-direction:column;gap:6px;border-top:1px solid rgba(255,255,255,.14);padding-top:10px;margin-top:-4px}
+.nfoot .nwho{display:flex;flex-direction:column;gap:1px;padding:0 6px;color:#fff}.nfoot .nwho b{font:700 13px var(--f-b);overflow-wrap:anywhere}.nfoot .nwho span{font:600 11.5px var(--f-b);color:var(--side-mut)}
+.nfoot button{width:100%;text-align:left;border:1px solid rgba(255,255,255,.2);background:none;color:var(--side-mut);border-radius:10px;padding:8px 12px;min-height:38px;font:600 13px var(--f-b);cursor:pointer}
+.nfoot button:hover,.nfoot button:focus-visible{color:#fff;border-color:rgba(255,255,255,.5)}
+.nfoot .nlegal{border-color:transparent;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.25);padding:6px;min-height:34px}}
+@media(max-width:900px){.nfoot{display:none}}
+@media(min-width:901px){.side .nav>li{flex:none}}
 </style>
 <script src="config.js"></script><script>
 /* ===== Avions Mermoz Académy : valeurs AFM (EASA) + valeurs calculées ===== */
@@ -6053,7 +6069,7 @@ const NIC={home:'<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-
 const nI=(k,c)=>`<svg class="${c||'nic'}" viewBox="0 0 24 24" aria-hidden="true">${NIC[k]}</svg>`;
 const NPRE={flow:'flow',tour:'tour',c01:'prep',bfg:'brief',dcard:'data',panne:'wrench',adsb:'radar'};
 const SOCI=['book','plane','runway','cloud','fuel','bolt','map','quiz'];
-let NAVO=null;function navOpen(){if(NAVO)return NAVO;try{NAVO=JSON.parse(localStorage.getItem('mfi_nav')||'null')}catch(_){}return NAVO=NAVO||{}}
+let NAVO=null;function navOpen(){if(NAVO)return NAVO;try{localStorage.removeItem('mfi_nav')}catch(_){}return NAVO={}}
 function navSave(){try{localStorage.setItem('mfi_nav',JSON.stringify(NAVO))}catch(_){}}
 function navGroups(){const L=COURSES.filter(x=>rvKeep(x)&&!x.home),pre=[],les=[];let soc=null;
  L.forEach(x=>{if(x.solo)soc=x;else if(['flow','tour','c01','bfg','dcard'].includes(x.id))pre.push(x);else les.push(x)});
@@ -6061,10 +6077,13 @@ function navGroups(){const L=COURSES.filter(x=>rvKeep(x)&&!x.home),pre=[],les=[]
 const navItem=it=>it.soc?`<li><button data-c="c00" data-sp="${it.soc[1]}" aria-current="${st.c==='c00'&&st.p===it.soc[1]}">${nI(it.ic,'nmi')}<span class="tt">${e(it.soc[0])}</span></button></li>`
  :`<li><button data-c="${it.c.id}" aria-current="${it.c.id===st.c}">${NPRE[it.c.id]?nI(NPRE[it.c.id],'nmi'):`<span class="no">${it.c.id==='prog'?nI('prog','nmi'):e(it.c.n)}</span>`}<span class="tt">${e(it.c.id==='prog'?'Programme par vol':it.c.title)}${TPMAP[it.c.id]?`<small>Vol ${e(TPMAP[it.c.id].slice(0,2).map(flShort).join(' · ')+(TPMAP[it.c.id].length>2?' …':''))}</small>`:''}</span>${rvNavTag(it.c)}</button></li>`;
 const navHtml=()=>{const O=navOpen();return `<li class="nhome"><button data-c="home" aria-current="${st.c==='home'}">${nI('home','nmi')}<span class="tt">Accueil</span></button></li>`+navGroups().map(g=>{
- const cur=g.items.some(it=>it.soc?st.c==='c00':it.c.id===st.c),open=O[g.k]!=null?O[g.k]:cur||g.k==='les';
- return `<li class="ntool ${open?'open':''} ${cur?'cur':''}" data-g="${g.k}"><button class="nth" data-ng="${g.k}" aria-expanded="${open}">${nI(g.ic,'ntic')}<span class="ntt">${g.t}</span><span class="ntn">${g.items.length}</span>${nI('chev','ntch')}</button><ul class="nsub">${g.items.map(navItem).join('')}</ul></li>`}).join('')};
+ const cur=g.items.some(it=>it.soc?st.c==='c00':it.c.id===st.c),open=O[g.k]!=null?O[g.k]:cur;
+ return `<li class="ntool ${open?'open':''} ${cur?'cur':''}" data-g="${g.k}"><button class="nth" data-ng="${g.k}" aria-expanded="${open}">${nI(g.ic,'ntic')}<span class="ntt">${g.t}</span><span class="ntn">${g.items.length}</span>${nI('chev','ntch')}</button><ul class="nsub">${g.items.map(navItem).join('')}</ul></li>`}).join('')+acctHtml()};
+function acctHtml(){const a=typeof authGet==='function'?authGet():null,R={admin:'Administrateur',instructeur:'Instructeur',eleve:'Élève'};
+ return `<li class="nacct">${a?`<div class="nwho"><b>${e(a.name||a.email||'')}</b><span>${e(R[a.role]||a.role||'')}</span></div><button class="nout" data-authout="1">Se déconnecter</button>`:''}<button class="nlegal" data-c="legal">Mentions légales</button></li>`}
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-ng]');if(!b)return;ev.preventDefault();ev.stopPropagation();const O=navOpen(),li=b.closest('.ntool'),op=!li.classList.contains('open');O[b.dataset.ng]=op;navSave();li.classList.toggle('open',op);b.setAttribute('aria-expanded',op)},true);
-function render(){if(stTimer){clearInterval(stTimer);stTimer=null}renderCore();injectBack();rvMount();if(typeof stallSet==='function'&&document.getElementById&&document.getElementById('sa-fig'))stallSet(4)}
+function nfootSync(){const f=document.getElementById&&document.getElementById('nfoot');if(!f||!f.innerHTML&&f.innerHTML!=='')return;const m=acctHtml().replace(/^<li class="nacct">/,'').replace(/<\/li>$/,'');f.innerHTML=m}
+function render(){if(stTimer){clearInterval(stTimer);stTimer=null}renderCore();nfootSync();injectBack();rvMount();if(typeof stallSet==='function'&&document.getElementById&&document.getElementById('sa-fig'))stallSet(4)}
 function injectBack(){const b=st.back,w=document.querySelector('#main .wrap');if(!b||!w)return;if(st.c===b.c){st.back=null;return}const F=TPI[b.bf];w.insertAdjacentHTML('afterbegin',`<div class="backbar"><button data-back="1">← Retour au briefing${F?' · '+e(flShort(b.bf)):''}</button><span>Tu reviens exactement où tu étais.</span></div>`)}
 function renderCore(){
  const c=course();
@@ -6111,7 +6130,7 @@ document.addEventListener('click',ev=>{
  if(t.id==='theme'){const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark'}
 });
 addEventListener('hashchange',()=>{setFromHash();render()});
-function init(){document.body.insertAdjacentHTML('afterbegin',`<div class="app"><aside class="side"><div class="brand">${axailesLogo('#FFFFFF','#E2312F')}${axailesLogo('#FFFFFF','#E2312F','row')}<span>Briefings FI</span></div><button class="menubtn" id="menubtn" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Menu</span></button><ul class="nav" id="nav"></ul><div class="menuback" id="menuback"></div><div id="rvside"></div><button class="themebtn" id="theme">Clair / sombre</button></aside><main class="main" id="main"></main></div><div class="mark"><span>—</span><b>A.ROUGE</b><span>—</span><button class="mlnk" data-c="legal">Mentions légales</button></div>`);
+function init(){document.body.insertAdjacentHTML('afterbegin',`<div class="app"><aside class="side"><div class="brand">${axailesLogo('#FFFFFF','#E2312F')}${axailesLogo('#FFFFFF','#E2312F','row')}<span>Briefings FI</span></div><button class="menubtn" id="menubtn" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Menu</span></button><ul class="nav" id="nav"></ul><div class="menuback" id="menuback"></div><div id="rvside"></div><button class="themebtn" id="theme">Clair / sombre</button><div class="nfoot" id="nfoot"></div></aside><main class="main" id="main"></main></div><div class="mark"><span>—</span><b>A.ROUGE</b><span>—</span></div>`);
 silDefs();setFromHash();render();rvDisc();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
@@ -6134,10 +6153,7 @@ function authGet(){try{return JSON.parse(localStorage.getItem(AUTH.k)||'null')}c
 function authSet(v){try{v?localStorage.setItem(AUTH.k,JSON.stringify(v)):localStorage.removeItem(AUTH.k)}catch(_){}}
 async function authCall(body){const r=await fetch(window.MFI_API,{method:'POST',body:JSON.stringify(body)});return r.json()}
 function authApply(a){window.MFI_ROLE=a.role;window.MFI_NAME=a.name;document.body.classList.toggle('role-eleve',a.role==='eleve');const g=document.getElementById('authov');if(g)g.remove();authBadge();if(typeof render==='function')render()}
-function authBadge(){let b=document.getElementById('authbadge');const a=authGet();if(!a){if(b)b.remove();return}
- if(!b){b=document.createElement('div');b.id='authbadge';document.body.appendChild(b)}
- const R={admin:'Administrateur',instructeur:'Instructeur',eleve:'Élève'}[a.role]||a.role;
- b.innerHTML=`<span>${e(a.name||a.email)} · ${R}</span><button data-authout="1">Se déconnecter</button>`}
+function authBadge(){const b=document.getElementById('authbadge');if(b)b.remove();if(typeof navHtml==='function'){const n=document.getElementById('nav');if(n)n.innerHTML=navHtml();if(typeof nfootSync==='function')nfootSync()}}
 function authGate(msg){if(document.getElementById('authov'))return;const d=document.createElement('div');d.id='authov';
  d.innerHTML=`<form id="authf"><div class="authl">${axailesLogo('#101828','#E2312F')}</div><h2>Briefings FI</h2><p>Connectez-vous avec l’adresse e-mail et le code d’accès reçus par e-mail.</p>
  <label>Adresse e-mail<input name="email" type="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
