@@ -1047,6 +1047,17 @@ body.role-eleve .instbanner{display:none}
 .dcno .dcnl li.nin{display:none}
 </style>
 <style>.dcno .nwhy{font-weight:800}.dcno .nr .nwhy{color:#B42318}</style>
+<style>
+/* NOTAM sur la feuille : une case par terrain (rouge / ambre), colonne de droite : NOTAM 2/3, débriefing 1/3 */
+.dcpage .dcno{flex:2}.dcpage .dcde{flex:1}.dcpage .dcobj{min-height:11mm}
+.dcpage .dcn2{display:flex;flex-direction:column;gap:1.2mm;margin-top:.8mm}
+.dcpage .dcad2{border:.5pt solid #888;break-inside:avoid}
+.dcpage .dcad2 .t{display:flex;justify-content:space-between;align-items:baseline;font-size:6.8pt;color:#fff;padding:.5mm 1.6mm;background:#667085}.dcpage .dcad2 .t span{font-weight:500;font-size:5.6pt}
+.dcpage .dcad2.r .t{background:#C42B2B}.dcpage .dcad2.a .t{background:#D9820B}
+.dcpage .dcl2{display:flex;justify-content:space-between;gap:2mm;font-size:6.4pt;line-height:1.2;padding:.5mm 1.6mm;border-top:.3pt solid #ddd}
+.dcpage .dcl2 .h{font-weight:800;white-space:nowrap}.dcpage .dcl2 .cr{color:#C42B2B;font-size:5.4pt;letter-spacing:.04em}.dcpage .dcl2 .ca{color:#A85F00;font-size:5.4pt;letter-spacing:.04em}.dcpage .dcl2.z{color:#667085}
+.dcnlf li.nj{background:#FEF9C3;border-left:4px solid #EAB308}.dcnlf li.nj .nl{background:#A16207}.dcnlf li.nj .nwhy{color:#713F12}.dcq1j{background:#EAB308;color:#101828}.dcnlf .nhr{font-weight:700;color:#344054}
+</style>
 <script src="config.js"></script><script>
 /* ===== Avions Mermoz Académy : valeurs AFM (EASA) + valeurs calculées ===== */
 const AC = {
@@ -4188,7 +4199,10 @@ LFCI:'N et S · 1600 ft'};
    Entrée : le texte d'un PIB (bulletin d'information prévol) copié depuis SOFIA-Briefing (SIA / DSNA). Rien n'est lu en ligne : Alexandre colle le texte.
    Le tri ne garde que les NOTAM dont le champ A) cite un terrain du trajet (départ, en route, arrivée, dégagement), en vigueur pendant le créneau du vol.
    LOGIQUE DE CLASSEMENT (à valider par Alexandre ; les codes Q suivent la structure standard OACI « Q) FIR/QXXXX/… », absente des documents du projet) :
-     ROUGE  : terrain fermé (QFALC ou texte « AD CLSD ») · piste fermée sur un terrain à une seule piste revêtue (QMRLC) · carburant indisponible (code FU + AU/AS/LC ou texte « FUEL … NOT AVBL / U/S ») ·
+     NOUVELLE PHILOSOPHIE (décidée par Alexandre le 2026-12-03) : sur la feuille, seuls ROUGE et AMBRE sont affichés, avec la raison et l'heure du jour du vol (UTC), sans date.
+       ROUGE = terrain fermé, TOUTE piste fermée (même si une autre piste reste disponible), carburant indisponible (+ horaires incompatibles) · AMBRE = taxiway fermé, piste partielle / distances / seuil, fréquence modifiée depuis 14 jours au plus, contrôle / AFIS / ATIS indisponible ·
+       JAUNE (écran seulement) = balisage, obstacle, activités, espace aérien, travaux, faune, fréquence ancienne, divers · RIEN = aires de stationnement, ILS / radionav et procédures aux instruments en vol VFR.
+     (Ancienne logique, pour mémoire) ROUGE  : terrain fermé (QFALC ou texte « AD CLSD ») · piste fermée sur un terrain à une seule piste revêtue (QMRLC) · carburant indisponible (code FU + AU/AS/LC ou texte « FUEL … NOT AVBL / U/S ») ·
               horaires de service modifiés (QFAAH) dont l'intervalle ne couvre pas le créneau, ou non lisible.
      ORANGE : tout autre NOTAM d'un terrain du trajet (piste partielle, taxiway, balisage, obstacle, radionavigation, parachutage, horaires modifiés compatibles…).
    Les annulations (NOTAMC) et les NOTAM hors créneau ne sont pas affichés. Ne remplace pas le briefing officiel. */
@@ -4220,36 +4234,52 @@ function dcnClass(n,fields,win,vfr){if(n.typ==='C')return null;
  if(win&&n.b){const s=dcnT(n.b),z=n.c&&n.c!=='PERM'?dcnT(n.c):Infinity;if(z<win[0]||s>win[1])return null}
  const s=n.code.slice(1,3),c=n.code.slice(3,5),E=(n.e+' '+n.d).toUpperCase(),s1=s.charAt(0);
  const out=/\b(CLSD|CLOSED|U\/S|UNSERVICEABLE|NOT AVBL|UNAVBL|NOT AVAILABLE|WITHDRAWN|OUT OF SERVICE|INOP)\b/.test(E),stOut=/^(LC|AS|AU|AW)$/.test(c);
- const R=(cat,why)=>({lvl:'R',cat,why,here}),A=(cat,why)=>({lvl:'A',cat,why,here}),I=(cat,why)=>({lvl:'I',cat,why,here});
+ const R=(cat,why)=>({lvl:'R',cat,why,here}),A=(cat,why)=>({lvl:'A',cat,why,here}),J=(cat,why)=>({lvl:'J',cat,why,here}),I=(cat,why)=>({lvl:'I',cat,why,here});
+ const recent=!win||!n.b||(win[0]-dcnT(n.b)<=14*864e5);
  /* ROUGE : terrain fermé, carburant, piste unique fermée, horaires incompatibles */
  if(s==='FA'&&c==='LC'||/\b(AD|AERODROME|AIRPORT)\s+(CLSD|CLOSED)\b/.test(E))return R('AD','Terrain fermé');
  const fuel=/\b(FUEL|AVGAS|100LL|JET ?A-?1|UL ?91|MOGAS)\b/.test(E);
  if(s==='FU'||fuel&&out){const lab=/100LL|AVGAS/.test(E)?'100LL':/JET|A-?1/.test(E)?'Jet A1':/UL ?91|MOGAS/.test(E)?'UL91':'Carburant';
   if(stOut||out)return R('FU',lab==='Carburant'?'Carburant indisponible':lab+' indisponible');
   return A('FU',lab==='Carburant'?'Carburant : horaires ou service modifiés':lab+' : horaires ou service modifiés')}
- if(s==='FA'&&c==='AH'){const ok=win&&win[2]?dcnHours(n.d+' '+n.e,win):null;if(ok===true)return A('HR','Horaires modifiés, compatibles avec le créneau');return R('HR',ok===false?'Horaires incompatibles avec le créneau':'Horaires modifiés, à vérifier')}
+ if(s==='FA'&&c==='AH'){const ok=win&&win[2]?dcnHours(n.d+' '+n.e,win):null;if(ok===true)return J('HR','Horaires modifiés, compatibles avec le créneau');return R('HR',ok===false?'Horaires incompatibles avec le créneau':'Horaires modifiés, à vérifier')}
  if(s==='MR'||/\bRWY\b/.test(E)&&/CLSD|CLOSED/.test(E)&&s1!=='M'){
   if(/\b(PART|PARTLY|PARTIAL|PARTIALLY)\b|\bWID?TH\b|\bSHORTENED\b|\bREDUCED\b/.test(E))return A('RW','Piste partiellement fermée / réduite');
-  if(c==='LC'||/CLSD|CLOSED/.test(E)){const one=here.every(l=>DCT[l]&&DCT[l].rw.length===1);return one?R('RW','Seule piste revêtue fermée'):A('RW','Piste fermée (autre piste disponible)')}
+  if(c==='LC'||/CLSD|CLOSED/.test(E)){const one=here.every(l=>DCT[l]&&DCT[l].rw.length===1);return R('RW',one?'Seule piste revêtue fermée':'Piste fermée (autre piste disponible)')}
   return A('RW','Piste : restriction')}
  if(s==='MD'||/\b(TORA|TODA|ASDA|LDA|DECLARED DIST)/.test(E))return A('RW','Distances déclarées modifiées');
  if(s==='MS'||s==='MT'||s==='MW'||s==='MC'||s==='MH'||s==='MB'||s==='MM')return A('RW','Piste : seuil / bande / marques');
  if(s==='MX'||/\bTWY\b|TAXIWAY/.test(E))return A('TW',out||c==='LC'?'Taxiway fermé':'Taxiway : restriction');
- if(s==='MN'||s==='MK'||s==='MP'||/\bAPRON\b|\bSTAND\b|\bPARKING\b/.test(E))return A('AP',out||c==='LC'?'Aire de stationnement fermée':'Aire de stationnement : restriction');
- if(s1==='L'||/\b(LGT|LIGHT|LIGHTS|LIGHTING|PAPI|VASI|REIL|ALS)\b/.test(E))return A('LG',out||stOut?'Balisage lumineux hors service':'Balisage lumineux : changement');
- if(s1==='O'||/\b(OBST|OBSTACLE|CRANE|MAST|TOWER CRANE|WIND TURBINE)\b/.test(E))return A('OB','Obstacle / grue');
- if(s1==='W'||/\b(PARACHUT|PJE|GLIDER|GLIDING|MODEL|UAS|DRONE|BALLOON|AEROBATIC|AIR DISPLAY|FIREWORK|BANNER)\b/.test(E)){const m=[[/PARACHUT|PJE/,'Parachutage'],[/GLIDER|GLIDING/,'Vol à voile'],[/MODEL/,'Aéromodélisme'],[/UAS|DRONE/,'Drones'],[/BALLOON/,'Ballons'],[/AEROBATIC/,'Voltige'],[/AIR DISPLAY/,'Meeting aérien'],[/FIREWORK/,'Feux d’artifice']].find(x=>x[0].test(E));return A('AC',m?m[1]:'Activité aérienne')}
- if(s1==='R'||s1==='A'&&s!=='AA'||/\b(TSA|TRA|CTR|TMA|RESTRICTED|DANGER AREA|PROHIBITED)\b/.test(E))return A('AS','Espace aérien / zone réglementée');
- if(s==='HW'||/\bWIP\b|WORK IN PROGRESS|CONSTRUCTION|MAINT/.test(E))return A('WK','Travaux en cours');
- if(/\bBIRD|WILDLIFE|FAUNA/.test(E))return A('BD','Oiseaux / faune');
- if(s1==='S'||s1==='C'||/\b(TWR|AFIS|ATIS|FREQ|GND)\b/.test(E))return A('SV',(out||stOut)&&/TWR|AFIS|ATIS/.test(E)?'Contrôle / AFIS / ATIS indisponible':'Fréquence ou service modifié');
- if(s1==='I'||s1==='N'||s1==='G'||/\b(ILS|VOR|DME|NDB|LOC|GP|GNSS|RNAV|RNP)\b/.test(E))return vfr?I('NV','Radionav / ILS (information)'):A('NV','Radionav / ILS');
- if(s1==='P'||/\b(SID|STAR|IAP|APPROACH PROC)\b/.test(E))return (s==='PK'||!vfr)?A('PR','Procédure'):I('PR','Procédure aux instruments (information)');
- return A('OT','À lire')}
+ if(s==='MN'||s==='MK'||s==='MP'||/\bAPRON\b|\bSTAND\b|\bPARKING\b/.test(E))return I('AP',out||c==='LC'?'Aire de stationnement fermée':'Aire de stationnement : restriction');
+ if(s1==='L'||/\b(LGT|LIGHT|LIGHTS|LIGHTING|PAPI|VASI|REIL|ALS)\b/.test(E))return J('LG',out||stOut?'Balisage lumineux hors service':'Balisage lumineux : changement');
+ if(s1==='O'||/\b(OBST|OBSTACLE|CRANE|MAST|TOWER CRANE|WIND TURBINE)\b/.test(E))return J('OB','Obstacle / grue');
+ if(s1==='W'||/\b(PARACHUT|PJE|GLIDER|GLIDING|MODEL|UAS|DRONE|BALLOON|AEROBATIC|AIR DISPLAY|FIREWORK|BANNER)\b/.test(E)){const m=[[/PARACHUT|PJE/,'Parachutage'],[/GLIDER|GLIDING/,'Vol à voile'],[/MODEL/,'Aéromodélisme'],[/UAS|DRONE/,'Drones'],[/BALLOON/,'Ballons'],[/AEROBATIC/,'Voltige'],[/AIR DISPLAY/,'Meeting aérien'],[/FIREWORK/,'Feux d’artifice']].find(x=>x[0].test(E));return J('AC',m?m[1]:'Activité aérienne')}
+ if(s1==='R'||s1==='A'&&s!=='AA'||/\b(TSA|TRA|CTR|TMA|RESTRICTED|DANGER AREA|PROHIBITED)\b/.test(E))return J('AS','Espace aérien / zone réglementée');
+ if(s==='HW'||/\bWIP\b|WORK IN PROGRESS|CONSTRUCTION|MAINT/.test(E))return J('WK','Travaux en cours');
+ if(/\bBIRD|WILDLIFE|FAUNA/.test(E))return J('BD','Oiseaux / faune');
+ if(s1==='S'||s1==='C'||/\b(TWR|AFIS|ATIS|FREQ|GND)\b/.test(E)){
+  if((out||stOut)&&/TWR|AFIS|ATIS|GND|APP/.test(E))return A('SV','Contrôle / AFIS / ATIS indisponible');
+  if(/\bFREQ/.test(E)){const chg=/\b(CHANGED|CHG|CHGD|NEW|REPLACED|MODIFIED|NOW|WILL BE)\b/.test(E);return recent?A('SV',chg?'Fréquence modifiée':'Fréquence : à vérifier'):J('SV','Fréquence modifiée (ancienne)')}
+  return J('SV','Service modifié')}
+ if(s1==='I'||s1==='N'||s1==='G'||/\b(ILS|VOR|DME|NDB|LOC|GP|GNSS|RNAV|RNP)\b/.test(E))return vfr?I('NV','Radionav / ILS (information)'):J('NV','Radionav / ILS');
+ if(s1==='P'||/\b(SID|STAR|IAP|APPROACH PROC)\b/.test(E))return (s==='PK'||!vfr)?J('PR','Procédure'):I('PR','Procédure aux instruments (information)');
+ return J('OT','À lire')}
 /* Résumé : liste triée rouge, ambre puis information, dans l'ordre des terrains du trajet. */
 function dcnSummary(txt,fields,d,t){const win=dcnWin(d,t),vfr=typeof dcv==='function'?dcv().vfr!==false:true;const L=[],seen={};
- dcnParse(txt).forEach(n=>{const r=dcnClass(n,fields,win,vfr);if(!r)return;const kk=(n.id||'')+'|'+n.locs.join(',');if(n.id&&seen[kk])return;seen[kk]=1;L.push({ic:r.here[0],id:n.id,lvl:r.lvl,cat:r.cat,why:r.why,b:n.b,c:n.c,e:n.e,code:n.code})});
- const ord={R:0,A:1,I:2};L.sort((a,b)=>(ord[a.lvl]-ord[b.lvl])||fields.indexOf(a.ic)-fields.indexOf(b.ic)||DCN_ORDER.indexOf(a.cat)-DCN_ORDER.indexOf(b.cat));return L}
+ dcnParse(txt).forEach(n=>{const r=dcnClass(n,fields,win,vfr);if(!r)return;const kk=(n.id||'')+'|'+n.locs.join(',');if(n.id&&seen[kk])return;seen[kk]=1;L.push({ic:r.here[0],id:n.id,lvl:r.lvl,cat:r.cat,why:r.why,b:n.b,c:n.c,e:n.e,code:n.code,h:dcnHour(n,win)})});
+ const ord={R:0,A:1,J:2,I:3};L.sort((a,b)=>(ord[a.lvl]-ord[b.lvl])||fields.indexOf(a.ic)-fields.indexOf(b.ic)||DCN_ORDER.indexOf(a.cat)-DCN_ORDER.indexOf(b.cat));return L}
+/* Heure concernée le jour du vol, en UTC, sans date : « Toute la journée », « Nuit seulement », « 08:00–12:00 Z »… (jours de semaine du champ D) non pris en compte : À confirmer). */
+function dcnHour(n,win){if(!win)return '';const D=new Date(win[0]),d0=Date.UTC(D.getUTCFullYear(),D.getUTCMonth(),D.getUTCDate()),d1=d0+864e5,dd=(n.d||'').toUpperCase();
+ const f=ms=>{const x=new Date(ms);return String(x.getUTCHours()).padStart(2,'0')+':'+String(x.getUTCMinutes()).padStart(2,'0')};
+ const m=[];let r;const re=/(\d{2})(\d{2})\s*-\s*(\d{2})(\d{2})/g;while((r=re.exec(dd)))m.push(r[1]+':'+r[2]+'–'+r[3]+':'+r[4]);
+ if(m.length)return m.slice(0,2).join(' ; ')+' Z';
+ if(/\bSS\s*-\s*SR\b|\bNIGHT\b|\bHN\b/.test(dd))return 'Nuit seulement';
+ if(/\bSR\s*-\s*SS\b|\bHJ\b|\bDAYLIGHT\b/.test(dd))return 'Jour seulement';
+ const st=n.b?dcnT(n.b):d0,z=n.c&&n.c!=='PERM'?dcnT(n.c):Infinity,a=Math.max(d0,st),b=Math.min(d1,z),tol=120000;
+ if(a<=d0+tol&&b>=d1-tol)return 'Toute la journée';
+ if(a<=d0+tol)return 'Jusqu’à '+f(b)+' Z';
+ if(b>=d1-tol)return 'À partir de '+f(a)+' Z';
+ return f(a)+'–'+f(b)+' Z'}
 function dcnFmt(s){if(!s)return'';if(s==='PERM')return'permanent';return s.slice(4,6)+'/'+s.slice(2,4)+' '+s.slice(6,8)+':'+s.slice(8,10)+'Z'}
 
 /* ===== Data card du vol (A4 paysage, pliée en deux) =====
@@ -4280,17 +4310,17 @@ function dcAdBlock(k,role){const d=DCT[k],A=DCT_ALEX[k]||{},col=role==='DÉGAGEM
  const fr=rows.map(r=>r.length===2?`<tr><td class="k">${r[0][0]}</td><td>${r[0][1]}</td><td class="k">${r[1][0]}</td><td>${r[1][1]}</td></tr>`:`<tr><td class="k">${r[0][0]}</td><td colspan="3">${r[0][1]}</td></tr>`).join('');
  return `<table class="dct dcad"><tr><th colspan="4" style="background:${col}">${k} ${e(d.n)}${d.s==='R'?' <em>usage restreint</em>':''}</th></tr><tr><td colspan="4" class="dcc"><b>${role}</b> · ALT AD ${d.alt} ft · ${d.rw.map(r=>r[0]+' '+r[1]+' m').join(' ; ')}</td></tr>${DCT_CI[k]?`<tr><td colspan="4" class="dcc"><b>CIRCUIT</b> · ${e(DCT_CI[k])} <em>(QNH)</em></td></tr>`:''}${fr}${A.nav?`<tr><td colspan="4" class="dcn">${e(A.nav)}</td></tr>`:''}</table>`}
 function dcSources(){return `<div class="dcsrcl">Fréquences, pistes, altitudes : ${dcvFields().map(k=>'VAC '+k+' (AD 2 '+k+' '+DCT[k].pg+')').join(' · ')} · ${DCT_SRC}</div>`}
-function dcNotamBox(){const v=dcv(),F=dcvNotamFields(),T=dcnText(),L0=T?dcnSummary(T,F,v.d,v.t):null,L=L0?L0.filter(x=>x.lvl!=='I'):null,nI=L0?L0.length-L.length:0;dcnEnsure();
+function dcNotamBox(){const v=dcv(),F=dcvNotamFields(),T=dcnText(),L0=T?dcnSummary(T,F,v.d,v.t):null,L=L0?L0.filter(x=>x.lvl==='R'||x.lvl==='A'):null,nJ=L0?L0.filter(x=>x.lvl==='J').length:0;dcnEnsure();
  const head='<h5>NOTAM</h5>';
- const role=k=>k===DCT_BASE?(v.r.length||v.x?'Départ · arrivée':'Départ · arrivée'):v.r.indexOf(k)>=0?'En route':k===v.x?'Dégagement':'Près de la route';
+ const role=k=>k===DCT_BASE?'Départ · arrivée':v.r.indexOf(k)>=0?'En route':k===v.x?'Dégagement':'Près de la route';
  const nm=k=>{const n=DCT[k].n.toLowerCase().replace(/(^|[\s\-'’])(\S)/g,(m,a,b)=>a+b.toUpperCase());return n};
  const rows=F.map(k=>`<div class="dcnr"><b>${k}</b><span>${e(nm(k))} <small>${role(k)}</small></span><i></i></div>`).join('');
- const chips=F.map(k=>`<span class="dcnc"><b>${k}</b> ${role(k)}</span>`).join('');
  if(L===null)return `<div class="dcbox dcno">${head}<div class="dcsub">${dcnCaption(F.join(' · '))||'Terrains du vol · route · AZBA · SUP AIP · zones'}</div><div class="dcnrs${F.length>7?' dcnrd':''}">${rows}</div><div class="dcln"></div></div>`;
- const ic=F.join(' · ');
- const max=9,sh=L.slice(0,max);
- const li=dcnLi(sh,110);
- return `<div class="dcbox dcno">${head}<div class="dcsub">${dcnCaption(ic)}</div><div class="dcncs">${chips}</div>${dcnGaps()}${L.length?`<ul class="dcnl">${li}</ul>${L.length>max?`<p class="dcnm">+ ${L.length-max} autre(s) : voir le détail sous le trajet.</p>`:''}`:`<p class="dcnm">${dcnNone()}</p>`}${nI?`<p class="dcnm">+ ${nI} NOTAM d’information (procédures aux instruments, radionav) non affichés.</p>`:''}<div class="dcleg"><span class="nr">ROUGE</span> terrain fermé · piste unique fermée · pas de carburant · horaires incompatibles <span class="no">AMBRE</span> taxiway, balisage, obstacle, activités…</div></div>`}
+ /* Une case par terrain, dans l'ordre du trajet ; l'en-tête prend la couleur du pire NOTAM (rouge, ambre, gris si rien). Seuls rouge et ambre sont imprimés ; heures en UTC, sans date. */
+ const cards=F.map(k=>{const li=L.filter(x=>x.ic===k),w=li.some(x=>x.lvl==='R')?'r':li.length?'a':'g';
+  const ln=li.length?li.map(x=>`<div class="dcl2"><span><b class="${x.lvl==='R'?'cr':'ca'}">${x.lvl==='R'?'ROUGE':'AMBRE'}</b> ${e(x.why||'')}</span><span class="h">${e(x.h||'')}</span></div>`).join(''):'<div class="dcl2 z"><span>Aucun NOTAM rouge ou ambre</span></div>';
+  return `<div class="dcad2 ${w}"><div class="t"><span class="tn"><b>${k}</b> · ${e(nm(k))}</span><span>${role(k)}</span></div>${ln}</div>`}).join('');
+ return `<div class="dcbox dcno">${head}<div class="dcsub">${dcnCaption(F.join(' · '))}</div>${dcnGaps()}<div class="dcn2">${cards}</div>${!L.length&&!dcv().nf?`<p class="dcnm">${dcnNone()}</p>`:''}${nJ?`<p class="dcnm">+ ${nJ} NOTAM jaune${nJ>1?'s':''} (information) : voir le détail sous le trajet.</p>`:''}<div class="dcleg"><span class="nr">ROUGE</span> terrain ou piste fermé, carburant <span class="no">AMBRE</span> taxiway, fréquence modifiée récemment, piste réduite · heures en UTC, le jour du vol</div></div>`}
 function dcCard(id,a){const F=TPI[id]||TPI.V1,A=AC[a],R=DCREG[a],imm=a==='pm'?'F-HMZ_':'F-HGB_';
  const top=`<table class="dct dctop"><colgroup><col style="width:17%"><col><col><col><col><col><col></colgroup><tr>${['IMMAT','BFG','STEP','S/UP','TAXI','T/O','NLT'].map(x=>`<th>${x}</th>`).join('')}</tr><tr>${'<td></td>'.repeat(7)}</tr></table>
  <table class="dct dcat"><tr><th rowspan="5" class="v">ATIS</th><td class="k">RWY</td><td></td><td class="k">FUEL</td><td></td></tr><tr><td class="k">MTO</td><td></td><td class="k">Block off</td><td></td></tr><tr><td class="k">QNH</td><td></td><td class="k">T/O time</td><td></td></tr><tr><td class="k">QFE</td><td></td><td class="k">Block on</td><td></td></tr><tr><td class="k">INFO</td><td></td><td class="k">FUEL</td><td></td></tr></table>`;
@@ -4365,11 +4395,11 @@ async function dcnRun(){const v=dcv(),key=dcnKey(),locs=dcvNotamFields();
  if(dcnKey()!==key){v.nf=null;dcnEnsure(1);return}
  v.nf=res;dcnRefresh()}
 function dcnHm(ts){const d=new Date(ts);return String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')+'Z'}
-function dcnLi(L,cut){return L.map(x=>`<li class="${x.lvl==='R'?'nr':x.lvl==='A'?'no':'nin'}"><span class="nl">${x.lvl==='R'?'ROUGE':x.lvl==='A'?'AMBRE':'INFO'}</span><b>${x.ic}</b> <span class="nwhy">${e(x.why||'')}</span> <span class="ni">${e(x.id||'')}</span> <span class="nt">${e(cut&&x.e.length>cut?x.e.slice(0,cut)+'…':x.e)}</span> <small>${dcnFmt(x.b)}${x.c?' → '+dcnFmt(x.c):''}</small></li>`).join('')}
+function dcnLi(L,cut){return L.map(x=>`<li class="${x.lvl==='R'?'nr':x.lvl==='A'?'no':x.lvl==='J'?'nj':'nin'}"><span class="nl">${x.lvl==='R'?'ROUGE':x.lvl==='A'?'AMBRE':x.lvl==='J'?'JAUNE':'INFO'}</span><b>${x.ic}</b> <span class="nwhy">${e(x.why||'')}</span> <span class="ni">${e(x.id||'')}</span> <span class="nt">${e(cut&&x.e.length>cut?x.e.slice(0,cut)+'…':x.e)}</span> <small>${dcnFmt(x.b)}${x.c?' → '+dcnFmt(x.c):''}</small>${x.h?` <small class="nhr">· ce jour : ${e(x.h)}</small>`:''}</li>`).join('')}
 function dcnCaption(ic){const v=dcv(),o=v.nf,p=!!v.p;
  if(o&&o.loading)return 'NOTAM : chargement en cours… · '+ic;
- if(o&&o.txt!==undefined&&!o.err)return `NOTAM · source FAA reçue à ${dcnHm(o.ts)}${p?' + PIB collé':''} · ${ic} · ${dcvDate()}${v.t?' '+v.t+' loc':''} — ne remplace pas SOFIA-Briefing`;
- if(p)return `Résumé d’un PIB collé · ${ic} · ${dcvDate()}${v.t?' '+v.t+' loc':''} — ne remplace pas le briefing officiel (SOFIA-Briefing)`;
+ if(o&&o.txt!==undefined&&!o.err)return `NOTAM · source FAA reçue à ${dcnHm(o.ts)}${p?' + PIB collé':''} · ${ic} — ne remplace pas SOFIA-Briefing`;
+ if(p)return `Résumé d’un PIB collé · ${ic} — ne remplace pas le briefing officiel (SOFIA-Briefing)`;
  if(o&&o.err)return 'NOTAM automatiques indisponibles ('+o.err+') — consulter SOFIA-Briefing';
  return ''}
 function dcnGaps(){const o=dcv().nf;if(!o||!o.loc)return '';const z=Object.keys(o.loc).filter(k=>!(o.loc[k].n>0));
@@ -4381,10 +4411,10 @@ function dcnForm(){const v=dcv(),F=dcvNotamFields(),o=v.nf,T=dcnText(),L=T?dcnSu
  else if(o&&o.err)stt=`<span class="dcnst dcer">Indisponible : ${e(o.err)}</span>`;
  else if(o&&o.txt!==undefined)stt=`<span class="dcnst">Source FAA · reçus à ${dcnHm(o.ts)} · ${F.length} terrain(s)</span>`;
  else stt='<span class="dcnst">En attente du trajet…</span>';
- const nR=L.filter(x=>x.lvl==='R').length,nA=L.filter(x=>x.lvl==='A').length,nI=L.filter(x=>x.lvl==='I').length;
+ const nR=L.filter(x=>x.lvl==='R').length,nA=L.filter(x=>x.lvl==='A').length,nJ=L.filter(x=>x.lvl==='J').length,nI=L.filter(x=>x.lvl==='I').length;
  const act=L.filter(x=>x.lvl!=='I'),vis=dcnFlt(act),inf=L.filter(x=>x.lvl==='I');
  const cats=DCN_ORDER.filter(k=>act.some(x=>x.cat===k));
- const quick=T&&o&&!o.loading?`<div class="dcq1"><span class="dcq1r">${nR} rouge${nR>1?'s':''}</span><span class="dcq1a">${nA} ambre${nA>1?'s':''}</span>${nI?`<span class="dcq1i">${nI} information</span>`:''}${nR?`<span class="dcq1t">À lire d’abord : ${[...new Set(L.filter(x=>x.lvl==='R').map(x=>x.ic+' '+x.why))].join(' · ')}</span>`:''}</div>`:'';
+ const quick=T&&o&&!o.loading?`<div class="dcq1"><span class="dcq1r">${nR} rouge${nR>1?'s':''}</span><span class="dcq1a">${nA} ambre${nA>1?'s':''}</span>${nJ?`<span class="dcq1j">${nJ} jaune${nJ>1?'s':''}</span>`:''}${nI?`<span class="dcq1i">${nI} information</span>`:''}${nR?`<span class="dcq1t">À lire d’abord : ${[...new Set(L.filter(x=>x.lvl==='R').map(x=>x.ic+' '+x.why))].join(' · ')}</span>`:''}</div>`:'';
  const chip=(attr,val,lab,on,n)=>`<button type="button" class="dcfc${on?' on':''}" ${attr}="${val}" aria-pressed="${on}">${lab}${n!=null?` <i>${n}</i>`:''}</button>`;
  const filt=act.length?`<div class="dcfl"><div class="dcfr"><span>Niveau</span>${chip('data-dcfl','R','Rouge',v.fl==='R',nR)}${chip('data-dcfl','RA','Rouge + ambre',v.fl==='RA',nR+nA)}</div>
  <div class="dcfr"><span>Sujet</span>${cats.map(k=>chip('data-dcfc',k,DCN_CAT[k],v.fc.indexOf(k)>=0,act.filter(x=>x.cat===k).length)).join('')}</div>
