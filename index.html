@@ -834,6 +834,12 @@ body.role-eleve .instbanner{display:none}
 
 .axfab .axfr{font-size:13.5px;color:#1C5BB0;font-weight:800}.axbtn.axfollow[aria-pressed="true"]{background:#1C5BB0;color:#fff;border-color:#1C5BB0}
 .axih button.axfollow{width:auto;padding:0 12px;font:700 14px var(--f-b);color:#1C5BB0}.axih button.axfollow[aria-pressed="true"]{background:#1C5BB0;color:#fff}.axwrap.axtool .axinfo{bottom:calc(116px + env(safe-area-inset-bottom));max-height:calc(100% - 200px)}
+.axphw{position:relative;margin:-10px -12px 8px;border-radius:14px 14px 0 0;overflow:hidden;background:#101828}.axphw img{display:block;width:100%;height:120px;object-fit:cover}.axphw small{position:absolute;left:0;right:0;bottom:0;padding:3px 8px;background:rgba(16,24,40,.6);color:#fff;font:500 10.5px var(--f-b)}.axphw small a{color:#fff;text-decoration:underline}
+.axinfo .axk{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:2px 0 6px}.axinfo .axk div{background:#F2F5F9;border-radius:10px;padding:6px 9px}.axinfo .axk small{display:block;color:#4A5468;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em}.axinfo .axk b{font:800 16px var(--f-d)}
+.axinfo .axl{margin:0 0 3px;color:#2B3445}.axinfo .axmore{margin:6px 0}.axinfo .axmore summary{cursor:pointer;color:#1C5BB0;font-weight:700}.axinfo .axmore dl{margin-top:6px}
+.axih button.axsolo[aria-pressed="true"]{background:#E2312F;color:#fff}
+.axinfo .axih b{white-space:nowrap}.axinfo .axih span{min-width:0;font-size:11.5px;line-height:1.25}
+.axinfo .axsub{margin:-2px 0 6px;color:#4A5468;font-size:12px}
 </style>
 <script src="config.js"></script><script>
 /* ===== Avions Mermoz Académy : valeurs AFM (EASA) + valeurs calculées ===== */
@@ -5588,6 +5594,7 @@ const AX_VMAX=320,AX_FR={lat:46.6,lon:2.6,vr:300};
 const axFh=()=>AX.fleet||!AX.all;
 function axSyncChips(){document.querySelectorAll('.axwrap [data-axa="all"]').forEach(b=>b.setAttribute('aria-pressed',AX.all));document.querySelectorAll('.axwrap [data-axa="fleet"]').forEach(b=>b.setAttribute('aria-pressed',axFh()));document.querySelectorAll('.axwrap [data-axa="follow"]').forEach(b=>b.setAttribute('aria-pressed',AX.follow))}
 const axView=()=>AX.vc||axCenter();
+try{const S=JSON.parse(localStorage.getItem('mfi_solo')||'{}'),n=Date.now();AX.solo={};Object.keys(S).forEach(h=>{if(n-S[h]<12*3600e3)AX.solo[h]=S[h]})}catch(_){AX.solo={}}
 function axSave(){try{localStorage.setItem('mfi_adsb',JSON.stringify({v:3,all:AX.all,range:AX.range,map:AX.map,flt:AX.flt,zon:AX.zon,hide:AX.hide,base:AX.base,tool:AX.tool,fleet:AX.fleet}))}catch(_){}}
 const axNM=(a,b,c,d)=>{const r=Math.PI/180,x=(d-b)*Math.cos((a+c)/2*r)*60,y=(c-a)*60;return [Math.hypot(x,y),(Math.atan2(x,y)/r+360)%360]};
 function adsbPage(){const B=AX_BASES;
@@ -5736,7 +5743,7 @@ function axLoop(){if(!AX.run)return;if(AX.follow&&AX.sel&&AX.selPos)AX.vc={lat:A
  HT('N ↑',W-40,AX.tool?118:56,'#101828');
  if(typeof TER!=='undefined')TER.forEach(t=>{const [x,y]=P(t.lat,t.lon);g.strokeStyle='#1C5BB0';g.lineWidth=2;g.beginPath();g.arc(x,y,6,0,7);g.stroke();HT(t.k,x+9,y+4,'#1C5BB0')});
  if(typeof PTS!=='undefined')PTS.forEach(p=>{const [x,y]=P(p.lat,p.lon);g.fillStyle='#7A3E9A';g.beginPath();g.moveTo(x,y-5);g.lineTo(x+5,y+4);g.lineTo(x-5,y+4);g.closePath();g.fill();HT(p.c,x+7,y+4,'#7A3E9A')});
- const T=axTraffic();AX.hits=[];axDrawTrail(g,P,HT);T.forEach(a=>{const [x,y]=P(a.lat,a.lon),lv=axLevel(a),col=a.mz&&(lv==='n'||lv==='g')?'#1C5BB0':{r:'#E2312F',a:'#F08C00',n:'#101828',g:'#8A94A6'}[lv];AX.hits.push([x,y,a.hex]);
+ const T=axTraffic();AX.hits=[];axDrawTrail(g,P,HT);T.forEach(a=>{const [x,y]=P(a.lat,a.lon),lv=axLevel(a),col=a.mz&&(lv==='n'||lv==='g')?'#1C5BB0':{r:'#E2312F',a:'#F08C00',n:(axFh()&&!a.mz?'#6B7686':'#101828'),g:'#8A94A6'}[lv];AX.hits.push([x,y,a.hex]);
   if(a.hex===AX.sel){g.strokeStyle='#2F7DE1';g.lineWidth=3;g.beginPath();g.arc(x,y,18,0,7);g.stroke();g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.arc(x,y,21,0,7);g.stroke()}
   if(a.mz&&axFh()){g.save();g.lineWidth=7;g.strokeStyle='rgba(255,255,255,.95)';g.beginPath();g.arc(x,y,19,0,7);g.stroke();g.lineWidth=4;g.strokeStyle='#1C5BB0';g.beginPath();g.arc(x,y,19,Math.PI/2,Math.PI*1.5);g.stroke();g.strokeStyle='#E2312F';g.beginPath();g.arc(x,y,19,-Math.PI/2,Math.PI/2);g.stroke();g.restore()}
   if(lv==='a'||lv==='r'){const per=lv==='r'?750:1400,q0=(now%per)/per;g.strokeStyle=col;[0,.5].forEach(o=>{const q=(q0+o)%1;g.globalAlpha=(1-q)*.95;g.lineWidth=3.5*(1-q)+.8;g.beginPath();g.arc(x,y,13+q*30,0,7);g.stroke()});
@@ -5746,7 +5753,9 @@ function axLoop(){if(!AX.run)return;if(AX.follow&&AX.sel&&AX.selPos)AX.vc={lat:A
    g.strokeStyle=col;g.lineWidth=2.2;g.beginPath();g.moveTo(x,y);g.lineTo(ex,ey);g.stroke();
    g.lineWidth=2.4;g.beginPath();g.moveTo(mx-sy*6,my+sx*6);g.lineTo(mx+sy*6,my-sx*6);g.stroke();
    g.fillStyle=col;g.beginPath();g.moveTo(ex+sx*7,ey+sy*7);g.lineTo(ex-sy*5,ey+sx*5);g.lineTo(ex+sy*5,ey-sx*5);g.closePath();g.fill();g.lineCap='butt'}
+  const SOLO=!!(AX.solo&&AX.solo[a.hex]);if(SOLO){g.save();g.fillStyle='rgba(245,184,0,.2)';g.strokeStyle='#F5B800';g.lineWidth=3.5;g.beginPath();g.arc(x,y,27,0,7);g.fill();g.stroke();g.restore()}
   g.save();g.translate(x,y);g.rotate((a.track||0)*r);if(AX.vr>60){const sc=a.mz?.9:.6;g.scale(sc,sc)}g.fillStyle=col;g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.moveTo(0,-9);g.lineTo(7,7);g.lineTo(0,3);g.lineTo(-7,7);g.closePath();g.fill();g.stroke();g.restore();
+  if(SOLO){g.save();g.font='800 11px Inter,sans-serif';const fw=g.measureText('SOLO').width+22;g.fillStyle='#E2312F';g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.roundRect?g.roundRect(x+10,y+2,fw,17,5):g.rect(x+10,y+2,fw,17);g.fill();g.stroke();g.fillStyle='#fff';g.fillText('⚑ SOLO',x+16,y+14);g.restore()}
   const lab=(a.id||'')+'  '+(a.gnd?LX('sol','gnd'):a.rel!=null?(a.rel>0?'+':'')+String(Math.round(a.rel/100)).padStart(2,'0'):a.alt!=null?Math.round(a.alt/100)*100:'');
   if(AX.vr>60&&!a.mz&&a.hex!==AX.sel)return;
   g.font='700 12px Inter,sans-serif';const w=g.measureText(lab).width;g.fillStyle=a.mz?'rgba(227,238,251,.95)':'rgba(255,255,255,.85)';g.fillRect(x+10,y-18,w+6,16);if(a.mz){g.strokeStyle='#1C5BB0';g.lineWidth=1;g.strokeRect(x+10,y-18,w+6,16)}g.fillStyle=col;g.fillText(lab,x+13,y-6)});
@@ -5757,6 +5766,7 @@ if(typeof document!=='undefined'&&document.addEventListener){
   if(t.dataset.axf!=null){AX.flt=+t.dataset.axf;axList()}else if(t.dataset.axr){AX.range=+t.dataset.axr;AX.vr=AX.range;axFetch()}
   else if(t.dataset.axa==='zin'||t.dataset.axa==='zout'){axZoom(t.dataset.axa==='zin'?1/1.5:1.5);return}else if(t.dataset.axa==='me'){AX.vc=null;axList();axFetch();return}else if(t.dataset.axa==='close'){AX.sel=null;AX.follow=false;axInfo();axList();return}else if(t.dataset.axm){AX.map=t.dataset.axm}
   else if(t.dataset.axa==='gps'){if(AX.watch==null)axGps()}else if(t.dataset.axa==='demo'){AX.demo=!AX.demo;AX.tr=[];AX.src='';axFetch()}
+  else if(t.dataset.axa==='solo'){const h=AX.sel;if(h){AX.solo=AX.solo||{};if(AX.solo[h])delete AX.solo[h];else AX.solo[h]=Date.now();try{localStorage.setItem('mfi_solo',JSON.stringify(AX.solo))}catch(_){}axInfo()}return}
   else if(t.dataset.axa==='fleet'){AX.fleet=!AX.fleet;axSave();axSyncChips();axList();return}
   else if(t.dataset.axa==='all'){AX.all=!AX.all;axSave();axSyncChips();axList();return}
   else if(t.dataset.axa==='fr'){AX.follow=false;AX.vc={lat:AX_FR.lat,lon:AX_FR.lon};AX.vr=AX_FR.vr;axSyncChips();axSyncZoomBtns();axList();AX.lastPan=Date.now();axFetch();return}
@@ -5783,19 +5793,29 @@ function axPan(dx,dy){const G=AX.geo;if(!G)return;if(AX.follow){AX.follow=false;
 const axFmt=(n,u)=>n==null||n===''||isNaN(n)?'—':Math.round(n).toLocaleString('fr-FR')+(u?' '+u:'');
 function axInfo(){const box=document.getElementById('ax-info');if(!box)return;axTrailEnsure();const a=AX.sel&&axTraffic().concat().find(x=>x.hex===AX.sel)||(AX.sel&&AX.tr.find(x=>x.hex===AX.sel));
  if(!a){box.hidden=true;return}const o=axCenter(),[d,b]=axNM(o.lat,o.lon,a.lat,a.lon),alt=typeof a.alt_baro==='number'?a.alt_baro:null,rel=alt!=null&&o.alt!=null?alt-o.alt:null;
- const L=[['Immatriculation',a.r||'—'],['Indicatif',(a.flight||'').trim()||'—'],['Type',(a.t||'—')+(a.desc?' · '+a.desc:'')],['Catégorie',(LX(AX_CAT,AX_CATE)[a.category])||a.category||'—'],
-  a.ownOp?['Exploitant',a.ownOp]:null,a.year?['Année',a.year]:null,
-  ['Altitude',a.alt_baro==='ground'?LX('au sol','on ground'):axFmt(alt,'ft')+' (1013 hPa)'+(typeof a.alt_geom==='number'?' · GPS '+axFmt(a.alt_geom,'ft'):'')],
-  rel!=null?['Écart avec moi',(rel>0?'+':'')+axFmt(rel,'ft')]:null,
-  ['Vitesse sol',axFmt(a.gs,'kt')+(a.ias?LX(' · Vi ',' · IAS ')+axFmt(a.ias,'kt'):'')+(a.tas?LX(' · Vp ',' · TAS ')+axFmt(a.tas,'kt'):'')],
-  ['Route',a.track!=null?String(Math.round(a.track)).padStart(3,'0')+'°':'—'],
-  ['Vario',a.baro_rate!=null?(a.baro_rate>0?'+':'')+axFmt(a.baro_rate,'ft/min'):'—'],
-  ['Transpondeur',a.squawk||'—'],a.emergency&&a.emergency!=='none'?['Urgence',a.emergency]:null,
-  ['Distance',LX(d.toFixed(1).replace('.',','),d.toFixed(1))+LX(' NM · relèvement ',' NM · bearing ')+String(Math.round(b)).padStart(3,'0')+'°'],
+ const gs=a.gs!=null?Math.round(a.gs):null,trk=a.track!=null?String(Math.round(a.track)).padStart(3,'0')+'°':'—',vr=a.baro_rate!=null?(a.baro_rate>0?'+':'')+Math.round(a.baro_rate)+' ft/min':'—';
+ const altT=a.alt_baro==='ground'?LX('Au sol','Ground'):(alt!=null?alt.toLocaleString('fr-FR')+' ft':'—');
+ const mz=typeof mzOf==='function'?mzOf(a):null,name=mz?mz.immat:(a.r||(a.flight||'').trim()||a.hex),fl=(a.flight||'').trim();
+ const sub=[a.desc||a.t||'',mz?'Mermoz':(a.ownOp||''),(fl&&fl!==name.replace(/-/g,''))?fl:''].filter(Boolean).join(' · ');
+ axPhotoEnsure(a.hex);const PH=AX.photos[a.hex];
+ const tile=(k,v)=>`<div><small>${k}</small><b>${e(v)}</b></div>`;
+ const TT=AX.trails[a.hex],tr=(TT&&TT.pts.length>1)?TT.pts.length+LX(' points depuis ',' points since ')+new Date(TT.pts[0][3]*1000).toLocaleTimeString(LX('fr-FR','en-GB'),{hour:'2-digit',minute:'2-digit'})+(TT.src==='app'?LX(' (depuis l’ouverture de l’application)',' (since the app was opened)'):''):'';
+ const lines=[LX('Distance ','Distance ')+LX(d.toFixed(1).replace('.',','),d.toFixed(1))+' NM · '+String(Math.round(b)).padStart(3,'0')+'°'+(rel!=null?' · '+LX('écart ','diff ')+(rel>0?'+':'')+Math.round(rel)+' ft':''),tr?LX('Trajectoire : ','Track: ')+tr:'',(a.emergency&&a.emergency!=='none')?LX('Urgence : ','Emergency: ')+a.emergency:''].filter(Boolean);
+ const MORE=[['Immatriculation',a.r||'—'],['Indicatif',fl||'—'],['Exploitant',a.ownOp||'—'],['Année',a.year||'—'],['Catégorie',(LX(AX_CAT,AX_CATE)[a.category])||a.category||'—'],
+  ['Altitude GPS',typeof a.alt_geom==='number'?axFmt(a.alt_geom,'ft'):'—'],['Vi / Vp',(a.ias?axFmt(a.ias,'kt'):'—')+' / '+(a.tas?axFmt(a.tas,'kt'):'—')],['Transpondeur',a.squawk||'—'],
   ['Code OACI 24 bits',(a.hex||'').toUpperCase()],['Dernier message',a.seen!=null?LX('il y a '+Math.round(a.seen)+' s',Math.round(a.seen)+' s ago'):'—'],
-  ['Réception',{adsb_icao:'ADS-B',adsb_icao_nt:'ADS-B',mlat:LX('Multilatération (MLAT)','Multilateration (MLAT)'),tisb_icao:'TIS-B',adsr_icao:'ADS-R',mode_s:'Mode S'}[a.type]||a.type||'—']].filter(x=>x&&(x[1]!=='—'||x[0]==='Immatriculation'||x[0]==='Type'));
- const TT=AX.trails[a.hex];if(TT&&TT.pts.length>1)L.push([LX('Trajectoire','Track'),TT.pts.length+LX(' points depuis ',' points since ')+new Date(TT.pts[0][3]*1000).toLocaleTimeString(LX('fr-FR','en-GB'),{hour:'2-digit',minute:'2-digit'})+(TT.src==='app'?LX(' (depuis l’ouverture de l’application)',' (since the app was opened)'):'')]);
- box.hidden=false;box.innerHTML=`<div class="axih"><b>${e(a.r||(a.flight||'').trim()||a.hex)}</b><span>${e(a.t||'')}</span><button class="axfollow" data-axa="follow" aria-pressed="${AX.follow}">${LX('Suivre','Follow')}</button><button data-axa="close" aria-label="Fermer">×</button></div><dl>${L.map(([k,v])=>`<dt>${k}</dt><dd>${e(String(v))}</dd>`).join('')}</dl><a href="https://adsb.lol/?icao=${encodeURIComponent(a.hex||'')}" target="_blank" rel="noopener">Voir sur adsb.lol ↗</a>`}
+  ['Réception',{adsb_icao:'ADS-B',adsb_icao_nt:'ADS-B',mlat:'MLAT',tisb_icao:'TIS-B',adsr_icao:'ADS-R',mode_s:'Mode S'}[a.type]||a.type||'—']].filter(x=>x[1]!=='—');
+ box.hidden=false;box.innerHTML=(PH&&PH.src?`<div class="axphw"><img src="${e(PH.src)}" alt="${e(name)}" referrerpolicy="no-referrer"><small>© ${e(PH.by||'')} · <a href="${e(PH.link||'https://www.planespotters.net')}" target="_blank" rel="noopener">Planespotters.net</a></small></div>`:'')
+ +`<div class="axih"><b>${e(name)}</b><span></span>${mz?`<button class="axfollow axsolo" data-axa="solo" aria-pressed="${!!(AX.solo&&AX.solo[a.hex])}">Solo</button>`:''}<button class="axfollow" data-axa="follow" aria-pressed="${AX.follow}">${LX('Suivre','Follow')}</button><button data-axa="close" aria-label="Fermer">×</button></div>`
+ +(sub?`<p class="axsub">${e(sub)}</p>`:'')
+ +`<div class="axk">${tile(LX('Altitude','Altitude'),altT)}${tile(LX('Vitesse sol','Ground speed'),gs!=null?gs+' kt':'—')}${tile(LX('Route','Track'),trk)}${tile(LX('Vario','V/S'),vr)}</div>`
+ +lines.map(x=>`<p class="axl">${e(x)}</p>`).join('')
+ +`<details class="axmore"><summary>${LX('Plus de détails','More details')}</summary><dl>${MORE.map(([k,v])=>`<dt>${k}</dt><dd>${e(String(v))}</dd>`).join('')}</dl></details>`
+ +`<a href="https://adsb.lol/?icao=${encodeURIComponent(a.hex||'')}" target="_blank" rel="noopener">Voir sur adsb.lol ↗</a>`}
+/* photo de l'avion : planespotters.net via le Worker (nom du photographe obligatoire) */
+function axPhotoEnsure(h){if(!h||AX.demo||!AX_WORKER)return;AX.photos=AX.photos||{};if(h in AX.photos)return;AX.photos[h]=null;
+ (async()=>{try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),8000);const r=await fetch(`${AX_WORKER}?photo=${encodeURIComponent(h)}`,{signal:ac.signal});clearTimeout(to);if(!r.ok)return;
+  const j=await r.json(),p=j&&j.photos&&j.photos[0];if(p){const t=p.thumbnail_large||p.thumbnail;if(t&&t.src){AX.photos[h]={src:t.src,by:p.photographer||'',link:p.link||''};if(AX.sel===h)axInfo()}}}catch(_){}})()}
 function axPick(px,py){let best=null,bd=26;AX.hits.forEach(([x,y,h])=>{const dd=Math.hypot(x-px,y-py);if(dd<bd){bd=dd;best=h}});AX.sel=best;axInfo();axList()}
 if(typeof document!=='undefined'&&document.addEventListener){
  const P=new Map();let moved=0,t0=0,pinch=0;
