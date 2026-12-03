@@ -4374,7 +4374,7 @@ function dcnCaption(ic){const v=dcv(),o=v.nf,p=!!v.p;
  return ''}
 function dcnGaps(){const o=dcv().nf;if(!o||!o.loc)return '';const z=Object.keys(o.loc).filter(k=>!(o.loc[k].n>0));
  return z.length?`<p class="dcnm dcgap">Aucun NOTAM reçu pour : ${z.join(', ')} (source peut-être incomplète).</p>`:''}
-function dcnNone(){const o=dcv().nf;return o&&o.txt!==undefined&&!o.err?'Aucun NOTAM reçu de la source pour ces terrains et ce créneau. Cela ne prouve pas qu’il n’y en a pas : vérifier SOFIA-Briefing.':'Aucun NOTAM de ces terrains dans le texte collé, pour ce créneau.'}
+function dcnNone(){const o=dcv().nf;if(o&&o.err&&!dcv().p)return 'NOTAM non disponibles : ne pas conclure qu’il n’y en a pas. Consulter SOFIA-Briefing (ou coller le PIB ci-dessous).';return o&&o.txt!==undefined&&!o.err?'Aucun NOTAM reçu de la source pour ces terrains et ce créneau. Cela ne prouve pas qu’il n’y en a pas : vérifier SOFIA-Briefing.':'Aucun NOTAM de ces terrains dans le texte collé, pour ce créneau.'}
 function dcnFlt(L){const v=dcv();return L.filter(x=>(!v.fc.length||v.fc.indexOf(x.cat)>=0)&&(!v.ft.length||v.ft.indexOf(x.ic)>=0)&&(!v.fl||v.fl.indexOf(x.lvl)>=0))}
 function dcnForm(){const v=dcv(),F=dcvNotamFields(),o=v.nf,T=dcnText(),L=T?dcnSummary(T,F,v.d,v.t):[];
  let stt;if(o&&o.loading)stt='<span class="dcnst">Chargement des NOTAM…</span>';
