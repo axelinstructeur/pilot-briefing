@@ -5630,19 +5630,24 @@ function axPlan(){const c=axView(),G=AX.geo,cs=Math.cos(c.lat*Math.PI/180);
  for(let i=0;i<nl;i++)for(let k=0;k<no;k++){const clat=la0+(i+.5)*(la1-la0)/nl,clon=lo0+(k+.5)*(lo1-lo0)/no,ch=hN/nl,cw=wN/no;out.push([clat,clon,Math.min(250,Math.ceil(Math.hypot(ch,cw)/2)+6)])}
  return out.slice(0,6)}
 /* une zone : 1) relais Cloudflare (CORS), 2) appel direct, 3) relais Google */
-async function axGet(lat,lon,d){let why='',src='',relay=false;const A=typeof authGet==='function'&&authGet();
+async function axGet0(lat,lon,d){let why='',src='',relay=false;const A=typeof authGet==='function'&&authGet();
  const W=`${AX_WORKER}?lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}&dist=${d}`,D=`https://api.adsb.lol/v2/lat/${lat.toFixed(4)}/lon/${lon.toFixed(4)}/dist/${d}`;
  if(AX_WORKER){try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),9000);const r=await fetch(W,{signal:ac.signal});clearTimeout(to);
-   if(r.ok){const j=await r.json();return {ac:j.ac||j.aircraft||[],src:'adsb.lol · relais Cloudflare',why}}else why=LX('relais Cloudflare : adsb.lol a répondu ','Cloudflare relay: adsb.lol returned ')+r.status}catch(er){why=er&&er.name==='AbortError'?LX('relais Cloudflare trop lent','Cloudflare relay too slow'):LX('relais Cloudflare injoignable','Cloudflare relay unreachable')}}
+   if(r.ok){const j=await r.json();const SS=Array.isArray(j.sources)?j.sources.filter(x=>x.statut===200).map(x=>x.source):[];return {ac:j.ac||j.aircraft||[],src:(SS.length?SS.join(' + '):'adsb.lol')+' · relais Cloudflare',why}}else why=LX('relais Cloudflare : réponse ','Cloudflare relay: status ')+r.status}catch(er){why=er&&er.name==='AbortError'?LX('relais Cloudflare trop lent','Cloudflare relay too slow'):LX('relais Cloudflare injoignable','Cloudflare relay unreachable')}}
  if(!AX.relay){try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),8000);const r=await fetch(D,{signal:ac.signal});clearTimeout(to);if(!r.ok){why=LX('adsb.lol a répondu ','adsb.lol returned ')+r.status;throw 0}const j=await r.json();return {ac:j.ac||j.aircraft||[],src:'adsb.lol · direct',why}}catch(er){if(!why)why=er&&er.name==='AbortError'?LX('adsb.lol trop lent','adsb.lol too slow'):LX('appel direct bloqué par le navigateur','direct call blocked by the browser')}}
  if(window.MFI_API&&A&&A.token){try{const r=await fetch(window.MFI_API,{method:'POST',body:JSON.stringify({action:'adsb',token:A.token,lat,lon,dist:d})});const j=await r.json();
    if(j&&j.ok)return {ac:j.ac||[],src:'adsb.lol · relais Google',why,relay:true};why=(j&&j.error)||why;if(/inconnue/i.test(why))why+=LX(' : redéployer le script Google (version avec le relais ADS-B)',': redeploy the Google script (version with the ADS-B relay)')}catch(_){why=why||LX('relais injoignable','relay unreachable')}}
  return {ac:null,why}}
+/* source complémentaire : airplanes.live appelé directement depuis le téléphone (le Worker est refusé par ce service), une seule zone à la fois (limite 1 requête/s) */
+async function axGet(lat,lon,d,alt){const r=await axGet0(lat,lon,d);if(!alt||AX.noAlt>=3)return r;
+ try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),4000);const x=await fetch(`https://api.airplanes.live/v2/point/${lat.toFixed(4)}/${lon.toFixed(4)}/${d}`,{signal:ac.signal});clearTimeout(to);
+  if(!x.ok)throw 0;const j=await x.json(),L=j.ac||j.aircraft||[];AX.noAlt=0;AX.altN=L.length;
+  return Object.assign({},r,{ac:(r.ac||[]).concat(L),src:(r.ac?r.src+' + ':'')+'airplanes.live',why:r.ac?r.why:''})}catch(_){AX.noAlt=(AX.noAlt||0)+1;AX.altN=-1;return r}}
 async function axFetch(){if(!AX.run)return;clearTimeout(AX.timer);
  if(!document.getElementById('ax-cv')){axStop();return}
  let cells=1;
  if(AX.demo){AX.tr=axDemo();AX.src=LX('Démo','Demo');AX.last=Date.now();AX.tf=AX.last;AX.err=''}
- else{const Z=axPlan();cells=Z.length;const R=await Promise.all(Z.map(([la,lo,d])=>axGet(la,lo,d)));
+ else{const Z=axPlan();cells=Z.length;const R=await Promise.all(Z.map(([la,lo,d])=>axGet(la,lo,d,Z.length===1)));
   const okR=R.filter(x=>x.ac),why=(R.find(x=>x.why)||{}).why||'';
   if(okR.length){const M=new Map();let seen=0;okR.forEach(x=>x.ac.forEach(a=>{const k=a.hex||Math.random();const o=M.get(k);if(!o||(a.seen_pos!=null?a.seen_pos:99)<(o.seen_pos!=null?o.seen_pos:99))M.set(k,a)}));
    AX.tr=[...M.values()];axAcc();AX.src=okR[0].src+(Z.length>1?' · '+Z.length+LX(' zones',' areas'):'');AX.relay=okR.every(x=>x.relay);AX.last=Date.now();AX.tf=AX.last;AX.err='';
