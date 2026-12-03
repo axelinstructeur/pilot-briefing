@@ -1067,6 +1067,13 @@ body.role-eleve .instbanner{display:none}
 .dcpage .dcl2.lr,.dcpage .dcl2.la{background:#fff}.dcpage .dcl2 .cr,.dcpage .dcl2 .ca{font-size:6pt;font-weight:800}.dcpage .dcl2>span:first-child{min-width:0}
 .dcpage .dcleg{white-space:normal;line-height:1.3}
 </style>
+<style>/* Ordinateur : le plein écran ADS-B laisse le menu de gauche visible */@media(min-width:901px){.axwrap.axtool{left:272px}}</style>
+<style>/* Bande d'état ADS-B : GPS (précision en m) · sources ADS-B recoupées */
+.axst{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 16px}
+.axpill{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.axpill b{font-weight:800}.axpill small{font-weight:500;color:#667085}
+.axdt{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}.axdt-g{background:#12B76A}.axdt-a{background:#F79009}.axdt-r{background:#D92D20}.axdt-n{background:#98A2B3}
+.axok{color:#067647}.axam{color:#B54708}.axage{color:#475467;font-weight:600}.axst .axerr,.axst .axnote{flex:1 1 100%;text-align:center}
+</style>
 <script src="config.js"></script><script>
 /* ===== Avions Mermoz Académy : valeurs AFM (EASA) + valeurs calculées ===== */
 const AC = {
@@ -6181,7 +6188,7 @@ function axStop(){AX.run=false;clearTimeout(AX.timer);AX.timer=null;if(AX.watch!
 async function axWake(){try{if(navigator.wakeLock)AX.wake=await navigator.wakeLock.request('screen')}catch(_){}}
 function axGps(){if(!navigator.geolocation){AX.err='Ce navigateur ne donne pas la position.';return}
  AX.watch=navigator.geolocation.watchPosition(p=>{const c=p.coords;AX.own={lat:c.latitude,lon:c.longitude,alt:c.altitude!=null?c.altitude*3.281:null,hdg:c.heading,spd:c.speed!=null?c.speed*1.944:null,acc:c.accuracy,gps:true};AX.err=''},
-  er=>{AX.err=er.code===1?'Position refusée : Réglages › Safari › Position › Autoriser.':'Position indisponible (pas de GPS ? iPad Wi-Fi sans GPS intégré).'},{enableHighAccuracy:true,maximumAge:2000,timeout:15000})}
+  er=>{AX.gdn=er.code===1;AX.err=er.code===1?'Position refusée : Réglages › Safari › Position › Autoriser.':'Position indisponible (pas de GPS ? iPad Wi-Fi sans GPS intégré).'},{enableHighAccuracy:true,maximumAge:2000,timeout:15000})}
 function axCenter(){if(AX.own)return AX.own;const b=AX_BASES[AX.base]||AX_BASES.LFTW;return {lat:b[0],lon:b[1],alt:null,hdg:null,gps:false}}
 function axDemo(){const c=axCenter(),t=(Date.now()-AX.t0)/1000,R=[];
  [[3.2,40,3500,95,'F-GXYZ','DR40',-200],[1.4,200,2200,110,'F-HBAB','C172',0],[7,300,6500,250,'AFR62LP','A320',-1200],[0.8,120,1900,90,'F-GTRK','PA28',300]].forEach(([d,b,a,v,cs,ty,vs],i)=>{
@@ -6200,17 +6207,17 @@ function axPlan(){const c=axView(),G=AX.geo,cs=Math.cos(c.lat*Math.PI/180);
 /* une zone : 1) relais Cloudflare (CORS), 2) appel direct, 3) relais Google */
 async function axGet0(lat,lon,d){let why='',src='',relay=false;const A=typeof authGet==='function'&&authGet();
  const W=`${AX_WORKER}?lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}&dist=${d}`,D=`https://api.adsb.lol/v2/lat/${lat.toFixed(4)}/lon/${lon.toFixed(4)}/dist/${d}`;
- if(!AX.relay&&!(AX.dno&&Date.now()<AX.dno)){try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),8000);const r=await fetch(D,{signal:ac.signal});clearTimeout(to);if(!r.ok){if(r.status===429)AX.dno=Date.now()+30000;why=LX('adsb.lol a répondu ','adsb.lol returned ')+r.status;throw 0}const j=await r.json();return {ac:j.ac||j.aircraft||[],src:'adsb.lol · direct',why}}catch(er){if(!why)why=er&&er.name==='AbortError'?LX('adsb.lol trop lent','adsb.lol too slow'):LX('appel direct bloqué par le navigateur','direct call blocked by the browser')}}
+ if(!AX.relay&&!(AX.dno&&Date.now()<AX.dno)){try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),8000);const r=await fetch(D,{signal:ac.signal});clearTimeout(to);if(!r.ok){if(r.status===429)AX.dno=Date.now()+30000;why=LX('adsb.lol a répondu ','adsb.lol returned ')+r.status;throw 0}const j=await r.json();return {ac:j.ac||j.aircraft||[],names:['adsb.lol'],src:'adsb.lol · direct',why}}catch(er){if(!why)why=er&&er.name==='AbortError'?LX('adsb.lol trop lent','adsb.lol too slow'):LX('appel direct bloqué par le navigateur','direct call blocked by the browser')}}
  if(AX_WORKER){try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),9000);const r=await fetch(W,{signal:ac.signal});clearTimeout(to);
-   if(r.ok){const j=await r.json();const SS=Array.isArray(j.sources)?j.sources.filter(x=>x.statut===200).map(x=>x.source):[];const ag=+j.age||0,AC=j.ac||j.aircraft||[];return {ac:ag?AC.map(a=>Object.assign({},a,{seen_pos:(+a.seen_pos||0)+ag})):AC,src:(SS.length?SS.join(' + '):'adsb.lol')+' · relais Cloudflare'+(ag>8?LX(' (copie de '+Math.round(ag)+' s)',' ('+Math.round(ag)+' s old copy)'):''),why}}else why=LX('relais Cloudflare : réponse ','Cloudflare relay: status ')+r.status}catch(er){why=er&&er.name==='AbortError'?LX('relais Cloudflare trop lent','Cloudflare relay too slow'):LX('relais Cloudflare injoignable','Cloudflare relay unreachable')}}
+   if(r.ok){const j=await r.json();const SS=Array.isArray(j.sources)?j.sources.filter(x=>x.statut===200).map(x=>x.source):[];const ag=+j.age||0,AC=j.ac||j.aircraft||[];return {ac:ag?AC.map(a=>Object.assign({},a,{seen_pos:(+a.seen_pos||0)+ag})):AC,names:SS.length?SS:['adsb.lol'],src:(SS.length?SS.join(' + '):'adsb.lol')+' · relais Cloudflare'+(ag>8?LX(' (copie de '+Math.round(ag)+' s)',' ('+Math.round(ag)+' s old copy)'):''),why}}else why=LX('relais Cloudflare : réponse ','Cloudflare relay: status ')+r.status}catch(er){why=er&&er.name==='AbortError'?LX('relais Cloudflare trop lent','Cloudflare relay too slow'):LX('relais Cloudflare injoignable','Cloudflare relay unreachable')}}
  if(window.MFI_API&&A&&A.token){try{const r=await fetch(window.MFI_API,{method:'POST',body:JSON.stringify({action:'adsb',token:A.token,lat,lon,dist:d})});const j=await r.json();
-   if(j&&j.ok)return {ac:j.ac||[],src:'adsb.lol · relais Google',why,relay:true};why=(j&&j.error)||why;if(/inconnue/i.test(why))why+=LX(' : redéployer le script Google (version avec le relais ADS-B)',': redeploy the Google script (version with the ADS-B relay)')}catch(_){why=why||LX('relais injoignable','relay unreachable')}}
+   if(j&&j.ok)return {ac:j.ac||[],names:['adsb.lol'],src:'adsb.lol · relais Google',why,relay:true};why=(j&&j.error)||why;if(/inconnue/i.test(why))why+=LX(' : redéployer le script Google (version avec le relais ADS-B)',': redeploy the Google script (version with the ADS-B relay)')}catch(_){why=why||LX('relais injoignable','relay unreachable')}}
  return {ac:null,why}}
 /* source complémentaire : airplanes.live appelé directement depuis le téléphone (le Worker est refusé par ce service), une seule zone à la fois (limite 1 requête/s) */
 async function axGet(lat,lon,d,alt){const r=await axGet0(lat,lon,d);if(!alt||AX.noAlt>=3)return r;
  try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),4000);const x=await fetch(`https://api.airplanes.live/v2/point/${lat.toFixed(4)}/${lon.toFixed(4)}/${d}`,{signal:ac.signal});clearTimeout(to);
   if(!x.ok)throw 0;const j=await x.json(),L=j.ac||j.aircraft||[];AX.noAlt=0;AX.altN=L.length;
-  return Object.assign({},r,{ac:(r.ac||[]).concat(L),src:(r.ac?r.src+' + ':'')+'airplanes.live',why:r.ac?r.why:''})}catch(_){AX.noAlt=(AX.noAlt||0)+1;AX.altN=-1;return r}}
+  return Object.assign({},r,{names:(r.names||[]).concat(['airplanes.live']),ac:(r.ac||[]).concat(L),src:(r.ac?r.src+' + ':'')+'airplanes.live',why:r.ac?r.why:''})}catch(_){AX.noAlt=(AX.noAlt||0)+1;AX.altN=-1;return r}}
 /* Mémoire des avions : un avion qui n'est plus reçu reste affiché, à la position estimée d'après sa dernière vitesse et sa dernière route, jusqu'à ce que la durée limite soit atteinte (ou qu'il soit reçu de nouveau, auquel cas la vraie position reprend la main) */
 function axCap(a){if(typeof mzOf==='function'&&mzOf(a))return 240;return a.alt_baro==='ground'?60:(typeof a.alt_baro==='number'&&a.alt_baro<1500)?60:120}
 function axMem(L){const now=Date.now(),M=AX.mem=AX.mem||{},seen={};
@@ -6224,11 +6231,11 @@ async function axFleetFill(force){if(typeof AX_WORKER==='undefined'||!AX_WORKER|
 async function axFetch(){if(!AX.run)return;clearTimeout(AX.timer);
  if(!document.getElementById('ax-cv')){axStop();return}
  let cells=1;
- if(AX.demo){AX.tr=axDemo();AX.src=LX('Démo','Demo');AX.last=Date.now();AX.tf=AX.last;AX.err=''}
+ if(AX.demo){AX.tr=axDemo();AX.sn=[];AX.src=LX('Démo','Demo');AX.last=Date.now();AX.tf=AX.last;AX.err=''}
  else{const Z=axPlan();cells=Z.length;const R=await Promise.all(Z.map(([la,lo,d])=>axGet(la,lo,d,Z.length===1)));
   const okR=R.filter(x=>x.ac),why=(R.find(x=>x.why)||{}).why||'';
   if(okR.length){const M=new Map();let seen=0;okR.forEach(x=>x.ac.forEach(a=>{const k=a.hex||Math.random();const o=M.get(k);if(!o||(a.seen_pos!=null?a.seen_pos:99)<(o.seen_pos!=null?o.seen_pos:99))M.set(k,a)}));
-   AX.tr=axMem([...M.values()]);axAcc();AX.src=okR[0].src+(Z.length>1?' · '+Z.length+LX(' zones',' areas'):'');AX.relay=okR.every(x=>x.relay);AX.last=Date.now();AX.tf=AX.last;AX.err='';
+   AX.sn=[...new Set(okR.reduce((t,x)=>t.concat(x.names||[]),[]))];AX.tr=axMem([...M.values()]);axAcc();AX.src=okR[0].src+(Z.length>1?' · '+Z.length+LX(' zones',' areas'):'');AX.relay=okR.every(x=>x.relay);AX.last=Date.now();AX.tf=AX.last;AX.err='';
    AX.note=okR.length<Z.length?LX('Zone partielle : '+(Z.length-okR.length)+' requête(s) sans réponse','Partial area: '+(Z.length-okR.length)+' request(s) failed'):'';
    /* le relais limite-t-il la portée ? (beaucoup d'avions mais tous près du centre de la zone) */
    const z0=Z[0];if(Z.length===1&&z0[2]>=100&&AX.tr.length>=5){const mx=Math.max(...AX.tr.map(a=>a.lat!=null?axNM(z0[0],z0[1],a.lat,a.lon)[0]:0));if(mx<z0[2]*.4)AX.note=LX('Portée du relais limitée (≈'+Math.round(mx)+' NM) : mettre à jour le Worker Cloudflare','Relay range limited (≈'+Math.round(mx)+' NM): update the Cloudflare Worker')}}
@@ -6290,7 +6297,10 @@ function axTraffic(){const o=axCenter(),H=AX.hide.replace(/-/g,'').toUpperCase()
 function axLevel(a){if(a.gnd)return 'g';const v=a.rel==null?0:Math.abs(a.rel),q=(R,H)=>Math.hypot(a.d/R,v/H)<1;if(q(1,700))return 'r';if(q(2,1500))return 'a';return 'n'}
 const axClock=(b,h)=>{const r=Math.round((((b-(h||0))+360)%360)/30)%12;return (r||12)+' h'};
 function axList(){const L=document.getElementById('ax-list');if(!L)return;const T=axTraffic(),o=axCenter(),age=AX.last?Math.round((Date.now()-AX.last)/1000):null;axToolSync(T.length);
- const st=document.getElementById('ax-st');if(st)st.innerHTML=`${AX.demo?'<b class="axdemo">DÉMO</b> ':''}${o.gps?`GPS ±${Math.round(o.acc||0)} m${o.spd!=null?` · ${Math.round(o.spd)} kt`:''}`:LX(`Centre : ${AX.base} (sans GPS)`,`Centre: ${AX.base} (no GPS)`)} · ${AX.src?`${LX(AX.src,AX.src.replace('relais','relay').replace('direct','direct'))} · ${LX('il y a '+age+' s',age+' s ago')}`:LX('recherche…','searching…')}${AX.err?` · <span class="axerr">${e(AX.err)}</span>`:''}${AX.note&&!AX.err?` · <span class="axnote">${e(AX.note)}</span>`:''}`;
+ const st=document.getElementById('ax-st');if(st){const dot=c=>`<i class="axdt axdt-${c}"></i>`,acc=Math.round(o.acc||0),gc=acc<=30?'g':acc<=100?'a':'r',n=(AX.sn||[]).length,nm=(AX.sn||[]).join(' + ');
+  const g=o.gps?`<span class="axpill">${dot(gc)}GPS <b>±${acc} m</b></span>`:AX.gdn?`<span class="axpill">${dot('r')}GPS <b>${LX('refusé','denied')}</b></span>`:`<span class="axpill">${dot('n')}${LX('Centre','Centre')} <b>${e(AX.base)}</b> <small>${LX('(sans GPS)','(no GPS)')}</small></span>`;
+  const ad=AX.demo?'':!AX.src?`<span class="axpill">${dot('n')}ADS-B <b>—</b></span>`:n>=2?`<span class="axpill" title="${e(nm)}">${dot('g')}<b class="axok">ADSB-${n}</b></span>`:`<span class="axpill" title="${LX('une seule source : pas de recoupement','single source: no cross-check')}">${dot('a')}<b class="axam">ADS-B</b> <b>${e(nm||'adsb.lol')}</b></span>`;
+  st.innerHTML=`${AX.demo?'<b class="axdemo">DÉMO</b> ':''}${g}${ad}${AX.src&&age!=null?`<span class="axpill axage">${LX('il y a '+age+' s',age+' s ago')}</span>`:AX.src?'':`<span class="axpill axage">${LX('recherche…','searching…')}</span>`}${AX.err?` <span class="axerr">${e(AX.err)}</span>`:''}${AX.note&&!AX.err?` <span class="axnote">${e(AX.note)}</span>`:''}`}
  const FL=typeof MZ_FLEET!=='undefined'?MZ_FLEET:[],FA=AX.tr.filter(a=>typeof mzOf==='function'&&mzOf(a)&&a.lat!=null).map(a=>{const m=mzOf(a),[d]=axNM(o.lat,o.lon,a.lat,a.lon),alt=typeof a.alt_baro==='number'?a.alt_baro:null;return {m,a,d,alt,gnd:a.alt_baro==='ground'}}).sort((x,y)=>x.d-y.d);
  const fhtml=FL.length?`<div class="axfl"><h4>${LX('Flotte Mermoz','Mermoz fleet')} <small>${FA.length} ${LX('reçu'+(FA.length>1?'s':''),'received')} ${LX('sur','of')} ${FL.length}</small></h4>${FA.length?FA.map(x=>`<div class="axi axmz${x.a.hex===AX.sel?' axsel':''}" data-axh="${e(x.a.hex||'')}" role="button" tabindex="0"><b>${e(x.m.immat)}</b><span>${e(x.m.type==='Autre'?'':x.m.type)}</span><em>${x.d.toFixed(1)} NM ${LX('de','from')} ${e(AX.base)}</em><i>${x.gnd?LX('au sol','on ground'):x.alt!=null?Math.round(x.alt/100)*100+' ft':'—'}${x.a.baro_rate>300?' ↑':x.a.baro_rate<-300?' ↓':''}</i></div>`).join(''):`<p class="axnone">${AX.src?LX('Aucun avion de la flotte reçu (au sol, transpondeur éteint ou hors couverture).','No fleet aircraft received (on ground, transponder off or out of coverage).'):LX('En attente des données…','Waiting for data…')}</p>`}</div>`:'';
  L.innerHTML=fhtml+`<h4>${LX('Trafics','Traffic')} <small>${T.length} ${LX('sur la carte','on the map')}${AX.flt?LX(' · 0 à ',' · 0 to ')+AX.flt.toLocaleString(LX('fr-FR','en-GB'))+' ft':''}</small></h4>`+(T.length?T.slice(0,14).map(a=>{const lv=axLevel(a),hd=o.hdg!=null&&!isNaN(o.hdg)?o.hdg:null;
