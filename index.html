@@ -5679,11 +5679,11 @@ function axCut(j){if(!j||!Array.isArray(j.trace))return null;const t0=+j.timesta
   if(later){if(later[3]-p[3]>900){s=i+1;break}if(p[2]==='ground'&&later[2]!=='ground'&&later[3]-p[3]>120){s=i;break}}
   if(p[4]&2){s=i;break}later=p}
  const out=P.slice(s),k=Math.ceil(out.length/700);return k>1?out.filter((_,i)=>i%k===0||i===out.length-1):out}
-function axAcc(){if(typeof mzOf!=='function')return;const now=Date.now()/1000;
- AX.tr.forEach(a=>{if(a.lat==null||a.lon==null||!mzOf(a))return;const L=AX.acc[a.hex]||(AX.acc[a.hex]=[]),l=L[L.length-1],t=now-(+a.seen_pos||0);
-  if(l&&t-l[3]<20)return;if(l&&axNM(l[0],l[1],a.lat,a.lon)[0]<.1&&t-l[3]<120)return;L.push([a.lat,a.lon,a.alt_baro,t]);if(L.length>900)L.shift()})}
-function axTrailEnsure(){const h=AX.sel;if(!h||AX.demo)return;const a=AX.tr.find(x=>x.hex===h);if(!a||typeof mzOf!=='function'||!mzOf(a))return;
- const T=AX.trails[h]||(AX.trails[h]={pts:[],at:0,src:'',busy:false});if(T.busy||Date.now()-T.at<25000)return;T.busy=true;T.at=Date.now();
+function axAcc(){const now=Date.now()/1000;Object.keys(AX.acc).forEach(h=>{const L=AX.acc[h];if(!L.length||now-L[L.length-1][3]>3600)delete AX.acc[h]});
+ AX.tr.forEach(a=>{if(a.lat==null||a.lon==null||a._g)return;const L=AX.acc[a.hex]||(AX.acc[a.hex]=[]),l=L[L.length-1],t=now-(+a.seen_pos||0);
+  if(l&&t-l[3]<8)return;if(l&&axNM(l[0],l[1],a.lat,a.lon)[0]<.1&&t-l[3]<120)return;L.push([a.lat,a.lon,a.alt_baro,t]);if(L.length>900)L.shift()})}
+function axTrailEnsure(){const h=AX.sel;if(!h||AX.demo)return;const a=AX.tr.find(x=>x.hex===h);if(!a)return;
+ const T=AX.trails[h]||(AX.trails[h]={pts:[],at:0,src:'',busy:false});if(T.busy||Date.now()-T.at<(AX.acc[h]&&T.pts.length<2?3000:25000))return;T.busy=true;T.at=Date.now();
  (async()=>{let pts=null;
   if(AX_WORKER){try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),9000);const r=await fetch(`${AX_WORKER}?trace=${encodeURIComponent(h)}`,{signal:ac.signal});clearTimeout(to);if(r.ok)pts=axCut(await r.json())}catch(_){}}
   const acc=AX.acc[h]||[];
