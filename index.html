@@ -1074,6 +1074,8 @@ body.role-eleve .instbanner{display:none}
 .axdt{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}.axdt-g{background:#12B76A}.axdt-a{background:#F79009}.axdt-r{background:#D92D20}.axdt-n{background:#98A2B3}
 .axok{color:#067647}.axam{color:#B54708}.axage{color:#475467;font-weight:600}.axst .axerr,.axst .axnote{flex:1 1 100%;text-align:center}
 </style>
+<style>.axwrap:not(.axtool) .axst{top:calc(8px + var(--axoff,0px))}.axwrap:not(.axtool) .axrail{top:calc(48px + var(--axoff,0px))}.axwrap:not(.axtool) .axpops.axbar{top:calc(48px + var(--axoff,0px))}</style>
+<style>/* Plein écran ADS-B sur téléphone / iPad : le bandeau de l'application (logo, Menu) ne recouvre plus le haut de la carte, la bande d'état et le rail restent visibles */@media(max-width:900px){body:has(.axwrap.axtool) .side{display:none!important}}</style>
 <script src="config.js"></script><script>
 /* ===== Avions Mermoz Académy : valeurs AFM (EASA) + valeurs calculées ===== */
 const AC = {
@@ -6441,6 +6443,12 @@ function axTool(on){AX.tool=!!on;axSave();const w=document.querySelector('.axwra
  axList()}
 function axToolSync(n){const c=document.getElementById('ax-fchip');if(c)c.textContent=AX.flt?LX('0 – ','0 – ')+AX.flt.toLocaleString(LX('fr-FR','en-GB'))+' ft':LX('Tout','All');
  const k=document.getElementById('ax-n');if(k)k.textContent=n;const g=document.querySelector('.axgpschip');if(g)g.textContent=AX.watch!=null?LX('GPS actif','GPS on'):'GPS'}
+
+/* Sur téléphone et iPad, le bandeau de l'application reste collé en haut de l'écran : quand on fait défiler la page, le haut de la carte passe dessous et cache la bande d'état et le rail de boutons. On les redescend du même nombre de pixels pour qu'ils restent visibles (hors plein écran). */
+function axPin(){try{const w=document.querySelector('.axwrap'),mb=document.querySelector('.axmapbox');if(!w||!mb||w.classList.contains('axtool')){if(w)w.style.removeProperty('--axoff');return}
+ const sd=document.querySelector('.side'),mob=window.matchMedia&&matchMedia('(max-width:900px)').matches,hb=mob&&sd?sd.getBoundingClientRect().bottom:0,r=mb.getBoundingClientRect(),off=Math.max(0,Math.min(hb-r.top,r.height-260));
+ if(off>0)w.style.setProperty('--axoff',Math.round(off)+'px');else w.style.removeProperty('--axoff')}catch(_){}}
+if(typeof window!=='undefined'&&window.addEventListener&&typeof process==='undefined'){document.addEventListener('scroll',axPin,{passive:true,capture:true});window.addEventListener('resize',axPin);setInterval(axPin,1000)}
 
 /* ===== Outils : signalement de panne / défaut (instructeurs) + ADS-B (en préparation) =====
    Envoi au script Google (config.js → MFI_API), action « defect ». Liste des défauts ouverts : action « defects ».
