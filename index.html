@@ -5650,6 +5650,11 @@ async function axGet(lat,lon,d,alt){const r=await axGet0(lat,lon,d);if(!alt||AX.
  try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),4000);const x=await fetch(`https://api.airplanes.live/v2/point/${lat.toFixed(4)}/${lon.toFixed(4)}/${d}`,{signal:ac.signal});clearTimeout(to);
   if(!x.ok)throw 0;const j=await x.json(),L=j.ac||j.aircraft||[];AX.noAlt=0;AX.altN=L.length;
   return Object.assign({},r,{ac:(r.ac||[]).concat(L),src:(r.ac?r.src+' + ':'')+'airplanes.live',why:r.ac?r.why:''})}catch(_){AX.noAlt=(AX.noAlt||0)+1;AX.altN=-1;return r}}
+/* Mémoire des avions : un avion qui n'est plus reçu reste affiché, à la position estimée d'après sa dernière vitesse et sa dernière route, jusqu'à ce que la durée limite soit atteinte (ou qu'il soit reçu de nouveau, auquel cas la vraie position reprend la main) */
+function axCap(a){return a.alt_baro==='ground'?60:(typeof a.alt_baro==='number'&&a.alt_baro<1500)?60:120}
+function axMem(L){const now=Date.now(),M=AX.mem=AX.mem||{},seen={};
+ L.forEach(a=>{if(!a.hex)return;a._t=now-(+a.seen_pos||0)*1000;a._g=0;M[a.hex]=a;seen[a.hex]=1});
+ Object.keys(M).forEach(h=>{const a=M[h];if(seen[h])return;if((now-a._t)/1000>axCap(a)){delete M[h];return}a._g=1;L.push(a)});return L}
 async function axFetch(){if(!AX.run)return;clearTimeout(AX.timer);
  if(!document.getElementById('ax-cv')){axStop();return}
  let cells=1;
@@ -5657,7 +5662,7 @@ async function axFetch(){if(!AX.run)return;clearTimeout(AX.timer);
  else{const Z=axPlan();cells=Z.length;const R=await Promise.all(Z.map(([la,lo,d])=>axGet(la,lo,d,Z.length===1)));
   const okR=R.filter(x=>x.ac),why=(R.find(x=>x.why)||{}).why||'';
   if(okR.length){const M=new Map();let seen=0;okR.forEach(x=>x.ac.forEach(a=>{const k=a.hex||Math.random();const o=M.get(k);if(!o||(a.seen_pos!=null?a.seen_pos:99)<(o.seen_pos!=null?o.seen_pos:99))M.set(k,a)}));
-   AX.tr=[...M.values()];axAcc();AX.src=okR[0].src+(Z.length>1?' · '+Z.length+LX(' zones',' areas'):'');AX.relay=okR.every(x=>x.relay);AX.last=Date.now();AX.tf=AX.last;AX.err='';
+   AX.tr=axMem([...M.values()]);axAcc();AX.src=okR[0].src+(Z.length>1?' · '+Z.length+LX(' zones',' areas'):'');AX.relay=okR.every(x=>x.relay);AX.last=Date.now();AX.tf=AX.last;AX.err='';
    AX.note=okR.length<Z.length?LX('Zone partielle : '+(Z.length-okR.length)+' requête(s) sans réponse','Partial area: '+(Z.length-okR.length)+' request(s) failed'):'';
    /* le relais limite-t-il la portée ? (beaucoup d'avions mais tous près du centre de la zone) */
    const z0=Z[0];if(Z.length===1&&z0[2]>=100&&AX.tr.length>=5){const mx=Math.max(...AX.tr.map(a=>a.lat!=null?axNM(z0[0],z0[1],a.lat,a.lon)[0]:0));if(mx<z0[2]*.4)AX.note=LX('Portée du relais limitée (≈'+Math.round(mx)+' NM) : mettre à jour le Worker Cloudflare','Relay range limited (≈'+Math.round(mx)+' NM): update the Cloudflare Worker')}}
@@ -5699,10 +5704,12 @@ function axZones(){}
 function axTraffic(){const o=axCenter(),H=AX.hide.replace(/-/g,'').toUpperCase().trim();
  const now=Date.now(),rr=Math.PI/180;
  /* extrapolation à l'estime entre deux réceptions : position reçue + vitesse sol × temps écoulé (20 s au plus) */
- return AX.tr.filter(a=>a.lat!=null&&a.lon!=null).map(a=>{if(!AX.demo&&a.gs>30&&a.track!=null&&a.alt_baro!=='ground'){const dt=Math.min(20,((now-(AX.tf||now))/1000)+(+a.seen_pos||0)),n=a.gs*dt/3600;
-   a=Object.assign({},a,{lat:a.lat+n*Math.cos(a.track*rr)/60,lon:a.lon+n*Math.sin(a.track*rr)/60/Math.cos(a.lat*rr),est:dt})}
+ return AX.tr.filter(a=>a.lat!=null&&a.lon!=null).map(a=>{const age=a._t?(now-a._t)/1000:null;if(age!=null&&age>axCap(a))return null;
+  if(!AX.demo&&a.gs>30&&a.track!=null&&a.alt_baro!=='ground'){const dt=age!=null?age:Math.min(20,((now-(AX.tf||now))/1000)+(+a.seen_pos||0)),n=a.gs*dt/3600;
+   a=Object.assign({},a,{lat:a.lat+n*Math.cos(a.track*rr)/60,lon:a.lon+n*Math.sin(a.track*rr)/60/Math.cos(a.lat*rr),est:dt,ghost:!!a._g||dt>25})}
+  else if(age!=null&&(a._g||age>25))a=Object.assign({},a,{est:age,ghost:true});
   const [d,b]=axNM(o.lat,o.lon,a.lat,a.lon);const alt=typeof a.alt_baro==='number'?a.alt_baro:(typeof a.alt_geom==='number'?a.alt_geom:null);
-  const rel=(alt!=null&&o.alt!=null)?alt-o.alt:null;const mz=typeof mzOf==='function'?mzOf(a):null;if(a.hex===AX.sel)AX.selPos=[a.lat,a.lon];return Object.assign({},a,{d,b,alt,rel,gnd:a.alt_baro==='ground',id:(mz?mz.immat:(a.r||a.flight||a.hex||'')).trim(),mz})})
+  const rel=(alt!=null&&o.alt!=null)?alt-o.alt:null;const mz=typeof mzOf==='function'?mzOf(a):null;if(a.hex===AX.sel)AX.selPos=[a.lat,a.lon];return Object.assign({},a,{d,b,alt,rel,gnd:a.alt_baro==='ground',id:(mz?mz.immat:(a.r||a.flight||a.hex||'')).trim(),mz})}).filter(Boolean)
   .filter(a=>!(H&&((a.r||'').replace(/-/g,'').toUpperCase()===H||(a.flight||'').trim().toUpperCase()===H)))
   .filter(a=>!(o.gps&&a.d<.15&&(a.rel==null||Math.abs(a.rel)<300)))
   .filter(a=>!AX.flt||a.gnd||a.alt==null||a.alt<=AX.flt)
@@ -5754,9 +5761,9 @@ function axLoop(){if(!AX.run)return;if(AX.follow&&AX.sel&&AX.selPos)AX.vc={lat:A
    g.lineWidth=2.4;g.beginPath();g.moveTo(mx-sy*6,my+sx*6);g.lineTo(mx+sy*6,my-sx*6);g.stroke();
    g.fillStyle=col;g.beginPath();g.moveTo(ex+sx*7,ey+sy*7);g.lineTo(ex-sy*5,ey+sx*5);g.lineTo(ex+sy*5,ey-sx*5);g.closePath();g.fill();g.lineCap='butt'}
   const SOLO=!!(AX.solo&&AX.solo[a.hex]);if(SOLO){g.save();g.fillStyle='rgba(245,184,0,.2)';g.strokeStyle='#F5B800';g.lineWidth=3.5;g.beginPath();g.arc(x,y,27,0,7);g.fill();g.stroke();g.restore()}
-  g.save();g.translate(x,y);g.rotate((a.track||0)*r);if(AX.vr>60){const sc=a.mz?.9:.6;g.scale(sc,sc)}g.fillStyle=col;g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.moveTo(0,-9);g.lineTo(7,7);g.lineTo(0,3);g.lineTo(-7,7);g.closePath();g.fill();g.stroke();g.restore();
+  g.save();if(a.ghost)g.globalAlpha=.5;g.translate(x,y);g.rotate((a.track||0)*r);if(AX.vr>60){const sc=a.mz?.9:.6;g.scale(sc,sc)}g.fillStyle=col;g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.moveTo(0,-9);g.lineTo(7,7);g.lineTo(0,3);g.lineTo(-7,7);g.closePath();g.fill();g.stroke();g.restore();
   if(SOLO){g.save();g.font='800 11px Inter,sans-serif';const fw=g.measureText('SOLO').width+22;g.fillStyle='#E2312F';g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.roundRect?g.roundRect(x+10,y+2,fw,17,5):g.rect(x+10,y+2,fw,17);g.fill();g.stroke();g.fillStyle='#fff';g.fillText('⚑ SOLO',x+16,y+14);g.restore()}
-  const lab=(a.id||'')+'  '+(a.gnd?LX('sol','gnd'):a.rel!=null?(a.rel>0?'+':'')+String(Math.round(a.rel/100)).padStart(2,'0'):a.alt!=null?Math.round(a.alt/100)*100:'');
+  const lab=(a.id||'')+(a.ghost?' ~'+Math.round(a.est)+' s':'')+'  '+(a.gnd?LX('sol','gnd'):a.rel!=null?(a.rel>0?'+':'')+String(Math.round(a.rel/100)).padStart(2,'0'):a.alt!=null?Math.round(a.alt/100)*100:'');
   if(AX.vr>60&&!a.mz&&a.hex!==AX.sel)return;
   g.font='700 12px Inter,sans-serif';const w=g.measureText(lab).width;g.fillStyle=a.mz?'rgba(227,238,251,.95)':'rgba(255,255,255,.85)';g.fillRect(x+10,y-18,w+6,16);if(a.mz){g.strokeStyle='#1C5BB0';g.lineWidth=1;g.strokeRect(x+10,y-18,w+6,16)}g.fillStyle=col;g.fillText(lab,x+13,y-6)});
  g.save();g.translate(ox,oy);if(o.gps&&o.hdg!=null&&!isNaN(o.hdg)){g.rotate(o.hdg*r);g.fillStyle='#2F7DE1';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(0,-13);g.lineTo(10,10);g.lineTo(0,5);g.lineTo(-10,10);g.closePath();g.fill();g.stroke()}
@@ -5765,7 +5772,7 @@ if(typeof document!=='undefined'&&document.addEventListener){
  document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('.axwrap [data-axr],.axwrap [data-axm],.axwrap [data-axa],.axwrap [data-axf]');if(!t)return;
   if(t.dataset.axf!=null){AX.flt=+t.dataset.axf;axList()}else if(t.dataset.axr){AX.range=+t.dataset.axr;AX.vr=AX.range;axFetch()}
   else if(t.dataset.axa==='zin'||t.dataset.axa==='zout'){axZoom(t.dataset.axa==='zin'?1/1.5:1.5);return}else if(t.dataset.axa==='me'){AX.vc=null;axList();axFetch();return}else if(t.dataset.axa==='close'){AX.sel=null;AX.follow=false;axInfo();axList();return}else if(t.dataset.axm){AX.map=t.dataset.axm}
-  else if(t.dataset.axa==='gps'){if(AX.watch==null)axGps()}else if(t.dataset.axa==='demo'){AX.demo=!AX.demo;AX.tr=[];AX.src='';axFetch()}
+  else if(t.dataset.axa==='gps'){if(AX.watch==null)axGps()}else if(t.dataset.axa==='demo'){AX.demo=!AX.demo;AX.tr=[];AX.mem={};AX.src='';axFetch()}
   else if(t.dataset.axa==='solo'){const h=AX.sel;if(h){AX.solo=AX.solo||{};if(AX.solo[h])delete AX.solo[h];else AX.solo[h]=Date.now();try{localStorage.setItem('mfi_solo',JSON.stringify(AX.solo))}catch(_){}axInfo()}return}
   else if(t.dataset.axa==='fleet'){AX.fleet=!AX.fleet;axSave();axSyncChips();axList();return}
   else if(t.dataset.axa==='all'){AX.all=!AX.all;axSave();axSyncChips();axList();return}
@@ -5800,7 +5807,7 @@ function axInfo(){const box=document.getElementById('ax-info');if(!box)return;ax
  axPhotoEnsure(a.hex);const PH=AX.photos[a.hex];
  const tile=(k,v)=>`<div><small>${k}</small><b>${e(v)}</b></div>`;
  const TT=AX.trails[a.hex],tr=(TT&&TT.pts.length>1)?TT.pts.length+LX(' points depuis ',' points since ')+new Date(TT.pts[0][3]*1000).toLocaleTimeString(LX('fr-FR','en-GB'),{hour:'2-digit',minute:'2-digit'})+(TT.src==='app'?LX(' (depuis l’ouverture de l’application)',' (since the app was opened)'):''):'';
- const lines=[LX('Distance ','Distance ')+LX(d.toFixed(1).replace('.',','),d.toFixed(1))+' NM · '+String(Math.round(b)).padStart(3,'0')+'°'+(rel!=null?' · '+LX('écart ','diff ')+(rel>0?'+':'')+Math.round(rel)+' ft':''),tr?LX('Trajectoire : ','Track: ')+tr:'',(a.emergency&&a.emergency!=='none')?LX('Urgence : ','Emergency: ')+a.emergency:''].filter(Boolean);
+ const lines=[LX('Distance ','Distance ')+LX(d.toFixed(1).replace('.',','),d.toFixed(1))+' NM · '+String(Math.round(b)).padStart(3,'0')+'°'+(rel!=null?' · '+LX('écart ','diff ')+(rel>0?'+':'')+Math.round(rel)+' ft':''),a.ghost?LX('Position estimée (plus reçu depuis '+Math.round(a.est)+' s)','Estimated position (not received for '+Math.round(a.est)+' s)'):'',tr?LX('Trajectoire : ','Track: ')+tr:'',(a.emergency&&a.emergency!=='none')?LX('Urgence : ','Emergency: ')+a.emergency:''].filter(Boolean);
  const MORE=[['Immatriculation',a.r||'—'],['Indicatif',fl||'—'],['Exploitant',a.ownOp||'—'],['Année',a.year||'—'],['Catégorie',(LX(AX_CAT,AX_CATE)[a.category])||a.category||'—'],
   ['Altitude GPS',typeof a.alt_geom==='number'?axFmt(a.alt_geom,'ft'):'—'],['Vi / Vp',(a.ias?axFmt(a.ias,'kt'):'—')+' / '+(a.tas?axFmt(a.tas,'kt'):'—')],['Transpondeur',a.squawk||'—'],
   ['Code OACI 24 bits',(a.hex||'').toUpperCase()],['Dernier message',a.seen!=null?LX('il y a '+Math.round(a.seen)+' s',Math.round(a.seen)+' s ago'):'—'],
