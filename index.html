@@ -969,6 +969,61 @@ body.role-eleve .instbanner{display:none}
 .dcco input{width:20px;height:20px;margin:2px 0 0;accent-color:#2A72D4;flex:none}.dcco span{font:600 13.5px/1.3 var(--f-b)}.dcco small{display:block;font:500 12px var(--f-b);color:var(--muted)}
 .dcco.on{border-color:#2A72D4;background:color-mix(in srgb,#2A72D4 10%,var(--panel))}
 </style>
+<style>
+/* Réglages ADS-B compacts : une ligne par famille, légendes réduites à l'icône et à l'unité */
+.axbar{gap:6px 8px;align-items:center}
+.axg{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:6px 8px;border-radius:12px;flex:0 1 auto}
+.axg-e,.axg-a,.axg-c,.axg-p{flex-basis:auto}
+.axgi{flex:none;width:26px;height:26px;border-radius:8px}
+.axg .axseg{display:flex;align-items:center;padding:2px;gap:1px;border-radius:9px}
+.axg .axseg button{flex:0 0 auto;min-height:30px;padding:4px 9px;font:700 12.5px var(--f-b);border-radius:7px}
+.axu{font:700 10.5px var(--f-b);color:var(--muted);padding:0 5px 0 6px}
+.axg .axtg{min-height:34px;padding:4px 9px;font:700 12.5px var(--f-b);gap:6px;border-radius:9px}
+.axck{width:16px;height:16px;border-radius:5px}.axtg[aria-pressed="true"] .axck::after{left:4.5px;top:1px;width:4px;height:8px}
+.axsw{width:16px}
+.axg .axfr2{min-height:34px;padding:4px 10px;font:700 12.5px var(--f-b)}
+.axg-p .axbtn[data-axa="gps"]{min-height:34px;padding:4px 10px;font:700 12.5px var(--f-b)}
+.axbtn.axfs{flex-direction:row;min-width:0;min-height:38px;align-self:center;margin-left:auto;padding:6px 14px;font-size:13px;border-radius:12px}
+.axmore2{position:relative}.axmore2 summary{list-style:none;cursor:pointer;font:700 12.5px var(--f-b);color:var(--muted);padding:6px 8px;border:1px solid var(--line);border-radius:9px;background:var(--bg);min-height:34px;display:flex;align-items:center}
+.axmore2 summary::-webkit-details-marker{display:none}.axmore2 summary::after{content:"▾";margin-left:6px;font-size:10px}.axmore2[open] summary::after{content:"▴"}
+.axpop{position:absolute;z-index:8;top:calc(100% + 6px);right:0;min-width:230px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.axpop .axsel{display:flex;flex-direction:column;align-items:flex-start;gap:3px;font:700 11.5px var(--f-b)}.axpop .axsel select,.axpop .axsel input{width:100%;max-width:none}
+@media(max-width:700px){.axg{flex:1 1 100%!important;padding:6px 8px}.axbtn.axfs{flex:1 1 100%;min-height:44px;margin-left:0}.axg .axseg{flex:1 1 auto}.axg .axseg button{flex:1 1 0;padding:4px 4px}.axg-a .axtg{flex:1 1 0}.axg-c .axtg{flex:1 1 auto}}
+@media(pointer:coarse){.axg .axseg button,.axg .axtg,.axg .axfr2,.axg-p .axbtn[data-axa="gps"],.axmore2 summary{min-height:44px}}
+.axwrap.axtool .axbar .axg{flex:1 1 100%!important}.axwrap.axtool .axbar .axpop{position:static;box-shadow:none;margin-top:6px}.axwrap.axtool .axbar .axmore2{flex:1 1 100%}
+</style>
+<style>
+/* Réglages en rail d'icônes sur la carte (option 2) — même comportement partout */
+.axwarn{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding:6px 12px;font-size:13px}
+.axwarn .axwr{display:none;flex-basis:100%}.axwarn.open .axwr{display:block}
+.axwb{margin-left:auto;border:0;background:none;color:#8a5a14;font:700 12.5px var(--f-b);cursor:pointer;padding:4px 6px;min-height:28px}
+.axmapbox{height:min(80vh,840px)}
+.axrail{position:absolute;z-index:6;left:10px;top:48px;display:flex;flex-direction:column;gap:9px}
+.axrb{width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.9);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4);padding:0;-webkit-tap-highlight-color:transparent}
+.axrb-e{background:#2F7DE1}.axrb-a{background:#118A5F}.axrb-c{background:#5B49C7}.axrb-p{background:#667085}.axrb-f{background:#101828}
+.axrb[aria-pressed="true"]{outline:3px solid #fff;box-shadow:0 0 0 5px rgba(16,24,40,.35)}
+.axpops.axbar{display:none;position:absolute;z-index:7;left:66px;top:48px;width:min(380px,calc(100% - 80px));max-height:calc(100% - 64px);overflow:auto;padding:10px;gap:8px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.4);flex-direction:column;flex-wrap:nowrap;align-items:stretch;margin:0}
+.axpops .axg{display:none;flex:none!important;border:0;padding:0;background:none;box-shadow:none}
+.axwrap[data-pop="e"] .axpops .axg-e,.axwrap[data-pop="a"] .axpops .axg-a,.axwrap[data-pop="c"] .axpops .axg-c,.axwrap[data-pop="p"] .axpops .axg-p{display:flex;flex-wrap:wrap}
+.axwrap[data-pop="e"] .axpops,.axwrap[data-pop="a"] .axpops,.axwrap[data-pop="c"] .axpops,.axwrap[data-pop="p"] .axpops{display:flex}
+.axpops .axfs,.axpops .axonly,.axpops .axgi{display:none!important}
+.axpops .axpop{position:static;box-shadow:none;border:0;padding:6px 0 0;min-width:0}
+.axpops .axmore2{flex:1 1 100%}.axpops .axmore2 summary{display:none}.axpops .axmore2 .axpop{display:flex!important}
+.axpops .axseg{flex:1 1 100%}.axpops .axseg button{flex:1 1 0}
+.axpops .axtg{flex:1 1 auto}
+/* plein écran : le rail reste, le bouton ⚙ du haut devient inutile */
+.axwrap.axtool .axrail{left:calc(10px + env(safe-area-inset-left));top:calc(60px + env(safe-area-inset-top))}
+.axwrap.axtool .axpops.axbar{left:calc(66px + env(safe-area-inset-left));top:calc(60px + env(safe-area-inset-top));right:auto;max-width:380px;max-height:calc(100% - 140px)}
+.axwrap.axtool .axtop [data-axa="set"]{display:none}
+.axwrap.axtool .axrb-f{background:#B42318}
+.axwrap.axtool .axwarn{display:none}
+@media(max-width:700px){.axrb{width:44px;height:44px}.axrail{gap:8px}.axpops.axbar{width:calc(100% - 76px)}}
+</style>
+<style>
+.axwrap.axtool .axtop{display:none}
+.axwrap.axtool .axchips button:not([data-axa="lst"]){display:none}
+.axwrap.axtool .axst{left:calc(10px + env(safe-area-inset-left))}
+</style>
 <script src="config.js"></script><script>
 /* ===== Avions Mermoz Académy : valeurs AFM (EASA) + valeurs calculées ===== */
 const AC = {
@@ -5935,31 +5990,39 @@ function axSave(){try{localStorage.setItem('mfi_adsb',JSON.stringify({v:3,all:AX
 const axNM=(a,b,c,d)=>{const r=Math.PI/180,x=(d-b)*Math.cos((a+c)/2*r)*60,y=(c-a)*60;return [Math.hypot(x,y),(Math.atan2(x,y)/r+360)%360]};
 function adsbPage(){const B=AX_BASES;
  return `<div class="axwrap${AX.tool?' axtool':''}">
- <div class="axwarn"><b>Aide à la conscience de la situation seulement.</b> Ne remplace ni la surveillance visuelle, ni le contrôle, ni un équipement anticollision certifié. Les avions sans ADS-B (ou mal reçus à basse altitude) n’apparaissent pas.</div>
- <div class="axbar">
-  <section class="axg axg-e" aria-label="${LX('Échelle','Scale')}"><h4><span class="axgi"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 17 17 3l4 4L7 21l-4-4Zm4-2 2 2m1-5 2 2m1-5 2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>${LX('Échelle','Scale')}</h4><div class="axgb">
-   <div class="axlbl">${LX('Distance','Range')} · NM</div><div class="axseg" role="group" aria-label="Portée">${[2,5,10,20,50,150].map(r=>`<button data-axr="${r}" aria-pressed="${AX.range===r}">${r}</button>`).join('')}</div>
-   <div class="axlbl">${LX('Altitude','Altitude')} · ft</div><div class="axseg" role="group" aria-label="Filtre d’altitude">${AX_FLT.map(([v,l])=>`<button data-axf="${v}" aria-pressed="${AX.flt===v}">${v?'≤ '+(''+v).replace(/(\d)(?=(\d{3})$)/,'$1 '):LX('Tout','All')}</button>`).join('')}</div>
-  </div></section>
-  <section class="axg axg-a" aria-label="${LX('Avions','Aircraft')}"><h4><span class="axgi"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M21 15v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5.5l8 2.5Z" fill="currentColor"/></svg></span>${LX('Avions','Aircraft')}</h4><div class="axgb">
+ <div class="axwarn" id="ax-warn"><b>Aide à la conscience de la situation seulement.</b><span class="axwr"> Ne remplace ni la surveillance visuelle, ni le contrôle, ni un équipement anticollision certifié. Les avions sans ADS-B (ou mal reçus à basse altitude) n’apparaissent pas.</span><button type="button" class="axwb" data-axa="warn">${LX('lire ▾','read ▾')}</button></div>
+ <div class="axmain"><div class="axmapbox"><canvas id="ax-cv" aria-label="Carte des trafics : glisser pour déplacer, pincer ou molette pour zoomer, toucher un avion pour ses informations"></canvas><div class="axrail" role="toolbar" aria-label="${LX('Réglages','Settings')}">
+   <button class="axrb axrb-e" data-axp="e" aria-label="${LX('Échelle','Scale')}" title="${LX('Échelle','Scale')}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 17 17 3l4 4L7 21l-4-4Zm4-2 2 2m1-5 2 2m1-5 2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+   <button class="axrb axrb-a" data-axp="a" aria-label="${LX('Avions','Aircraft')}" title="${LX('Avions','Aircraft')}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M21 15v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5.5l8 2.5Z" fill="currentColor"/></svg></button>
+   <button class="axrb axrb-c" data-axp="c" aria-label="${LX('Carte','Map')}" title="${LX('Carte','Map')}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
+   <button class="axrb axrb-p" data-axp="p" aria-label="${LX('Ma position','My position')}" title="${LX('Ma position','My position')}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+   <button class="axrb axrb-f" data-axa="tool" aria-label="${LX('Plein écran','Full screen')}" title="${LX('Plein écran','Full screen')}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button>
+  </div>
+<div class="axbar axpops">
+  <section class="axg axg-e" aria-label="${LX('Échelle','Scale')}"><span class="axgi" title="${LX('Échelle','Scale')}"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M3 17 17 3l4 4L7 21l-4-4Zm4-2 2 2m1-5 2 2m1-5 2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+   <div class="axseg" role="group" aria-label="Portée"><span class="axu">NM</span>${[2,5,10,20,50,150].map(r=>`<button data-axr="${r}" aria-pressed="${AX.range===r}">${r}</button>`).join('')}</div>
+   <div class="axseg" role="group" aria-label="Filtre d’altitude"><span class="axu">ft</span>${AX_FLT.map(([v,l])=>`<button data-axf="${v}" aria-pressed="${AX.flt===v}">${v?'≤ '+(''+v).replace(/(\d)(?=(\d{3})$)/,'$1 '):LX('Tout','All')}</button>`).join('')}</div>
+  </section>
+  <section class="axg axg-a" aria-label="${LX('Avions','Aircraft')}"><span class="axgi" title="${LX('Avions','Aircraft')}"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M21 15v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5.5l8 2.5Z" fill="currentColor"/></svg></span>
    <button class="axbtn axtg" data-axa="all" aria-pressed="${AX.all}"><span class="axck"></span>${LX('Tous les avions','All aircraft')}</button>
-   <button class="axbtn axtg" data-axa="fleet" aria-pressed="${axFh()}"><span class="axck"></span>${LX('Flotte Mermoz en évidence','Highlight Mermoz fleet')}</button>
-  </div></section>
-  <section class="axg axg-c" aria-label="${LX('Carte','Map')}"><h4><span class="axgi"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span>${LX('Carte','Map')}</h4><div class="axgb">
-   <div class="axlbl">${LX('Couches','Layers')}</div><div class="axtgs">
-    <button class="axbtn axtg" data-axa="zctr" aria-pressed="${AX.zCtr}"><span class="axck"></span><i class="axsw s-ctr"></i>CTR</button>
-    <button class="axbtn axtg" data-axa="ztma" aria-pressed="${AX.zTma}"><span class="axck"></span><i class="axsw s-tma"></i>TMA</button>
-    <button class="axbtn axtg" data-axa="zres" aria-pressed="${AX.zRes}"><span class="axck"></span><i class="axsw s-res"></i>${LX('Zones R/D/P','R/D/P areas')}</button></div>
-   <div class="axlbl">${LX('Fond','Background')}</div><div class="axseg" role="group" aria-label="Fond de carte">${Object.keys(AX_MAPS).map(k=>`<button data-axm="${k}" aria-pressed="${AX.map===k}">${k==='photo'?'Satellite':AX_MAPS[k][0]}</button>`).join('')}</div>
-   <button class="axbtn axfr2" data-axa="fr">${LX('Voir toute la France','Show all France')}</button>
-  </div></section>
-  <section class="axg axg-p" aria-label="${LX('Ma position','My position')}"><h4><span class="axgi"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>${LX('Ma position','My position')}</h4><div class="axgb axgrow">
+   <button class="axbtn axtg" data-axa="fleet" aria-pressed="${axFh()}" title="${LX('Flotte Mermoz en évidence','Highlight Mermoz fleet')}"><span class="axck"></span>${LX('Flotte Mermoz','Mermoz fleet')}</button>
+  </section>
+  <button class="axbtn axtoolbtn axfs" data-axa="tool"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg> ${LX('Plein écran','Full screen')}</button>
+  <section class="axg axg-c" aria-label="${LX('Carte','Map')}"><span class="axgi" title="${LX('Carte','Map')}"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span>
+   <button class="axbtn axtg" data-axa="zctr" aria-pressed="${AX.zCtr}"><span class="axck"></span><i class="axsw s-ctr"></i>CTR</button>
+   <button class="axbtn axtg" data-axa="ztma" aria-pressed="${AX.zTma}"><span class="axck"></span><i class="axsw s-tma"></i>TMA</button>
+   <button class="axbtn axtg" data-axa="zres" aria-pressed="${AX.zRes}"><span class="axck"></span><i class="axsw s-res"></i>${LX('R/D/P','R/D/P')}</button>
+   <div class="axseg" role="group" aria-label="Fond de carte">${Object.keys(AX_MAPS).map(k=>`<button data-axm="${k}" aria-pressed="${AX.map===k}">${k==='photo'?'Satellite':AX_MAPS[k][0]}</button>`).join('')}</div>
+   <button class="axbtn axfr2" data-axa="fr">${LX('Toute la France','All France')}</button>
+  </section>
+  <section class="axg axg-p" aria-label="${LX('Ma position','My position')}"><span class="axgi" title="${LX('Ma position','My position')}"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
    <button class="axbtn" data-axa="gps">${AX.watch!=null?'GPS actif':'Utiliser ma position'}</button>
-   <label class="axsel">Sans GPS : <select id="ax-base">${Object.keys(B).map(k=>`<option value="${k}"${AX.base===k?' selected':''}>${k} · ${B[k][2]}</option>`).join('')}</select></label>
-   <label class="axsel">Mon avion (masqué) : <input id="ax-hide" list="ax-fl" placeholder="F-HGBO" value="${e(AX.hide)}" autocomplete="off"><datalist id="ax-fl">${typeof MZ_FLEET!=='undefined'?MZ_FLEET.map(f=>`<option value="${e(f.immat)}">${e(f.type==='Autre'?'':f.type)}</option>`).join(''):''}</datalist></label>
-  </div></section>
-  <button class="axbtn axtoolbtn axfs" data-axa="tool"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg> ${LX('Plein écran','Full screen')}</button><button class="axbtn axonly" data-axa="set">Fermer les réglages</button></div>
- <div class="axmain"><div class="axmapbox"><canvas id="ax-cv" aria-label="Carte des trafics : glisser pour déplacer, pincer ou molette pour zoomer, toucher un avion pour ses informations"></canvas><div class="axtop"><button data-axa="tool" aria-label="Quitter le mode outil">✕</button><button data-axa="set" aria-label="Réglages"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.6 4.9-1.9-.3a6.9 6.9 0 0 1-.6 1.5l1.1 1.6-1.6 1.6-1.6-1.1c-.5.3-1 .5-1.5.6l-.3 1.9h-2.3l-.3-1.9a6.9 6.9 0 0 1-1.5-.6L7 17.8l-1.6-1.6 1.1-1.6a6.9 6.9 0 0 1-.6-1.5l-1.9-.3v-2.3l1.9-.3c.1-.5.3-1 .6-1.5L5.4 7.1l1.6-1.6 1.6 1.1c.5-.3 1-.5 1.5-.6l.3-1.9h2.3l.3 1.9c.5.1 1 .3 1.5.6L16.1 5.5l1.6 1.6-1.1 1.6c.3.5.5 1 .6 1.5l1.9.3Z" fill="currentColor"/></svg></button></div><div class="axchips"><button data-axa="fcy" id="ax-fchip" aria-label="Filtre d’altitude">${AX.flt?'0 – '+AX.flt.toLocaleString('fr-FR')+' ft':'Tout'}</button><button data-axa="gps" class="axgpschip">${AX.watch!=null?'GPS actif':'GPS'}</button><button data-axa="all" class="axallchip" aria-pressed="${AX.all}">${LX('Tous','All')}</button><button data-axa="fleet" class="axfleetchip" aria-pressed="${axFh()}">${LX('Flotte','Fleet')}</button><button data-axa="zctr" aria-pressed="${AX.zCtr}">CTR</button><button data-axa="ztma" aria-pressed="${AX.zTma}">TMA</button><button data-axa="zres" aria-pressed="${AX.zRes}">R/D/P</button><button data-axa="lst" aria-label="Liste des trafics">Trafics <b id="ax-n">0</b></button></div><div class="axfab"><button data-axa="fr" class="axfr" aria-label="Voir toute la France">France</button><button data-axa="zin" aria-label="Zoomer">+</button><button data-axa="zout" aria-label="Dézoomer">−</button><button data-axa="me" class="axme${AX.vc?'':' axon'}" aria-label="Centrer sur mon avion"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="currentColor" stroke-width="2"/></svg><span>Centrer</span></button></div><div id="ax-info" class="axinfo" hidden></div><div id="ax-st" class="axst"></div></div>
+   <details class="axmore2"><summary>${LX('Options','Options')}</summary><div class="axpop">
+    <label class="axsel">Sans GPS : <select id="ax-base">${Object.keys(B).map(k=>`<option value="${k}"${AX.base===k?' selected':''}>${k} · ${B[k][2]}</option>`).join('')}</select></label>
+    <label class="axsel">Mon avion (masqué) : <input id="ax-hide" list="ax-fl" placeholder="F-HGBO" value="${e(AX.hide)}" autocomplete="off"><datalist id="ax-fl">${typeof MZ_FLEET!=='undefined'?MZ_FLEET.map(f=>`<option value="${e(f.immat)}">${e(f.type==='Autre'?'':f.type)}</option>`).join(''):''}</datalist></label>
+   </div></details>
+  </section>
+  <button class="axbtn axonly" data-axa="set">Fermer les réglages</button></div><div class="axtop"><button data-axa="tool" aria-label="Quitter le mode outil">✕</button><button data-axa="set" aria-label="Réglages"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.6 4.9-1.9-.3a6.9 6.9 0 0 1-.6 1.5l1.1 1.6-1.6 1.6-1.6-1.1c-.5.3-1 .5-1.5.6l-.3 1.9h-2.3l-.3-1.9a6.9 6.9 0 0 1-1.5-.6L7 17.8l-1.6-1.6 1.1-1.6a6.9 6.9 0 0 1-.6-1.5l-1.9-.3v-2.3l1.9-.3c.1-.5.3-1 .6-1.5L5.4 7.1l1.6-1.6 1.6 1.1c.5-.3 1-.5 1.5-.6l.3-1.9h2.3l.3 1.9c.5.1 1 .3 1.5.6L16.1 5.5l1.6 1.6-1.1 1.6c.3.5.5 1 .6 1.5l1.9.3Z" fill="currentColor"/></svg></button></div><div class="axchips"><button data-axa="fcy" id="ax-fchip" aria-label="Filtre d’altitude">${AX.flt?'0 – '+AX.flt.toLocaleString('fr-FR')+' ft':'Tout'}</button><button data-axa="gps" class="axgpschip">${AX.watch!=null?'GPS actif':'GPS'}</button><button data-axa="all" class="axallchip" aria-pressed="${AX.all}">${LX('Tous','All')}</button><button data-axa="fleet" class="axfleetchip" aria-pressed="${axFh()}">${LX('Flotte','Fleet')}</button><button data-axa="zctr" aria-pressed="${AX.zCtr}">CTR</button><button data-axa="ztma" aria-pressed="${AX.zTma}">TMA</button><button data-axa="zres" aria-pressed="${AX.zRes}">R/D/P</button><button data-axa="lst" aria-label="Liste des trafics">Trafics <b id="ax-n">0</b></button></div><div class="axfab"><button data-axa="fr" class="axfr" aria-label="Voir toute la France">France</button><button data-axa="zin" aria-label="Zoomer">+</button><button data-axa="zout" aria-label="Dézoomer">−</button><button data-axa="me" class="axme${AX.vc?'':' axon'}" aria-label="Centrer sur mon avion"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="currentColor" stroke-width="2"/></svg><span>Centrer</span></button></div><div id="ax-info" class="axinfo" hidden></div><div id="ax-st" class="axst"></div></div>
  <div class="axcol" id="ax-col"><aside class="axlist" id="ax-list" aria-live="polite"></aside><div id="ax-slot"></div></div></div>
  <p class="axsrc"><b>Version du 03/12/2026</b> (mise à jour toutes les 2 s, positions extrapolées entre deux réceptions). Trafic : adsb.lol, réseau ADS-B communautaire, données sous licence ODbL (usage commercial permis avec attribution), reçues par des bénévoles, sans garantie. Filtre : altitude pression des trafics (1013 hPa) ; les trafics sans altitude restent affichés. Altitude de l’iPad : GPS, la différence est approchée. Fonds : Plan IGN et photographies aériennes IGN (BD ORTHO), © IGN, Licence ouverte Etalab 2.0. Points VFR : VAC (AD 2 LFTW, LFME, LFMT). CTR de Nîmes-Garons, Montpellier, Perpignan, Béziers, Marseille Provence, Salon, Istres, Avignon, Orange, Aix-les-Milles et Hyères (AD 2.17), TMA Montpellier et Provence et CTA Salon et Rhône (ENR 2.1), zones R/D/P à moins de 36 NM de LFTW et sous FL115 (ENR 5.1), fréquences (AD 2.18) : eAIP France, AIRAC du ${AX_AIRAC} (SIA, Licence ouverte Etalab 2.0) ; les zones réglementées actives exclues par l’AIP ne sont pas retirées du tracé ; consulter l’AIP et les NOTAM en vigueur.</p></div>`}
 function axStart(){if(AX.run)return;AX.run=true;axLoop();axFetch();axWake()}
@@ -6126,7 +6189,7 @@ function axLoop(){if(!AX.run)return;if(AX.follow&&AX.sel&&AX.selPos)AX.vc={lat:A
  g.save();g.translate(ox,oy);if(o.gps&&o.hdg!=null&&!isNaN(o.hdg)){g.rotate(o.hdg*r);g.fillStyle='#2F7DE1';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(0,-13);g.lineTo(10,10);g.lineTo(0,5);g.lineTo(-10,10);g.closePath();g.fill();g.stroke()}
  else{g.fillStyle='#2F7DE1';g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(0,0,8,0,7);g.fill();g.stroke()}g.restore()}
 if(typeof document!=='undefined'&&document.addEventListener){
- document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('.axwrap [data-axr],.axwrap [data-axm],.axwrap [data-axa],.axwrap [data-axf]');if(!t)return;
+ document.addEventListener('click',ev=>{const pb=ev.target.closest&&ev.target.closest('.axwrap [data-axp]');if(pb){const w=pb.closest('.axwrap');w.dataset.pop=w.dataset.pop===pb.dataset.axp?'':pb.dataset.axp;w.querySelectorAll('.axrb[data-axp]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.axp===w.dataset.pop));return}const t=ev.target.closest&&ev.target.closest('.axwrap [data-axr],.axwrap [data-axm],.axwrap [data-axa],.axwrap [data-axf]');if(!t)return;
   if(t.dataset.axf!=null){AX.flt=+t.dataset.axf;axList()}else if(t.dataset.axr){AX.range=+t.dataset.axr;AX.vr=AX.range;axFetch()}
   else if(t.dataset.axa==='zin'||t.dataset.axa==='zout'){axZoom(t.dataset.axa==='zin'?1/1.5:1.5);return}else if(t.dataset.axa==='me'){AX.vc=null;axList();axFetch();return}else if(t.dataset.axa==='close'){AX.sel=null;AX.follow=false;axInfo();axList();return}else if(t.dataset.axm){AX.map=t.dataset.axm}
   else if(t.dataset.axa==='zctr'||t.dataset.axa==='ztma'||t.dataset.axa==='zres'){const k={zctr:'zCtr',ztma:'zTma',zres:'zRes'}[t.dataset.axa];AX[k]=!AX[k];AX.zsel=null;AX.zh=null;document.querySelectorAll('.axwrap [data-axa='+t.dataset.axa+']').forEach(b=>b.setAttribute('aria-pressed',AX[k]))}
@@ -6136,6 +6199,7 @@ if(typeof document!=='undefined'&&document.addEventListener){
   else if(t.dataset.axa==='all'){AX.all=!AX.all;axSave();axSyncChips();axList();return}
   else if(t.dataset.axa==='fr'){AX.follow=false;AX.vc={lat:AX_FR.lat,lon:AX_FR.lon};AX.vr=AX_FR.vr;axSyncChips();axSyncZoomBtns();axList();AX.lastPan=Date.now();axFetch();return}
   else if(t.dataset.axa==='follow'){AX.follow=!AX.follow;axSyncChips();return}
+  else if(t.dataset.axa==='warn'){const w=document.getElementById('ax-warn');if(w){const o=w.classList.toggle('open');t.textContent=o?LX('réduire ▴','less ▴'):LX('lire ▾','read ▾')}return}
   else if(t.dataset.axa==='tool'){axTool(!AX.tool);return}
   else if(t.dataset.axa==='set'){const w=document.querySelector('.axwrap');w&&w.classList.toggle('axsetopen');w&&w.classList.remove('axlistopen');return}
   else if(t.dataset.axa==='lst'){const w=document.querySelector('.axwrap');w&&w.classList.toggle('axlistopen');w&&w.classList.remove('axsetopen');return}
@@ -6194,7 +6258,7 @@ function axPick(px,py){let best=null,bd=26;AX.hits.forEach(([x,y,h])=>{const dd=
  if(best){AX.zsel=null;AX.sel=best}else{const z=axZNear(px,py,16);if(z){AX.zsel=AX.zsel===z?null:z;AX.zsp=[px,py]}else{AX.zsel=null;AX.sel=null}}axInfo();axList()}
 if(typeof document!=='undefined'&&document.addEventListener){
  const P=new Map();let moved=0,t0=0,pinch=0;
- document.addEventListener('pointerdown',ev=>{if(ev.target.id!=='ax-cv')return;ev.target.setPointerCapture&&ev.target.setPointerCapture(ev.pointerId);P.set(ev.pointerId,[ev.offsetX,ev.offsetY]);if(P.size===1){moved=0;t0=Date.now()}pinch=0});
+ document.addEventListener('pointerdown',ev=>{if(ev.target.id!=='ax-cv')return;const w0=ev.target.closest('.axwrap');if(w0&&w0.dataset.pop){w0.dataset.pop='';w0.querySelectorAll('.axrb').forEach(b=>b.setAttribute('aria-pressed','false'))}ev.target.setPointerCapture&&ev.target.setPointerCapture(ev.pointerId);P.set(ev.pointerId,[ev.offsetX,ev.offsetY]);if(P.size===1){moved=0;t0=Date.now()}pinch=0});
  document.addEventListener('pointermove',ev=>{if(ev.target.id!=='ax-cv'||!P.has(ev.pointerId))return;const [px,py]=P.get(ev.pointerId),x=ev.offsetX,y=ev.offsetY;
   if(P.size===1){axPan(x-px,y-py);moved+=Math.abs(x-px)+Math.abs(y-py)}
   else if(P.size===2){const [a,b]=[...P.entries()],other=a[0]===ev.pointerId?b[1]:a[1],d0=Math.hypot(px-other[0],py-other[1]),d1=Math.hypot(x-other[0],y-other[1]);
