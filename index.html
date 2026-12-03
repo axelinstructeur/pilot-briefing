@@ -5701,7 +5701,7 @@ function axTraffic(){const o=axCenter(),H=AX.hide.replace(/-/g,'').toUpperCase()
   .filter(a=>!AX.flt||a.gnd||a.alt==null||a.alt<=AX.flt)
   .filter(a=>AX.all||a.mz)
   .filter(a=>{const v=axView(),G=AX.geo;if(G&&G.ppn){const hy=G.H/2/G.ppn*1.06,hx=G.W/2/G.ppn*1.06,[dd,bb]=axNM(v.lat,v.lon,a.lat,a.lon),br=bb*rr;return Math.abs(dd*Math.cos(br))<=hy&&Math.abs(dd*Math.sin(br))<=hx}return axNM(v.lat,v.lon,a.lat,a.lon)[0]<=AX.vr*1.9}).sort((x,y)=>x.d-y.d)}
-function axLevel(a){if(a.gnd)return 'g';const v=a.rel==null?null:Math.abs(a.rel);if(a.d<1&&(v==null||v<600))return 'r';if(a.d<3)return 'a';return 'n'}
+function axLevel(a){if(a.gnd)return 'g';const v=a.rel==null?null:Math.abs(a.rel);if(a.d<1&&(v==null||v<600))return 'r';if(a.d<2)return 'a';return 'n'}
 const axClock=(b,h)=>{const r=Math.round((((b-(h||0))+360)%360)/30)%12;return (r||12)+' h'};
 function axList(){const L=document.getElementById('ax-list');if(!L)return;const T=axTraffic(),o=axCenter(),age=AX.last?Math.round((Date.now()-AX.last)/1000):null;axToolSync(T.length);
  const st=document.getElementById('ax-st');if(st)st.innerHTML=`${AX.demo?'<b class="axdemo">DÉMO</b> ':''}${o.gps?`GPS ±${Math.round(o.acc||0)} m${o.spd!=null?` · ${Math.round(o.spd)} kt`:''}`:LX(`Centre : ${AX.base} (sans GPS)`,`Centre: ${AX.base} (no GPS)`)} · ${AX.src?`${LX(AX.src,AX.src.replace('relais','relay').replace('direct','direct'))} · ${LX('il y a '+age+' s',age+' s ago')}`:LX('recherche…','searching…')}${AX.err?` · <span class="axerr">${e(AX.err)}</span>`:''}${AX.note&&!AX.err?` · <span class="axnote">${e(AX.note)}</span>`:''}`;
