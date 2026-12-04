@@ -1121,6 +1121,7 @@ body.role-eleve .instbanner{display:none}
 @media(max-width:700px){.pvsum{margin-left:0;width:100%}.pvsil{flex-direction:column;align-items:flex-start}}
 </style>
 <style>.pvzl{margin-bottom:12px;border-bottom:1px solid var(--line)}.pvpc>.s{font-size:13px;color:var(--muted);line-height:1.35}.pvpc .pvrw+.s{font-size:12px}</style>
+<style>.pvcb{position:relative;min-width:0}.pvcb input{width:100%;box-sizing:border-box}.pvcl{position:absolute;z-index:50;left:0;right:0;top:100%;margin:2px 0 0;padding:4px;list-style:none;background:#fff;color:#14213d;border:1px solid #c9d2e3;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);max-height:280px;overflow:auto;min-width:220px}.pvcl[hidden]{display:none}.pvcl li{padding:10px 12px;border-radius:8px;cursor:pointer;font-size:14px}.pvcl li b{color:#1f5fbf;margin-right:6px}.pvcl li[aria-selected=true]{background:#dbe7fb}</style>
 <script src="config.js"></script><script>
 /* ===== Avions Mermoz Académy : valeurs AFM (EASA) + valeurs calculées ===== */
 const AC = {
@@ -4358,29 +4359,31 @@ const DCR_MAX=3;
 function dcvToday(){return new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)}
 function dcv(){if(!st.dcv){let o=null;try{o=JSON.parse(localStorage.getItem('axl_dcv')||'null')}catch(_){}
   o=o&&typeof o==='object'?o:{};const today=dcvToday();
-  st.dcv={d:typeof o.d==='string'&&o.d>=today?o.d:today,t:/^\d\d:\d\d$/.test(o.t||'')?o.t:'',r:(Array.isArray(o.r)?o.r:[]).filter(k=>DCT[k]&&k!==DCT_BASE).slice(0,DCR_MAX),x:DCT[o.x]&&o.x!==DCT_BASE?o.x:'',s:(Array.isArray(o.s)?o.s:[]).filter(k=>DCT[k]&&k!==DCT_BASE),w:[10,15,20,30].indexOf(o.w)>=0?o.w:15,p:'',vfr:o.vfr!==false,fc:[],ft:[],fl:''}}
+  const dp=DCT[o.dep]?o.dep:DCT_BASE,rt=DCT[o.ret]&&o.ret!==dp?o.ret:'';st.dcv={dep:dp,ret:rt,d:typeof o.d==='string'&&o.d>=today?o.d:today,t:/^\d\d:\d\d$/.test(o.t||'')?o.t:'',r:(Array.isArray(o.r)?o.r:[]).filter(k=>DCT[k]&&k!==dp&&k!==(rt||dp)).slice(0,DCR_MAX),x:DCT[o.x]&&o.x!==dp&&o.x!==(rt||dp)?o.x:'',s:(Array.isArray(o.s)?o.s:[]).filter(k=>DCT[k]&&k!==dp&&k!==(rt||dp)),w:[10,15,20,30].indexOf(o.w)>=0?o.w:15,p:'',vfr:o.vfr!==false,fc:[],ft:[],fl:''}}
  return st.dcv}
-function dcvSave(){const v=dcv();try{localStorage.setItem('axl_dcv',JSON.stringify({d:v.d,t:v.t,r:v.r,x:v.x,s:v.s,w:v.w,vfr:v.vfr}))}catch(_){}}
-function dcvRoute(){const v=dcv();return[DCT_BASE].concat(v.r,[DCT_BASE])}
-function dcvFields(){const v=dcv(),L=[DCT_BASE].concat(v.r);if(v.x&&L.indexOf(v.x)<0)L.push(v.x);return L}
+function dcvSave(){const v=dcv();try{localStorage.setItem('axl_dcv',JSON.stringify({dep:v.dep,ret:v.ret,d:v.d,t:v.t,r:v.r,x:v.x,s:v.s,w:v.w,vfr:v.vfr}))}catch(_){}}
+function dcDep(){return dcv().dep||DCT_BASE}
+function dcRet(){const v=dcv();return v.ret||v.dep||DCT_BASE}
+function dcvRoute(){const v=dcv();return[dcDep()].concat(v.r,[dcRet()])}
+function dcvFields(){const v=dcv(),L=[dcDep()].concat(v.r);if(dcRet()!==dcDep())L.push(dcRet());if(v.x&&L.indexOf(v.x)<0)L.push(v.x);return L}
 /* Terrains cochés « près de la route » : seulement ceux qui ne sont ni en route, ni dégagement, ni la base. */
-function dcvCorr(){const v=dcv();return(v.s||[]).filter(k=>DCT[k]&&k!==DCT_BASE&&v.r.indexOf(k)<0&&k!==v.x)}
+function dcvCorr(){const v=dcv();return(v.s||[]).filter(k=>DCT[k]&&k!==dcDep()&&k!==dcRet()&&v.r.indexOf(k)<0&&k!==v.x)}
 function dcvNotamFields(){return dcvFields().concat(dcvCorr())}
 function dcvDate(){const v=dcv();return v.d.slice(8,10)+'/'+v.d.slice(5,7)+'/'+v.d.slice(0,4)}
 function dcvUtc(){const v=dcv();if(!v.t)return'';const x=new Date(v.d+'T'+v.t);return isFinite(x)?x.toISOString().slice(11,16):''}
-function dcAdBlock(k,role){const d=DCT[k],A=DCT_ALEX[k]||{},col=role==='DÉGAGEMENT'?'#9A5B00':k===DCT_BASE?'#1B3F7A':'#2E7D4F';
+function dcAdBlock(k,role){const d=DCT[k],A=DCT_ALEX[k]||{},col=role==='DÉGAGEMENT'?'#9A5B00':k===dcDep()||k===dcRet()?'#1B3F7A':'#2E7D4F';
  const rows=[];let cur=[];d.f.forEach(f=>{if(f[1].length>16){if(cur.length){rows.push(cur);cur=[]}rows.push([f]);return}cur.push(f);if(cur.length===2){rows.push(cur);cur=[]}});if(cur.length)rows.push(cur);
  const fr=rows.map(r=>r.length===2?`<tr><td class="k">${r[0][0]}</td><td>${r[0][1]}</td><td class="k">${r[1][0]}</td><td>${r[1][1]}</td></tr>`:`<tr><td class="k">${r[0][0]}</td><td colspan="3">${r[0][1]}</td></tr>`).join('');
  return `<table class="dct dcad"><tr><th colspan="4" style="background:${col}">${k} ${e(d.n)}${d.s==='R'?' <em>usage restreint</em>':''}</th></tr><tr><td colspan="4" class="dcc"><b>${role}</b> · ALT AD ${d.alt} ft · ${d.rw.map(r=>r[0]+' '+r[1]+' m').join(' ; ')}</td></tr>${DCT_CI[k]?`<tr><td colspan="4" class="dcc"><b>CIRCUIT</b> · ${e(DCT_CI[k])} <em>(QNH)</em></td></tr>`:''}${fr}${A.nav?`<tr><td colspan="4" class="dcn">${e(A.nav)}</td></tr>`:''}</table>`}
 function dcSources(){return `<div class="dcsrcl">Fréquences, pistes, altitudes : ${dcvFields().map(k=>'VAC '+k+' (AD 2 '+k+' '+DCT[k].pg+')').join(' · ')} · ${DCT_SRC}</div>`}
 function dcNotamBox(){const v=dcv(),F=dcvNotamFields(),T=dcnText(),L0=T?dcnSummary(T,F,v.d,v.t):null,L=L0?L0.filter(x=>x.lvl==='R'||x.lvl==='A'):null,nJ=L0?L0.filter(x=>x.lvl==='J').length:0;dcnEnsure();
  const head='<h5>NOTAM</h5>';
- const role=k=>k===DCT_BASE?'Départ · arrivée':v.r.indexOf(k)>=0?'En route':k===v.x?'Dégagement':'Près de la route';
+ const role=k=>k===dcDep()&&k===dcRet()?'Départ · arrivée':k===dcDep()?'Départ':k===dcRet()?'Arrivée':v.r.indexOf(k)>=0?'En route':k===v.x?'Dégagement':'Près de la route';
  const nm=k=>{const n=DCT[k].n.toLowerCase().replace(/(^|[\s\-'’])(\S)/g,(m,a,b)=>a+b.toUpperCase());return n};
  const rows=F.map(k=>`<div class="dcnr"><b>${k}</b><span>${e(nm(k))} <small>${role(k)}</small></span><i></i></div>`).join('');
  if(L===null)return `<div class="dcbox dcno">${head}<div class="dcsub">${dcnCaption(F.join(' · '))||'Terrains du vol · route · AZBA · SUP AIP · zones'}</div><div class="dcnrs${F.length>7?' dcnrd':''}">${rows}</div><div class="dcln"></div></div>`;
  /* Une case par terrain, dans l'ordre du trajet ; l'en-tête prend la couleur du pire NOTAM (rouge, ambre, gris si rien). Seuls rouge et ambre sont imprimés ; heures en UTC, sans date. */
- const cards=F.map(k=>{const li=L.filter(x=>x.ic===k),w=k===DCT_BASE?'b':k===v.x?'d':'e';
+ const cards=F.map(k=>{const li=L.filter(x=>x.ic===k),w=k===dcDep()||k===dcRet()?'b':k===v.x?'d':'e';
   const ln=li.length?li.map(x=>`<div class="dcl2 ${x.lvl==='R'?'lr':'la'}"><span><b class="${x.lvl==='R'?'cr':'ca'}">${x.lvl==='R'?'ROUGE':'AMBRE'}</b> ${e(x.why||'')}</span><span class="h">${e(x.h||'')}</span></div>`).join(''):'<div class="dcl2 z"><span>Aucun NOTAM rouge ou ambre</span></div>';
   return `<div class="dcad2 ${w}"><div class="t"><span class="tn"><b>${k}</b> · ${e(nm(k))}</span><span>${role(k)}</span></div>${ln}</div>`}).join('');
  return `<div class="dcbox dcno">${head}<div class="dcsub">${dcnCaption(F.join(' · '))}</div>${dcnGaps()}<div class="dcn2">${cards}</div>${!L.length&&!dcv().nf?`<p class="dcnm">${dcnNone()}</p>`:''}<div class="dcleg"><span class="nr">ROUGE</span> terrain ou piste fermé, carburant <span class="no">AMBRE</span> taxiway, fréquence modifiée récemment, piste réduite · heures en UTC, le jour du vol</div></div>`}
@@ -4390,7 +4393,7 @@ function dcCard(id,a){const F=TPI[id]||TPI.V1,A=AC[a],R=DCREG[a],imm=a==='pm'?'F
  const exo=`<div class="dcex"><h6>${e(A.name)} · Exercices du vol ${e(flShort(id))} <small>${e(F.d)}</small></h6><ol>${F.ex.map(x=>`<li><i></i>${e(x)}</li>`).join('')}</ol></div>`;
  const memo=`<div class="dcmemo"><div><b>Avant de rouler</b><span>Mise en route · ATIS · Radio / Radio-nav · BFG : taxi, perso, départ · Panne radio · Menaces</span></div><div><b>HART</b><span>Heading · Airspeed · Radio · Timer</span></div><div><b>HATFIRE</b><span>Heading · Airspeed · Time · Fuel · Icing · Radio/Nav · Engine</span></div></div>`;
  const radio=`<table class="dct dcr"><colgroup><col style="width:19%"><col style="width:19%"><col style="width:26%"><col style="width:13%"><col><col></colgroup><tr><th colspan="6">RADIO · RADIO-NAV</th></tr>${[['COM 1','SOL','121.805','NAV 1',''],['COM 1','TWR','123.205','NAV 1',''],['COM 2','ATIS','129.355','NAV 2',''],['COM 2','GUARD','121.500','NAV 2','']].map(r=>`<tr><td class="k">${r[0]}</td><td>${r[1]}</td><td class="fq">${r[2]}</td><td class="k">${r[3]}</td><td colspan="2">${r[4]}</td></tr>`).join('')}</table>`;
- const V=dcv(),ad=[dcAdBlock(DCT_BASE,'DÉPART · ARRIVÉE')].concat(V.r.map(k=>dcAdBlock(k,'EN ROUTE'))).join(''),adx=V.x?dcAdBlock(V.x,'DÉGAGEMENT'):'';
+ const V=dcv(),ad=(dcDep()===dcRet()?[dcAdBlock(dcDep(),'DÉPART · ARRIVÉE')]:[dcAdBlock(dcDep(),'DÉPART'),dcAdBlock(dcRet(),'ARRIVÉE')]).concat(V.r.map(k=>dcAdBlock(k,'EN ROUTE'))).join(''),adx=V.x?dcAdBlock(V.x,'DÉGAGEMENT'):'';
  const reg=`<table class="dct dcreg"><tr><th></th>${R.cols.map(c=>`<th>${c}</th>`).join('')}</tr>${R.rows.map((r,i)=>`<tr class="r${i}"><td class="k">${r[0]}</td>${r.slice(1).map(x=>`<td><b>${x}</b></td>`).join('')}</tr>`).join('')}</table>`;
  const mn=(L,t)=>`<div class="dcmn"><div class="dcl">${L.split('').map(c=>`<b>${c}</b>`).join('')}</div><ul>${t.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
  const hs=`<div class="dchs">${mn('HASELL',['Height 2000 ft sol mini','Airframe : configuration','Security : harnais','Engine : pompe carburant','Location : zone ABCD','Look out : 180°/90°'])}${mn('TACADE',['Trajectoire','Analyse / actions','Check-list','Assessment : déroute / continue','Décision','Exécution'])}</div>`;
@@ -4414,25 +4417,25 @@ function dcPage(){const id=st.bf&&TPI[st.bf]?st.bf:'V1',a=st.dca||(st.a==='pm'?'
 
 /* Formulaire du trajet : date, heure, départ fixe LFTW, terrains en route par saisie filtrante, retour fixe LFTW, dégagement, collage du PIB. */
 function dctDist(k){const p=x=>{const m=x.match(/(\d+)\s+(\d+)\s+(\d+)\s+([NSEW])/);const v=+m[1]+m[2]/60+m[3]/3600;return(m[4]==='S'||m[4]==='W'?-v:v)*Math.PI/180};
- const a=DCT[DCT_BASE],b=DCT[k],la1=p(a.la),lo1=p(a.lo),la2=p(b.la),lo2=p(b.lo);
+ const a=DCT[dcRet()],b=DCT[k],la1=p(a.la),lo1=p(a.lo),la2=p(b.la),lo2=p(b.lo);
  const h=Math.sin((la2-la1)/2)**2+Math.cos(la1)*Math.cos(la2)*Math.sin((lo2-lo1)/2)**2;return Math.round(2*3440.065*Math.asin(Math.sqrt(h)))}
 function dctLL(k){const p=x=>{const m=x.match(/(\d+)\s+(\d+)\s+(\d+)\s+([NSEW])/);const v=+m[1]+m[2]/60+m[3]/3600;return m[4]==='S'||m[4]==='W'?-v:v};return[p(DCT[k].la),p(DCT[k].lo)]}
 /* Distance (NM) d'un terrain à la route : segments LFTW → terrains en route → LFTW (plan local, précision suffisante à moins de 100 NM). */
 function dctRouteDist(k){const R=dcvRoute().map(dctLL),q=dctLL(k),c=Math.cos(R[0][0]*Math.PI/180),X=P=>[(P[1]-R[0][1])*c*60,(P[0]-R[0][0])*60],Q=X(q);let best=1e9;
  for(let i=0;i<R.length-1;i++){const A=X(R[i]),B=X(R[i+1]),dx=B[0]-A[0],dy=B[1]-A[1],l=dx*dx+dy*dy;let t=l?((Q[0]-A[0])*dx+(Q[1]-A[1])*dy)/l:0;t=Math.max(0,Math.min(1,t));best=Math.min(best,Math.hypot(Q[0]-(A[0]+t*dx),Q[1]-(A[1]+t*dy)))}return best}
-function dcCorrList(){const v=dcv();return Object.keys(DCT).filter(k=>k!==DCT_BASE&&v.r.indexOf(k)<0&&k!==v.x).map(k=>[k,dctRouteDist(k)]).filter(a=>a[1]<=v.w).sort((a,b)=>a[1]-b[1])}
+function dcCorrList(){const v=dcv();return Object.keys(DCT).filter(k=>k!==dcDep()&&k!==dcRet()&&v.r.indexOf(k)<0&&k!==v.x).map(k=>[k,dctRouteDist(k)]).filter(a=>a[1]<=v.w).sort((a,b)=>a[1]-b[1])}
 function dcCorrBox(){const v=dcv(),L=dcCorrList(),on=dcvCorr();
  const items=L.map(([k,d])=>`<label class="dcco${on.indexOf(k)>=0?' on':''}"><input type="checkbox" data-dcs="${k}"${on.indexOf(k)>=0?' checked':''}><span><b>${k}</b> ${e(DCT[k].n)}<small>${Math.max(1,Math.round(d))} NM de la route · ${dctRwLine(DCT[k])}</small></span></label>`).join('');
  return `<div class="dcco0"><div class="dcco1"><b>Terrains près de la route</b><label>Largeur du couloir de part et d’autre<select id="dcw">${[10,15,20,30].map(w=>`<option value="${w}"${v.w===w?' selected':''}>${w} NM</option>`).join('')}</select></label></div><p>Coche ceux à porter dans l’encart NOTAM de la data card (ils ne reçoivent pas de bloc à gauche).</p>${items?`<div class="dcco2">${items}</div>`:`<p class="dcconone">Aucun terrain de la liste à moins de ${v.w} NM de la route.</p>`}</div>`}
 function dcForm(){const v=dcv(),full=v.r.length>=DCR_MAX;
  const chips=v.r.map(k=>`<span class="dcchip"><b>${k}</b> ${e(DCT[k].n)}<button type="button" data-dcrx="${k}" aria-label="Retirer ${k}">✕</button></span>`).join('');
- const opts=Object.keys(DCT).filter(k=>k!==DCT_BASE).sort().map(k=>`<option value="${k}"${v.x===k?' selected':''}>${e(dctLabel(k))} · ${dctDist(k)} NM</option>`).join('');
- const b=DCT[DCT_BASE];
+ const opts=Object.keys(DCT).filter(k=>k!==dcDep()&&k!==dcRet()).sort().map(k=>`<option value="${k}"${v.x===k?' selected':''}>${e(dctLabel(k))} · ${dctDist(k)} NM</option>`).join('');
+ const b=DCT[dcDep()],b2=DCT[dcRet()];
  return `<div class="card dcrt"><div class="dcrth"><h3>Trajet du vol</h3><span>Base Nîmes · terrains à piste revêtue de 1000 m ou plus, à 100 NM ou moins de Nîmes (VAC)</span></div>
  <div class="dcrg"><label>Date<input type="date" id="dcd" value="${v.d}"></label><label>Heure de décollage (heure locale)<input type="time" id="dct" value="${v.t}"></label>${dcvUtc()?`<span class="dcu">= ${dcvUtc()} UTC</span>`:''}</div>
- <div class="dcpath"><div class="dcp1"><small>Départ</small><b>LFTW ${e(b.n)}</b></div><span class="dca">→</span>
+ <div class="dcpath"><div class="dcp1"><small>Départ</small><b>${dcDep()} ${e(b.n)}</b></div><span class="dca">→</span>
  <div class="dcp2"><small>En route (jusqu’à ${DCR_MAX})</small><div class="dcch">${chips}${full?'<em>3 terrains en route : retire-en un pour en ajouter</em>':`<div class="dccb"><input type="text" id="dcq" autocomplete="off" autocapitalize="characters" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="dcls" placeholder="Taper les lettres : code OACI ou nom (ex. LFMU, BEZ)"><ul id="dcls" role="listbox" hidden></ul></div>`}</div></div>
- <span class="dca">→</span><div class="dcp1"><small>Arrivée</small><b>LFTW ${e(b.n)}</b></div></div>
+ <span class="dca">→</span><div class="dcp1"><small>Arrivée</small><b>${dcRet()} ${e(b2.n)}</b></div></div>
  <label class="dcxl">Dégagement (à choisir)<select id="dcx"><option value="">— aucun —</option>${opts}</select></label>
  ${dcCorrBox()}
  ${dcnForm()}`}
@@ -4498,7 +4501,7 @@ function dcqShow(){const inp=document.getElementById('dcq'),ul=document.getEleme
  ul.innerHTML=L.length?L.map((k,i)=>`<li role="option" data-dcr="${k}" class="${i===dcqI?'on':''}" aria-selected="${i===dcqI}"><b>${k}</b> ${e(DCT[k].n)}${DCT[k].s==='R'?' <em>usage restreint</em>':''}<small>${dctRwLine(DCT[k])} · ${dctDist(k)} NM</small></li>`).join('')+(L.length===1?'<li class="dch1">Entrée pour valider</li>':''):'<li class="dcnone">Aucun terrain correspondant (piste revêtue ≥ 1000 m, ≤ 100 NM de Nîmes)</li>';
  ul.hidden=false;inp.setAttribute('aria-expanded','true');ul._L=L}
 function dcqHide(){const inp=document.getElementById('dcq'),ul=document.getElementById('dcls');if(ul)ul.hidden=true;if(inp)inp.setAttribute('aria-expanded','false')}
-function dcqAdd(k){const v=dcv();if(!DCT[k]||k===DCT_BASE||v.r.indexOf(k)>=0||v.r.length>=DCR_MAX)return;v.r.push(k);dcvSave();st.keepScroll=true;render();setTimeout(()=>{const q=document.getElementById('dcq');if(q)q.focus()},30)}
+function dcqAdd(k){const v=dcv();if(!DCT[k]||k===dcDep()||k===dcRet()||v.r.indexOf(k)>=0||v.r.length>=DCR_MAX)return;v.r.push(k);dcvSave();st.keepScroll=true;render();setTimeout(()=>{const q=document.getElementById('dcq');if(q)q.focus()},30)}
 document.addEventListener('input',ev=>{const t=ev.target;if(!t||!t.id)return;
  if(t.id==='dcq'){dcqI=0;dcqShow()}
  else if(t.id==='dcp'){dcv().p=t.value}});
@@ -5522,7 +5525,8 @@ function pvSetUtc(u){const v=dcv();if(!/^\d\d:\d\d$/.test(u)){v.t='';return}cons
 const pvRad=d=>d*Math.PI/180;
 function pvNM(a,b){const R=3440.065,dl=pvRad(b[0]-a[0]),dn=pvRad(b[1]-a[1]),h=Math.sin(dl/2)**2+Math.cos(pvRad(a[0]))*Math.cos(pvRad(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 function pvBrg(a,b){const y=Math.sin(pvRad(b[1]-a[1]))*Math.cos(pvRad(b[0])),x=Math.cos(pvRad(a[0]))*Math.sin(pvRad(b[0]))-Math.sin(pvRad(a[0]))*Math.cos(pvRad(b[0]))*Math.cos(pvRad(b[1]-a[1]));return (Math.atan2(y,x)*180/Math.PI+360)%360}
-function pvPts(){const p=pvS();if(p.wp&&p.wp.length>=2)return p.wp.map(w=>({n:w.n,ll:[w.la,w.lo]}));const v=dcv();return [DCT_BASE].concat(v.r,[DCT_BASE]).map(k=>({n:k,ll:dctLL(k)}))}
+function pvCodes(){const v=dcv();return [dcDep()].concat(v.r,[dcRet()])}
+function pvPts(){const p=pvS();if(p.wp&&p.wp.length>=2)return p.wp.map(w=>({n:w.n,ll:[w.la,w.lo]}));return pvCodes().map(k=>({n:k,ll:dctLL(k)}))}
 /* ---- météo des terrains (METAR via wx.js) ---- */
 function pvMet(k){return st.wxm&&st.wxm[k]&&st.wxm[k].mt}
 function pvEnsureMet(L){st.pvml=st.pvml||{};L.forEach(k=>{if(!k||pvMet(k)||st.pvml[k]||typeof wxMetLoad!=='function')return;st.pvml[k]=1;wxMetLoad(k).then(()=>{st.pvml[k]=0;pvPaint()}).catch(()=>{st.pvml[k]=0})})}
@@ -5533,11 +5537,23 @@ function pvWx(k){const m=pvMet(k);if(!m)return `<td colspan="4" class="muted">ME
   bad=(m.vis!=null&&m.vis<5000)||(m.ceil!=null&&m.ceil<1500),warn=(m.vis!=null&&m.vis<8000)||(m.ceil!=null&&m.ceil<2500)||m.wg;
  const tag=bad?'<span class="pvtag ko">limite VFR</span>':warn?'<span class="pvtag am">'+(m.wg?'rafales':'à surveiller')+'</span>':'<span class="pvtag ok">VFR</span>';
  return `<td>${vent}</td><td>${m.vis==null?'—':(m.vis>=9999?'≥ 10 km':m.vis+' m')}</td><td>${ce}</td><td>${tag}</td>`}
-function pvTer(L,rm){return `<table class="pvtab"><thead><tr><th>Terrain</th><th>Vent</th><th>Visibilité</th><th>Plafond</th><th></th></tr></thead><tbody>${L.map(k=>`<tr><th>${k}<small>${e(DCT[k]?DCT[k].n:'')}</small>${rm&&k!==DCT_BASE?`<button class="pvx" data-pvrm="${rm}:${k}" aria-label="Retirer ${k}">✕</button>`:''}</th>${pvWx(k)}</tr>`).join('')}</tbody></table>`}
-function pvPick(w,excl){const o=Object.keys(DCT).filter(k=>k!==DCT_BASE&&excl.indexOf(k)<0).sort().map(k=>`<option value="${k}">${k} · ${e(DCT[k].n)}</option>`).join('');return `<select class="pvsel" data-pvadd="${w}" aria-label="Ajouter un terrain"><option value="">+ Ajouter un terrain</option>${o}</select>`}
-function pvMeteo(){const p=pvS(),v=dcv(),mine=[DCT_BASE].concat(v.r),mon=[DCT_BASE].concat(p.mon);pvEnsureMet(mine.concat(mon,v.x?[v.x]:[]));
- return `<div class="pvg2"><div class="card pvenc"><h3>🧑‍✈️ Où mon moniteur veut aller</h3>${pvTer(mon,'mon')}${p.mon.length<DCR_MAX?pvPick('mon',mon):''}</div>
- <div class="card pvenc"><h3>🙋 Où je voudrais aller</h3>${pvTer(mine,'r')}${v.r.length<DCR_MAX?pvPick('r',mine):''}</div></div>
+function pvTer(L,rm){return `<table class="pvtab"><thead><tr><th>Terrain</th><th>Vent</th><th>Visibilité</th><th>Plafond</th><th></th></tr></thead><tbody>${L.map(k=>`<tr><th>${k}<small>${e(DCT[k]?DCT[k].n:'')}</small>${rm&&(rm==='mon'?pvS().mon.indexOf(k)>=0:dcv().r.indexOf(k)>=0)?`<button class="pvx" data-pvrm="${rm}:${k}" aria-label="Retirer ${k}">✕</button>`:''}</th>${pvWx(k)}</tr>`).join('')}</tbody></table>`}
+function pvCombo(w,cur,ph){return `<div class="pvcb"><input type="text" class="pvsel" data-pvcb="${w}" value="${e(cur&&DCT[cur]?cur+' · '+DCT[cur].n:'')}" placeholder="${e(ph)}" autocomplete="off" autocapitalize="characters" spellcheck="false" role="combobox" aria-expanded="false" aria-label="${e(ph)}"><ul class="pvcl" role="listbox" hidden></ul></div>`}
+function pvPick(w){return pvCombo(w,'','+ Ajouter un terrain : taper A, LFM, Avignon…')}
+function pvExcl(w){const v=dcv(),p=pvS();return w==='r'?[dcDep(),dcRet()].concat(v.r):w==='mon'?[dcDep()].concat(p.mon):w==='x'?[dcDep(),dcRet()]:[]}
+function pvFind(q,w){const n=dctNorm(q).trim(),ex=pvExcl(w);
+ const rank=k=>{if(!n)return 0;if(dctNorm(k).indexOf(n)===0)return 0;const nm=dctNorm(DCT[k].n);if(nm.split(/[\s'’-]+/).some(x=>x.indexOf(n)===0))return 1;return nm.indexOf(n)>=0||dctNorm(k).indexOf(n)>=0?2:9};
+ return Object.keys(DCT).filter(k=>ex.indexOf(k)<0&&rank(k)<9).sort((a,b)=>rank(a)-rank(b)||pvNM(dctLL(dcDep()),dctLL(a))-pvNM(dctLL(dcDep()),dctLL(b))).slice(0,8)}
+function pvChoose(w,k){const v=dcv(),p=pvS();if(!DCT[k])return;
+ if(w==='dep'){v.dep=k;if(v.ret===k)v.ret='';v.r=v.r.filter(x=>x!==k);if(v.x===k)v.x=''}
+ else if(w==='ret'){v.ret=k===dcDep()?'':k;v.r=v.r.filter(x=>x!==k);if(v.x===k)v.x=''}
+ else if(w==='r'){if(v.r.indexOf(k)<0&&k!==dcDep()&&k!==dcRet()&&v.r.length<DCR_MAX)v.r.push(k)}
+ else if(w==='mon'){if(p.mon.indexOf(k)<0&&k!==dcDep()&&p.mon.length<DCR_MAX)p.mon.push(k)}
+ else if(w==='x'){if(k!==dcDep()&&k!==dcRet())v.x=k}
+ dcvSave();pvSave();st.keepScroll=true;render()}
+function pvMeteo(){const p=pvS(),v=dcv(),mine=pvCodes().filter((k,i,a)=>a.indexOf(k)===i),mon=[dcDep()].concat(p.mon);pvEnsureMet(mine.concat(mon,v.x?[v.x]:[]));
+ return `<div class="pvg2"><div class="card pvenc"><h3>🧑‍✈️ Où mon moniteur veut aller</h3>${pvTer(mon,'mon')}${p.mon.length<DCR_MAX?pvPick('mon'):''}</div>
+ <div class="card pvenc"><h3>🙋 Où je voudrais aller</h3>${pvTer(mine,'r')}${v.r.length<DCR_MAX?pvPick('r'):''}</div></div>
  <p class="src">METAR : Iowa Environmental Mesonet / aviationweather.gov (NOAA), non officiels : confirmer sur Aéroweb et SOFIA-Briefing. Les couleurs sont un repère rapide (visibilité, plafond, rafales), pas une décision. <span class="vt syn">À confirmer</span> seuils du repère (5 km, 1500 ft, 8 km, 2500 ft).</p>
  ${typeof wxBanner==='function'?wxBanner():''}
  <details class="pvlearn"><summary>Rappel du cours : lire la météo du large au précis</summary>${prepTab('meteo')}</details>`}
@@ -5568,25 +5584,24 @@ function pvNotam(){if(typeof dcnEnsure==='function'&&typeof document!=='undefine
 /* ---- route et carburant ---- */
 function pvMetrics(){const p=pvS(),P=pvPts(),tas=Math.max(40,+p.tas||100),m={legs:[],nm:0};
  for(let i=0;i<P.length-1;i++){const d=pvNM(P[i].ll,P[i+1].ll),b=pvBrg(P[i].ll,P[i+1].ll);m.legs.push({a:P[i].n,b:P[i+1].n,d,brg:b,t:d/tas*60});m.nm+=d}
- const el=DCT[DCT_BASE]?DCT[DCT_BASE].alt:0;m.climb=Math.max(0,((+p.alt||0)-el)/1000);m.cruise=m.nm/tas*60;m.nav=Math.round(m.cruise+m.climb);
- const x=dcv().x;m.dg=x?Math.round(pvNM(dctLL(DCT_BASE),dctLL(x))/tas*60):0;
- const w=pvMet(DCT_BASE);m.wind=null;if(w&&w.ws!=null&&w.wd!=null&&w.ws>0){let t=0;m.legs.forEach(l=>{const wa=pvRad(w.wd-l.brg),s=w.ws*Math.sin(wa)/tas;if(Math.abs(s)>=1){t+=l.d/tas*60;return}const gs=tas*Math.cos(Math.asin(s))-w.ws*Math.cos(wa);t+=l.d/Math.max(30,gs)*60});m.wind={min:Math.round(t-m.cruise),ws:w.ws,wd:w.wd}}
+ const el=DCT[dcDep()]?DCT[dcDep()].alt:0;m.climb=Math.max(0,((+p.alt||0)-el)/1000);m.cruise=m.nm/tas*60;m.nav=Math.round(m.cruise+m.climb);
+ const x=dcv().x;m.dg=x?Math.round(pvNM(dctLL(dcRet()),dctLL(x))/tas*60):0;
+ const w=pvMet(dcDep());m.wind=null;if(w&&w.ws!=null&&w.wd!=null&&w.ws>0){let t=0;m.legs.forEach(l=>{const wa=pvRad(w.wd-l.brg),s=w.ws*Math.sin(wa)/tas;if(Math.abs(s)>=1){t+=l.d/tas*60;return}const gs=tas*Math.cos(Math.asin(s))-w.ws*Math.cos(wa);t+=l.d/Math.max(30,gs)*60});m.wind={min:Math.round(t-m.cruise),ws:w.ws,wd:w.wd}}
  return m}
 function pvSync(){const p=pvS(),m=pvMetrics();if(!st.cf||!CFA[st.cf.a]||st.cf.a!==p.a){const o=typeof carbSt==='function'?carbSt():{},A=CFA[p.a];st.cf={a:p.a,ro:A.tx,na:o.na,ig:o.ig,di:o.di,re:o.re,ma:o.ma,cs:A.cs,fb:A.fb}}
  const c=carbSt(),A=CFA[p.a];c.na=m.nav+(+p.wm||0);c.re=+p.rs||30;if(p.a==='pm'&&A.cs){c.ig=Math.round(5/A.cs*60);c.di=dcv().x?Math.max(m.dg,Math.round(10/A.cs*60)):0}else c.di=dcv().x?m.dg:0;st.wb=st.wb||{};st.wb.a=p.a;st.a=p.a;st.dca=p.a;return m}
 function pvFuel(){const c=carbSt(),n=x=>Math.max(0,+x||0),cs=n(c.cs),ro=cs?n(c.ro)/cs*60:0,tot=ro+n(c.na)+n(c.ig)+n(c.di)+n(c.re)+n(c.ma);return {min:Math.round(tot),L:cs?Math.ceil(tot*cs/60-1e-9):null,fb:n(c.fb),cs:cs,ro:n(c.ro)}}
-function pvRoute(){const p=pvS(),v=dcv(),m=pvSync(),f=pvFuel(),A=CFA[p.a];pvEnsureMet([DCT_BASE]);
+function pvRoute(){const p=pvS(),v=dcv(),m=pvSync(),f=pvFuel(),A=CFA[p.a];pvEnsureMet([dcDep()]);
  const legs=m.legs.map(l=>`<tr><td>${e(l.a)} → ${e(l.b)}</td><td>${pvR(l.d,0)} NM</td><td>${String(Math.round(l.brg)).padStart(3,'0')}°</td><td>${Math.round(l.t)} min</td></tr>`).join('');
- const opts=Object.keys(DCT).filter(k=>k!==DCT_BASE).sort().map(k=>`<option value="${k}"${v.x===k?' selected':''}>${k} · ${e(DCT[k].n)} · ${pvR(pvNM(dctLL(DCT_BASE),dctLL(k)),0)} NM</option>`).join('');
  const chips=v.r.map(k=>`<span class="dcchip"><b>${k}</b> ${e(DCT[k].n)}<button type="button" data-pvrm="r:${k}" aria-label="Retirer ${k}">✕</button></span>`).join('');
  const F=(k,l,u,min)=>`<label class="pvf"><span>${l}</span><input type="number" inputmode="decimal" min="${min||0}" step="any" data-pvf="${k}" value="${e(p[k])}"><i>${u}</i></label>`;
  const wind=m.wind?`${m.wind.min>=0?'+':''}${m.wind.min} min (≈ ${m.wind.min>0?'+':''}${pvR(m.wind.min*A.cs/60,1)} L)`:'non calculable (METAR du départ absent)';
- return `<div class="card pvrt"><h3>Ma route</h3><div class="pvpath"><div><small>Départ</small><b>${DCT_BASE} ${e(DCT[DCT_BASE].n)}</b></div><span>→</span><div><small>En route</small><div>${chips||'<em class="muted">aucun</em>'}${v.r.length<DCR_MAX?pvPick('r',[DCT_BASE].concat(v.r)):''}</div></div><span>→</span><div><small>Retour</small><b>${DCT_BASE}</b></div></div>
-  <label class="pvf pvsl"><span>Dégagement</span><select id="dcx"><option value="">— aucun —</option>${opts}</select></label>
+ return `<div class="card pvrt"><h3>Ma route</h3><div class="pvpath"><div><small>Départ</small><b>${dcDep()} ${e(DCT[dcDep()].n)}</b></div><span>→</span><div><small>En route</small><div>${chips||'<em class="muted">aucun</em>'}${v.r.length<DCR_MAX?pvPick('r'):''}</div></div><span>→</span><div><small>Retour</small><b>${dcRet()} ${e(DCT[dcRet()].n)}</b></div></div>
+  <div class="pvf pvsl"><span>Dégagement</span>${pvCombo('x',v.x,'Taper A, LFM, Avignon… (aucun par défaut)')}${v.x?`<button type="button" class="pvx" data-pvrm="x:${v.x}">✕ aucun dégagement</button>`:''}</div>
   <div class="pvfs">${F('alt','Altitude','ft')}${F('tas','Vitesse vraie (TAS)','kt',40)}<label class="pvf"><span>Réserve finale</span><select data-pvf="rs">${[10,30,45].map(x=>`<option value="${x}"${+p.rs===x?' selected':''}>${x} min${x===45?' (nuit)':''}</option>`).join('')}</select></label></div>
   <div class="pvimp"><label class="pvbtn">⬆ Importer une route<input type="file" id="pvfile" accept=".gpx,.kml,.fpl,.pln,.xml" hidden></label><button type="button" class="pvbtn" data-pvx="gpx">⬇ Exporter GPX</button><button type="button" class="pvbtn" data-pvx="fpl">⬇ Exporter FPL</button>${p.wp?`<button type="button" class="pvbtn" data-pvx="clr">Revenir au trajet par terrains</button>`:''}</div>
   <p class="src">${p.wp?`Route importée : <b>${e(p.wn||'sans nom')}</b> (${p.wp.length} points). `:''}Formats lus : GPX (route, trace ou points), KML, FPL (Garmin / ForeFlight), PLN. Écrits : GPX 1.1 et FPL. <span class="vt syn">À confirmer</span> à tester avec un export réel de SD-VFR Next et de ForeFlight.</p></div>
- <div class="pvg2"><div class="card"><h3>Étapes</h3><table class="pvtab"><thead><tr><th>Tronçon</th><th>Distance</th><th>Route vraie</th><th>Temps</th></tr></thead><tbody>${legs}</tbody><tfoot><tr><th>Total</th><th>${pvR(m.nm,0)} NM</th><th></th><th>${m.nav} min</th></tr></tfoot></table><p class="src">Temps sans vent : distance ÷ TAS, plus 1 min par 1000 ft de montée au-dessus de ${DCT[DCT_BASE].alt} ft (CPTM P-Mentor, paramètres de navigation). Routes vraies, sans déclinaison. ${p.a==='p2'?'<span class="vt syn">À confirmer</span> TAS et montée P-2010 : valeurs du P-Mentor reprises, à régler.':''}</p></div>
+ <div class="pvg2"><div class="card"><h3>Étapes</h3><table class="pvtab"><thead><tr><th>Tronçon</th><th>Distance</th><th>Route vraie</th><th>Temps</th></tr></thead><tbody>${legs}</tbody><tfoot><tr><th>Total</th><th>${pvR(m.nm,0)} NM</th><th></th><th>${m.nav} min</th></tr></tfoot></table><p class="src">Temps sans vent : distance ÷ TAS, plus 1 min par 1000 ft de montée au-dessus de ${DCT[dcDep()].alt} ft (CPTM P-Mentor, paramètres de navigation). Routes vraies, sans déclinaison. ${p.a==='p2'?'<span class="vt syn">À confirmer</span> TAS et montée P-2010 : valeurs du P-Mentor reprises, à régler.':''}</p></div>
  <div class="card"><h3>Carburant sans vent · ${A.n}</h3><div id="cres">${carbRes()}</div>
   <div class="pvwind"><b>Influence du vent</b> <span>${wind}</span><small>Estimation d’après le vent de surface du METAR du départ : ordre de grandeur seulement (voir WINTEM à 2000 et 5000 ft). Non incluse dans le total ci-dessus.</small>
   ${F('wm','Minutes à ajouter à la main','min')}</div>
@@ -5644,7 +5659,7 @@ function pvCard(k,role){const D=pvPerfData(k),R=pvRunway(D),av=R.use,t1=pvVer(D.
   <div class="s">Gris : longueur VAC${R.state?` · couleur : longueur retenue (${av} m)`:''} · repères D (décollage) et A (atterrissage)</div>${nt}
   <table class="pvtab"><tbody><tr><th>Décollage TODR ×1,30</th><td>${Math.round(D.todr)} m</td><td><span class="pvtag ${t1[0]}">${t1[1]}</span></td></tr><tr><th>Atterrissage LDR ×1,30</th><td>${Math.round(D.ldr)} m</td><td><span class="pvtag ${t2[0]}">${t2[1]}</span></td></tr><tr><th>Arrêt ASDR</th><td>${Math.round(D.asdr)} m</td><td><span class="pvtag ${t3[0]}">${t3[1]}</span></td></tr></tbody></table>
   ${D.ldOut?'<p class="src"><span class="vt syn">À confirmer</span> Altitude pression au-dessus de 3000 ft : tableau d’atterrissage du QRH non couvert, valeurs bornées à 3000 ft.</p>':''}</div>`}
-function pvPerf(){const p=pvS(),v=dcv(),L=[[DCT_BASE,'Départ et retour']];v.r.forEach(k=>L.push([k,'Escale']));if(v.x)L.push([v.x,'Dégagement']);pvEnsureMet(L.map(x=>x[0]));if(typeof dcnEnsure==='function'&&typeof document!=='undefined'&&document.getElementById)dcnEnsure(0);
+function pvPerf(){const p=pvS(),v=dcv(),L=[[dcDep(),dcDep()===dcRet()?'Départ et retour':'Départ']];v.r.forEach(k=>L.push([k,'Escale']));if(dcRet()!==dcDep())L.push([dcRet(),'Retour']);if(v.x)L.push([v.x,'Dégagement']);pvEnsureMet(L.map(x=>x[0]));if(typeof dcnEnsure==='function'&&typeof document!=='undefined'&&document.getElementById)dcnEnsure(0);
  const ctl=`<div class="pvfs"><label class="pvf"><span>Température (toutes les pistes)</span><input type="number" step="1" data-pvf="oat" value="${e(p.oat)}" placeholder="METAR"><i>°C</i></label><label class="pvchk"><input type="checkbox" data-pvh="1"${p.herbe?' checked':''}> Piste en herbe (+20 % au décollage, AFM p.5-10)</label></div>`;
  if(p.a==='p2')return `<div class="pvnote">P-2010 : le CPTM P-2010 fourni ne donne ni coefficient de performance ni tableaux. <span class="vt syn">À confirmer</span> Reporter les distances de l’AFM P2010 (section 5) ; ne pas utiliser les tableaux du P-Mentor pour cet avion.</div>
   <div class="card"><h3>Performances P-2010</h3><p>Aucun tableau intégré. Lire dans l’AFM P2010, section 5, le décollage et l’atterrissage à la masse du jour, puis comparer à la piste VAC (${L.map(x=>x[0]+' '+DCT[x[0]].rw.map(r=>r[1]).join('/')+' m').join(' · ')}). Marge de l’école : <span class="vt syn">À confirmer</span> (×1,30 au P-Mentor).</p></div>`;
@@ -5656,14 +5671,15 @@ function pvPerf(){const p=pvS(),v=dcv(),L=[[DCT_BASE,'Départ et retour']];v.r.f
 function pvTab(k){return k==='meteo'?pvMeteo():k==='notam'?pvNotam():k==='route'?pvRoute():k==='mb'?pvMb():pvPerf()}
 function prepHtml(){const p=pvS(),v=dcv();st.pt=Math.max(0,Math.min(5,+st.pt||0));const i=st.pt;
  const bar=`<div class="card pvbar"><div class="pvac" role="group" aria-label="Choisir l’avion">${['pm','p2'].map(k=>`<button data-pva="${k}" aria-pressed="${k===p.a}">${CFA[k].n}</button>`).join('')}</div>
-  <label class="pvf"><span>Date</span><input type="date" id="pvd" value="${v.d}"></label><label class="pvf"><span>Heure de décollage (UTC)</span><input type="time" id="pvt" value="${pvUtc()}"></label>${v.t?`<span class="pvloc">= ${v.t} heure locale</span>`:''}<span class="pvsum">${[DCT_BASE].concat(v.r,[DCT_BASE]).join(' → ')}${v.x?' · dgt '+v.x:''}</span></div>`;
+  <div class="pvf"><span>Départ</span>${pvCombo('dep',dcDep(),'Départ')}</div><div class="pvf"><span>Retour</span>${pvCombo('ret',dcRet(),'Retour')}</div>
+  <label class="pvf"><span>Date</span><input type="date" id="pvd" value="${v.d}"></label><label class="pvf"><span>Heure de décollage (UTC)</span><input type="time" id="pvt" value="${pvUtc()}"></label>${v.t?`<span class="pvloc">= ${v.t} heure locale</span>`:''}<span class="pvsum">${pvCodes().join(' → ')}${v.x?' · dgt '+v.x:''}</span></div>`;
  const tabs=PVT.map((t,n)=>`<button role="tab" data-pt="${n}" aria-selected="${n===i}">${n+1} · ${e(t[1])}</button>`).join('')+`<button role="tab" data-pt="5" aria-selected="${i===5}" class="pvmore">Compléments</button>`;
  let body;if(i===5){const q=PVQ.some(x=>x[0]===st.pq)?st.pq:'dossier';body=`<div class="pvqs">${PVQ.map(x=>`<button data-pq="${x[0]}" aria-pressed="${x[0]===q}">${e(x[1])}</button>`).join('')}</div><section class="page partie2 prep">${prepTab(q)}</section>`}
  else body=`${pvEleve()?`<div class="pvhint">${i+1} · ${e(PVT[i][2])}</div>`:''}<div id="pvbody">${pvTab(PVT[i][0])}</div>`;
  return `${bar}<nav class="steps pvsteps" role="tablist" aria-label="Étapes de la préparation du vol">${tabs}</nav>${body}<div class="nav2"><button data-pt="${i-1}" ${i?'':'disabled'}>← Précédent</button><button class="pri" data-pt="${i+1}" ${i<4?'':'disabled'}>Suivant →</button></div>`}
 /* ---- résumé pour le briefing ---- */
 function pvBriefBox(){const p=pvS(),v=dcv();if(!v.r.length&&!p.wp&&!pvUtc())return '';const m=pvMetrics(),f=pvFuel(),r=pvWbRes(),V=pvVerdict(),t=r&&r.pts?r.pts[0]:null;
- const L=[`<b>Avion</b> : ${e(CFA[p.a].n)} · <b>Date</b> ${dcvDate()}${pvUtc()?' · décollage '+pvUtc()+' UTC':''}`,`<b>Route</b> : ${[DCT_BASE].concat(v.r,[DCT_BASE]).join(' → ')}${v.x?' · dégagement '+v.x:''} · ${pvR(m.nm,0)} NM · ${m.nav} min sans vent · ${p.alt} ft · ${p.tas} kt`,
+ const L=[`<b>Avion</b> : ${e(CFA[p.a].n)} · <b>Date</b> ${dcvDate()}${pvUtc()?' · décollage '+pvUtc()+' UTC':''}`,`<b>Route</b> : ${pvCodes().join(' → ')}${v.x?' · dégagement '+v.x:''} · ${pvR(m.nm,0)} NM · ${m.nav} min sans vent · ${p.alt} ft · ${p.tas} kt`,
   `<b>Carburant minimum</b> : ${f.L==null?'—':f.L+' L'} (${f.min} min, réserve finale ${p.rs} min, sans vent)`,t?`<b>Masse et centrage</b> : décollage ${pvR(t.m,0)} kg · CG ${pvR(t.mac,1)} % · ${t.ok?'dans l’enveloppe':'HORS ENVELOPPE'}`:'',`<b>NOTAM</b> : ${e(V.t)}`].filter(Boolean);
  return `<div class="card pvbf"><h3>Ma préparation (reprise de Préparation du vol)</h3><ul class="tick">${L.map(x=>`<li>${x}</li>`).join('')}</ul></div>`}
 /* ---- événements ---- */
@@ -5671,15 +5687,25 @@ if(typeof document!=='undefined'&&document.addEventListener){
  document.addEventListener('click',ev=>{const T=ev.target;if(!T||!T.closest)return;
   const a=T.closest('[data-pva]');if(a){const p=pvS();p.a=a.dataset.pva;p.sigw='';pvSave();st.keepScroll=true;render();return}
   const q=T.closest('[data-pq]');if(q){st.pq=q.dataset.pq;st.keepScroll=true;render();return}
-  const r=T.closest('[data-pvrm]');if(r){const [w,k]=r.dataset.pvrm.split(':'),p=pvS(),v=dcv();if(w==='mon')p.mon=p.mon.filter(x=>x!==k);else{v.r=v.r.filter(x=>x!==k);dcvSave()}pvSave();st.keepScroll=true;render();return}
+  const r=T.closest('[data-pvrm]');if(r){const [w,k]=r.dataset.pvrm.split(':'),p=pvS(),v=dcv();if(w==='mon')p.mon=p.mon.filter(x=>x!==k);else if(w==='x'){v.x='';dcvSave()}else{v.r=v.r.filter(x=>x!==k);dcvSave()}pvSave();st.keepScroll=true;render();return}
   const x=T.closest('[data-pvx]');if(x){const t=x.dataset.pvx;if(t==='clr'){const p=pvS();p.wp=null;p.wn='';pvSave();st.keepScroll=true;render()}else pvExport(t);return}});
  document.addEventListener('change',ev=>{const t=ev.target;if(!t)return;const p=typeof pvS==='function'?pvS():null;if(!p)return;
-  if(t.dataset&&t.dataset.pvadd){const k=t.value,v=dcv();if(DCT[k]){if(t.dataset.pvadd==='mon'){if(p.mon.indexOf(k)<0&&p.mon.length<DCR_MAX)p.mon.push(k)}else if(v.r.indexOf(k)<0&&v.r.length<DCR_MAX){v.r.push(k);dcvSave()}pvSave();st.keepScroll=true;render()}return}
   if(t.dataset&&t.dataset.pvf){p[t.dataset.pvf]=t.tagName==='SELECT'?+t.value:t.value;pvSave();st.keepScroll=true;render();return}
   if(t.dataset&&t.dataset.pvh){p.herbe=t.checked;pvSave();st.keepScroll=true;render();return}
   if(t.id==='pvd'&&/^\d{4}-\d\d-\d\d$/.test(t.value)){const v=dcv(),u=pvUtc();v.d=t.value;if(u)pvSetUtc(u);dcvSave();st.keepScroll=true;render();return}
   if(t.id==='pvt'){pvSetUtc(t.value);dcvSave();st.keepScroll=true;render();return}
   if(t.id==='pvfile'&&t.files&&t.files[0]){pvImport(t.files[0]);t.value=''}});
+ let pvI=0;
+ const pvIs=i=>i&&i.dataset&&i.dataset.pvcb!==undefined,pvLs=i=>i.parentNode.querySelector('.pvcl'),pvQ=i=>i.dataset.q!==undefined?i.dataset.q:i.value;
+ const pvShow=i=>{const L=pvFind(pvQ(i),i.dataset.pvcb),ul=pvLs(i);if(!L.length){ul.hidden=true;i.setAttribute('aria-expanded','false');return}
+  pvI=Math.min(Math.max(pvI,0),L.length-1);ul.innerHTML=L.map((k,n)=>`<li role="option" data-pvo="${k}" aria-selected="${n===pvI}"><b>${k}</b> ${e(DCT[k].n)}</li>`).join('');ul.hidden=false;i.setAttribute('aria-expanded','true')};
+ document.addEventListener('focusin',ev=>{const i=ev.target;if(pvIs(i)){i.dataset.q='';i.select();pvI=0;pvShow(i)}});
+ document.addEventListener('input',ev=>{const i=ev.target;if(pvIs(i)){i.dataset.q=i.value;pvI=0;pvShow(i)}});
+ document.addEventListener('keydown',ev=>{const i=ev.target;if(!pvIs(i))return;const L=pvFind(pvQ(i),i.dataset.pvcb);
+  if(ev.key==='ArrowDown'){ev.preventDefault();pvI=Math.min(pvI+1,L.length-1);pvShow(i)}else if(ev.key==='ArrowUp'){ev.preventDefault();pvI=Math.max(pvI-1,0);pvShow(i)}
+  else if(ev.key==='Enter'){ev.preventDefault();if(L.length)pvChoose(i.dataset.pvcb,L[Math.max(0,pvI)])}else if(ev.key==='Escape'){pvLs(i).hidden=true;i.blur()}});
+ document.addEventListener('mousedown',ev=>{const o=ev.target.closest&&ev.target.closest('[data-pvo]');if(o){ev.preventDefault();const i=o.closest('.pvcb').querySelector('input');pvChoose(i.dataset.pvcb,o.dataset.pvo)}});
+ document.addEventListener('focusout',ev=>{const i=ev.target;if(pvIs(i)){setTimeout(()=>{const ul=pvLs(i);if(!ul)return;ul.hidden=true;i.setAttribute('aria-expanded','false');const w=i.dataset.pvcb,cur=w==='dep'?dcDep():w==='ret'?dcRet():w==='x'?dcv().x:'';i.value=cur&&DCT[cur]?cur+' · '+DCT[cur].n:'';delete i.dataset.q},120)}});
 }
 
 /* ===== Cours FLOW (sol et vol, boutons surlignés dans le cockpit) et Tour avion (visite pré-vol visuelle) ===== */
@@ -6874,7 +6900,7 @@ function navGroups(){const L=COURSES.filter(x=>rvKeep(x)&&!x.home),pre=[],les=[]
  L.forEach(x=>{if(x.solo)soc=x;else if(['c01','bfg','dcard'].includes(x.id))pre.push(x);else if(['flow','tour'].includes(x.id))ft.push(x);else les.push(x)});
  return [{k:'soc',t:'Connaissances',ic:'book',items:SOC_MENU.map((m,i)=>({soc:m,ic:SOCI[i]||'book'}))},{k:'les',t:'Cours',ic:'plane',items:ft.sort((a,b)=>(a.id==='flow'?0:1)-(b.id==='flow'?0:1)).concat(les).map(x=>({c:x}))},{k:'pre',t:'Prep Vol',ic:'check',items:pre.sort((a,b)=>['c01','dcard','bfg'].indexOf(a.id)-['c01','dcard','bfg'].indexOf(b.id)).map(x=>({c:x}))},{k:'out',t:'Outils',ic:'tool',items:(typeof TOOLS!=='undefined'?TOOLS.filter(x=>!x.hid):[]).map(x=>({c:x}))}]}
 const navItem=it=>it.soc?`<li><button data-c="c00" data-sp="${it.soc[1]}" aria-current="${st.c==='c00'&&st.p===it.soc[1]}">${nI(it.ic,'nmi')}<span class="tt">${e(it.soc[0])}</span></button></li>`
- :`<li><button data-c="${it.c.id}" aria-current="${it.c.id===st.c}">${NPRE[it.c.id]?nI(NPRE[it.c.id],'nmi'):`<span class="no">${it.c.id==='prog'?nI('prog','nmi'):e(it.c.n)}</span>`}<span class="tt">${e(it.c.id==='prog'?'Programme par vol':it.c.title)}${TPMAP[it.c.id]?`<small>Vol ${e(TPMAP[it.c.id].slice(0,2).map(flShort).join(' · ')+(TPMAP[it.c.id].length>2?' …':''))}</small>`:''}</span>${rvNavTag(it.c)}</button></li>`;
+ :`<li><button data-c="${it.c.id}" aria-current="${it.c.id===st.c}">${NPRE[it.c.id]?nI(NPRE[it.c.id],'nmi'):`<span class="no">${it.c.id==='prog'?nI('prog','nmi'):e(it.c.n)}</span>`}<span class="tt">${e(it.c.id==='prog'?'Programme par vol':it.c.title)}${TPMAP[it.c.id]&&it.c.id!=='c01'?`<small>Vol ${e(TPMAP[it.c.id].slice(0,2).map(flShort).join(' · ')+(TPMAP[it.c.id].length>2?' …':''))}</small>`:''}</span>${rvNavTag(it.c)}</button></li>`;
 const navHtml=()=>{const O=navOpen();return `<li class="nhome"><button data-c="home" aria-current="${st.c==='home'}">${nI('home','nmi')}<span class="tt">Accueil</span></button></li>`+navGroups().map(g=>{
  const cur=g.items.some(it=>it.soc?st.c==='c00':it.c.id===st.c),open=O[g.k]!=null?O[g.k]:cur;
  return `<li class="ntool ${open?'open':''} ${cur?'cur':''}" data-g="${g.k}"><button class="nth" data-ng="${g.k}" aria-expanded="${open}">${nI(g.ic,'ntic')}<span class="ntt">${g.t}</span><span class="ntn">${g.items.length}</span>${nI('chev','ntch')}</button><ul class="nsub">${g.items.map(navItem).join('')}</ul></li>`}).join('')+acctHtml()};
