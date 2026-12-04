@@ -1128,6 +1128,7 @@ body.role-eleve .instbanner{display:none}
 <style>.pvdk{background:#0f1b30;padding:10px;border-radius:12px;margin-bottom:8px}</style>
 <style>.pvcp svg{margin-bottom:10px;display:block}</style>
 <style>.pvencg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,500px),1fr));gap:14px;margin:10px 0}.pvt2{--side-mut:#9FB0C9;--side-ink:#EAF1FB;color:#fff;border-radius:18px;padding:14px 16px 10px;background:radial-gradient(120% 140% at 100% 0%,#1B3A66 0%,#0E1F38 45%,#0A1628 100%);border:2px solid #4A9DF0;box-shadow:0 10px 30px rgba(5,15,30,.25);min-width:0}.pvt2-b{border-color:#4A9DF0}.pvt2-g{border-color:#4CC17F}.pvt2-m{border-color:#B07A3C}.pvt2h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}.pvt2h b{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#9FB0C9}.pvt2c{font:800 20px var(--f-d);background:rgba(255,255,255,.08);border-radius:8px;padding:1px 10px}.pvt2-b .pvt2c{color:#7DB8F7}.pvt2-g .pvt2c{color:#6FD39B}.pvt2-m .pvt2c{color:#D9A566}.pvt2h span:last-child{color:#C9D3E3;font-size:13px}.pvt2 .wxcur{margin-bottom:10px}.pvt2 .wxkl{margin-bottom:10px}.pvt2 .wxk span{display:block;font-size:11.5px;color:#9FB0C9}.pvt2 .wxk b{font:800 15px var(--f-d)}.pvt2m{color:#C9D3E3}.pvstrip button{flex:1 0 46px}.pvstrip button.pvfl{background:rgba(47,125,225,.30);border-color:rgba(74,157,240,.7)}.pvstrip button[aria-pressed="true"]{border-color:#fff}.pvleg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.pvleg span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:5px}</style>
+<style>.pvsv{width:100%;max-width:640px;height:auto;display:block;margin:6px auto}.pvsv-t{font:600 13px var(--f-b);fill:#C9D3E3}.pvsv-l{font:800 13px var(--f-b);fill:#EAF1FB;letter-spacing:.04em}.pvsv-s{font:500 13px var(--f-b);fill:#9FB0C9;letter-spacing:0}.pvsv-n{font:800 14px var(--f-d);fill:#fff}.pvsv-i{font-size:12.5px;margin:2px 0 4px}.pvt2 .pvtab th,.pvt2 .pvtab td{color:#EAF1FB;border-color:rgba(255,255,255,.14)}.pvt2 .pvtab th small{color:#9FB0C9}.pvt2 .pvnt{margin:6px 0}.pvdcb{font-weight:800;border-color:var(--sky)!important;color:var(--sky-ink)!important;background:var(--sky-soft)!important}</style>
 <script src="config.js"></script><script>
 /* ===== Avions Mermoz Académy : valeurs AFM (EASA) + valeurs calculées ===== */
 const AC = {
@@ -5504,9 +5505,10 @@ function wbHtml(){
  <fieldset><legend>Vol</legend>${burn}${F('dur','Durée du vol','min')}${F('roul','Roulage avant décollage','L')}<p class="src"><span class="vt syn">À confirmer</span> L’AFM ne donne pas de consommation au roulage ni en montée : saisir une valeur, sinon 0.</p></fieldset></div>
  <div id="wbout">${wbOut(a,v)}</div>
  <p class="src">Sources : ${e(D.src)} ${a==='pm'?'<span class="vt syn">À confirmer</span> Deux masses volumiques dans les sources : le CPTM P-Mentor (référence) donne 0,72 pour l’AVGAS 100LL, le formulaire de l’AFM p.6-9 affiche 0,8 pour le carburant utilisable. Le calcul part du CPTM. <span class="vt syn">À confirmer</span> Entre 550 et 720 kg, la limite avant est interpolée entre 1,753 et 1,780 m (courbe de la figure 6-4 non numérisée).':'<span class="vt syn">À confirmer</span> Les documents ne donnent pas de limite de déséquilibre carburant pour le P-2010.'}</p></div>`}
-function wbRead(){const a=(st.wb&&st.wb.a)||st.a||'p2',v={};document.querySelectorAll('#wbapp [data-wb]').forEach(i=>v[i.dataset.wb]=i.value);return [a,v]}
-document.addEventListener('input',ev=>{const t=ev.target;if(!(t&&t.dataset&&t.dataset.wb!==undefined))return;const [a,v]=wbRead(),s=wbLoad();s[a]=v;wbSave(s);const o=document.getElementById('wbout');if(o)o.innerHTML=wbOut(a,v)});
-document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('button');if(!b)return;const rr=()=>{const w=document.getElementById('wbapp');if(w)w.outerHTML=wbHtml()};
+function wbRoot(){return document.querySelector('.pvmb #wbapp')||document.getElementById('wbapp')}
+function wbRead(){const a=(st.wb&&st.wb.a)||st.a||'p2',v={};(wbRoot()||document).querySelectorAll('[data-wb]').forEach(i=>v[i.dataset.wb]=i.value);return [a,v]}
+document.addEventListener('input',ev=>{const t=ev.target;if(!(t&&t.dataset&&t.dataset.wb!==undefined))return;const [a,v]=wbRead(),s=wbLoad();s[a]=v;wbSave(s);const r=wbRoot(),o=r&&r.querySelector('#wbout');if(o)o.innerHTML=wbOut(a,v)});
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('button');if(!b)return;const rr=()=>{const w=wbRoot();if(w)w.outerHTML=wbHtml()};
  if(b.dataset.wbac){st.wb=st.wb||{};st.wb.a=b.dataset.wbac;rr()}
  else if(b.dataset.wbreset){const a=(st.wb&&st.wb.a)||st.a||'p2',s=wbLoad();delete s[a];wbSave(s);rr()}
  else if(b.dataset.wbfull){const [a,v]=wbRead(),D=WBD[a];v.fl=String(D.fuel.tank);v.fr=String(D.fuel.tank);const s=wbLoad();s[a]=v;wbSave(s);rr()}});
@@ -5715,8 +5717,11 @@ function pvExport(t){const P=pvPts(),dl=(n,s,m)=>{const a=document.createElement
  if(t==='gpx')dl('route_AXAILES.gpx',`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="AXAILES Briefings FI" xmlns="http://www.topografix.com/GPX/1/1"><rte><name>${e(nm)}</name>${P.map(x=>`<rtept lat="${x.ll[0].toFixed(6)}" lon="${x.ll[1].toFixed(6)}"><name>${e(x.n)}</name></rtept>`).join('')}</rte></gpx>`,'application/gpx+xml');
  else if(t==='fpl'){const U={};P.forEach(x=>U[x.n]=x.ll);dl('route_AXAILES.fpl',`<?xml version="1.0" encoding="utf-8"?>\n<flight-plan xmlns="http://www8.garmin.com/xmlschemas/FlightPlan/v1"><created>${new Date().toISOString().slice(0,19)}Z</created><waypoint-table>${Object.keys(U).map(k=>`<waypoint><identifier>${e(k)}</identifier><type>${DCT[k]?'AIRPORT':'USER WAYPOINT'}</type><country-code>LF</country-code><lat>${U[k][0].toFixed(6)}</lat><lon>${U[k][1].toFixed(6)}</lon><comment></comment></waypoint>`).join('')}</waypoint-table><route><route-name>${e(nm)}</route-name><flight-plan-index>1</flight-plan-index>${P.map(x=>`<route-point><waypoint-identifier>${e(x.n)}</waypoint-identifier><waypoint-type>${DCT[x.n]?'AIRPORT':'USER WAYPOINT'}</waypoint-type><waypoint-country-code>LF</waypoint-country-code></route-point>`).join('')}</route></flight-plan>`,'application/xml')}}
 /* ---- masse et centrage ---- */
-function pvWbFill(){const p=pvS(),f=pvFuel(),sig=[p.a,f.L,f.min,f.ro,pvS().alt,dcv().r.join(',')].join('|');if(p.sigw===sig)return;p.sigw=sig;pvSave();
- const s=wbLoad(),v=wbInputs(p.a),h=f.L==null?0:Math.ceil(f.L/2*10)/10;v.fl=String(h);v.fr=String(h);v.dur=String(Math.max(30,Math.round(carbSt().na)));v.roul=String(f.ro||0);s[p.a]=v;wbSave(s)}
+function pvFbo(p){return p.fo&&p.fo.a===p.a&&p.fo.fb!==undefined&&p.fo.fb!==''&&isFinite(+p.fo.fb)&&+p.fo.fb>=0?+p.fo.fb:null}
+function pvWbSig(p,f){return [p.a,f.L,f.min,f.ro,p.alt,dcv().r.join(','),pvFbo(p)].join('|')}
+function pvWbFill(){const p=pvS(),f=pvFuel(),sig=pvWbSig(p,f);if(p.sigw===sig)return;p.sigw=sig;pvSave();
+ const fbo=pvFbo(p);const s=wbLoad(),v=wbInputs(p.a),h=fbo!=null?Math.round(fbo/2*10)/10:(f.L==null?0:Math.ceil(f.L/2*10)/10);v.fl=String(h);v.fr=String(h);v.dur=String(Math.max(30,Math.round(carbSt().na)));v.roul=String(f.ro||0);s[p.a]=v;wbSave(s)}
+function pvWbBack(){const p=pvS(),v=wbRead()[1],t=Math.round((wbN(v.fl,0)+wbN(v.fr,0))*10)/10;p.fo=(p.fo&&p.fo.a===p.a)?p.fo:{a:p.a};p.fo.fb=String(t);p.sigw=pvWbSig(p,pvFuel());pvSave()}
 function pvWbRes(){const p=pvS();if(typeof wbCompute!=='function')return null;try{return wbCompute(p.a,wbInputs(p.a))}catch(_){return null}}
 function pvMb(){const p=pvS();pvSync();pvWbFill();const f=pvFuel();
  return `<div class="pvnote">Outil de dégrossissage, en aucun cas un outil officiel. Les limites et la fiche de pesée de l’AFM font foi.</div>
@@ -5728,35 +5733,61 @@ const PVTC=[-25,-15,0,15,30,50],PVPA=[0,1000,2000,3000,4000,5000];
 const PVTO={gr:[[240,259,288,319,351,397],[257,277,309,342,376,425],[276,297,331,366,403,458],[296,319,355,393,433,503],[317,342,381,422,470,552],[341,367,409,454,516,606]],
  d50:[[366,394,439,486,535,604],[392,422,470,521,573,647],[420,453,504,558,615,698],[450,486,541,599,659,766],[483,521,580,642,716,841],[519,559,623,691,787,923]]};
 const PVLD={gr:[[153,159,169,178,187,200],[159,165,175,185,194,207],[165,172,181,191,201,216],[171,178,188,199,209,229]],d50:[[415,421,431,440,449,462],[421,427,437,447,456,469],[427,434,443,453,463,479],[433,440,450,461,471,499]]};
-function pvInt(T,pa,t){const nr=T.length,pi=Math.max(0,Math.min(nr-1,pa/1000)),i0=Math.floor(pi),i1=Math.min(nr-1,i0+1),fy=pi-i0;
- const tt=Math.max(PVTC[0],Math.min(PVTC[5],t));let j=0;while(j<4&&tt>PVTC[j+1])j++;const fx=(tt-PVTC[j])/(PVTC[j+1]-PVTC[j]),r=i=>T[i][j]+(T[i][j+1]-T[i][j])*fx;return r(i0)+(r(i1)-r(i0))*fy}
-function pvPerfData(k){const p=pvS(),d=DCT[k],m=pvMet(k),rw=d.rw.slice().sort((a,b)=>b[1]-a[1])[0],qnh=m&&m.qnh?m.qnh:1013,pa=Math.max(0,d.alt+(1013-qnh)*27),
+function pvInt(T,pa,t,TC){TC=TC||PVTC;const n=TC.length,nr=T.length,pi=Math.max(0,Math.min(nr-1,pa/1000)),i0=Math.floor(pi),i1=Math.min(nr-1,i0+1),fy=pi-i0;
+ const tt=Math.max(TC[0],Math.min(TC[n-1],t));let j=0;while(j<n-2&&tt>TC[j+1])j++;const fx=(tt-TC[j])/(TC[j+1]-TC[j]),r=i=>T[i][j]+(T[i][j+1]-T[i][j])*fx;return r(i0)+(r(i1)-r(i0))*fy}
+/* P-2010 : AFM P2010 Ed.2 Rev.0 section 5, 1160 kg (MTOW), piste revêtue, sans vent. Décollage p.EAP5-8, atterrissage p.EAP5-17. */
+const PV2TC=[-25,0,25,50];
+const PV2TO={gr:[[244,292,345,402],[261,313,370,431],[280,336,396,462],[300,360,425,495],[322,386,456,531],[345,414,489,570],[371,445,526,613]],
+ d50:[[355,426,503,586],[380,456,539,628],[408,489,578,673],[437,525,620,722],[469,563,665,775],[503,604,714,832],[541,649,766,893]]};
+const PV2LD={gr:[[204,225,245,266],[212,233,254,276],[220,242,264,286],[228,251,274,297],[236,260,284,308],[245,270,295,320],[255,280,306,332]],
+ d50:[[517,538,558,579],[525,546,567,589],[533,555,577,599],[541,564,587,610],[549,573,597,621],[558,583,608,633],[568,593,619,645]]};
+const PVAC={pm:{tc:PVTC,to:PVTO,ld:PVLD,kto:1.3,kld:1.3,vr:53,mass:'720 kg',maxTo:5000,maxLd:3000,gT:.2,gL:0},
+ p2:{tc:PV2TC,to:PV2TO,ld:PV2LD,kto:1.1,kld:1.67,vr:58,mass:'1160 kg',maxTo:6000,maxLd:6000,gT:.1,gL:.1}};
+function pvPerfData(k){const p=pvS(),ac=PVAC[p.a]||PVAC.pm,d=DCT[k],m=pvMet(k),rw=d.rw.slice().sort((a,b)=>b[1]-a[1])[0],qnh=m&&m.qnh?m.qnh:1013,pa=Math.max(0,d.alt+(1013-qnh)*27),
   oat=p.oat!==''&&isFinite(+p.oat)?+p.oat:(m&&m.t!=null?m.t:15-2*pa/1000),src=p.oat!==''?'saisie':(m&&m.t!=null?'METAR':'ISA (METAR absent)');
- const to50=pvInt(PVTO.d50,pa,oat),toGr=pvInt(PVTO.gr,pa,oat),ldp=Math.min(pa,3000),ld50=pvInt(PVLD.d50,ldp,oat),ldGr=pvInt(PVLD.gr,ldp,oat),g=p.herbe?1.2:1;
- const todr=to50*1.3*(p.herbe?1.2:1),ldr=ld50*1.3,asdr=toGr*g+3*53*0.5144+ldGr;
- return {k:k,rw:rw,pa:pa,oat:oat,src:src,qnh:qnh,qsrc:m&&m.qnh?'METAR':'1013 par défaut',todr:todr,ldr:ldr,asdr:asdr,out:pa>5000||(pa>3000),ldOut:pa>3000}}
+ const to50=pvInt(ac.to.d50,pa,oat,ac.tc),toGr=pvInt(ac.to.gr,pa,oat,ac.tc),ldp=Math.min(pa,ac.maxLd),ld50=pvInt(ac.ld.d50,ldp,oat,ac.tc),ldGr=pvInt(ac.ld.gr,ldp,oat,ac.tc),h=p.herbe?1:0;
+ const todr=(to50+h*ac.gT*toGr)*ac.kto,tgr=toGr*(1+h*ac.gT)*ac.kto,ldr=(ld50+h*ac.gL*ldGr)*ac.kld,ltd=Math.max(0,(ld50-ldGr))*ac.kld,asdr=toGr*(1+h*ac.gT)+3*ac.vr*0.5144+ldGr*(1+h*ac.gL);
+ return {k:k,rw:rw,rws:d.rw.slice().sort((a,b)=>b[1]-a[1]),pa:pa,oat:oat,src:src,qnh:qnh,qsrc:m&&m.qnh?'METAR':'1013 par défaut',todr:todr,tgr:tgr,ldr:ldr,ltd:ltd,asdr:asdr,ac:ac,out:pa>ac.maxTo,ldOut:pa>ac.maxLd}}
 function pvNotamRw(k){const T=dcnText();if(!T)return null;const v=dcv();const L=dcnSummary(T,dcvNotamFields(),v.d,v.t).filter(x=>x.ic===k&&x.cat==='RW');if(!L.length)return null;
  const n=L[0],num=(String(n.e||'').match(/\b(\d{3,4})\s*M\b/g)||[]).map(s=>parseInt(s,10));return {n:n,len:num.length?Math.min.apply(null,num):null}}
 function pvRunway(D){const o=D.rw[1],nt=pvNotamRw(D.k);let use=o,state='';
  if(nt){if(nt.len&&nt.len<o){use=nt.len;state='notam'}else if(!nt.len){use=Math.round(o*.7);state='forfait'}}
- const pct=x=>Math.min(100,x/o*100).toFixed(1);
- const bar=`<div class="pvrw"><i style="width:${pct(use)}%;background:${state==='forfait'?'repeating-linear-gradient(90deg,#C98A1B 0 10px,#E1B057 10px 20px)':state==='notam'?'#C98A1B':'#556a99'}"></i>${use<o?`<span class="pvlost" style="left:${pct(use)}%;right:0"></span>`:''}<u class="pvtk" style="left:${pct(D.todr)}%" title="Décollage ×1,30"><b>D</b></u><u class="pvtk pvtl" style="left:${pct(D.ldr)}%" title="Atterrissage ×1,30"><b>A</b></u></div>`;
- return {use:use,state:state,nt:nt,bar:bar}}
+ return {use:use,state:state,nt:nt}}
 function pvVer(req,av){return req>av?['ko','Insuffisant']:req>av*.9?['am','Juste']:['ok','Suffisant']}
-function pvCard(k,role){const D=pvPerfData(k),R=pvRunway(D),av=R.use,t1=pvVer(D.todr,av),t2=pvVer(D.ldr,av),t3=pvVer(D.asdr,av),worst=['ko','am','ok'].find(x=>[t1[0],t2[0],t3[0]].indexOf(x)>=0);
+const PVCOL={ok:'#4CC17F',am:'#F0B34A',ko:'#FF6B6B'};
+function pvRwSvg(D,R){const W=560,x0=14,wd=W-2*x0,mx=Math.max(D.rws[0][1],D.todr,D.ldr)*1.03,S=wd/mx,bh=136,H=D.rws.length*bh+6,ac=D.ac;let g='';
+ D.rws.forEach((r,i)=>{const L=r[1],use=i===0?R.use:L,y=4+i*bh,ry=y+56,t1=pvVer(D.todr,use),t2=pvVer(D.ldr,use),xl=x0+L*S,xu=x0+use*S,nm=String(r[0]).split('/'),fx=v=>x0+Math.min(v,mx)*S;
+  g+=`<text x="${x0}" y="${y+13}" class="pvsv-t">Piste ${e(r[0])} · ${L} m × ${r[2]} m${i===0&&R.state?` · retenue ${use} m (NOTAM)`:''}${i>0?' · piste secondaire':''}</text>`;
+  g+=`<rect x="${x0}" y="${ry}" width="${(xl-x0).toFixed(1)}" height="26" rx="3" fill="#59647A" stroke="#9FB0C9"/>`;
+  if(use<L)g+=`<rect x="${xu.toFixed(1)}" y="${ry}" width="${(xl-xu).toFixed(1)}" height="26" fill="url(#pvsvh)" opacity=".9"/>`;
+  g+=`<line x1="${x0+30}" y1="${ry+13}" x2="${(xl-30).toFixed(1)}" y2="${ry+13}" stroke="#fff" stroke-width="2" stroke-dasharray="10 9" opacity=".75"/>`;
+  g+=`<text x="${x0+6}" y="${ry+17}" class="pvsv-n">${e(nm[0])}</text><text x="${(xl-6).toFixed(1)}" y="${ry+17}" text-anchor="end" class="pvsv-n">${e(nm[1]||'')}</text>`;
+  /* décollage */
+  const ty=ry-9,c1=PVCOL[t1[0]],e1=Math.min(D.todr,mx);
+  g+=`<text x="${x0}" y="${y+32}" class="pvsv-l">DÉCOLLAGE <tspan class="pvsv-s">roulage ${Math.round(D.tgr)} m · 50 ft à ${Math.round(D.todr)} m</tspan></text><text x="${W-x0}" y="${y+32}" text-anchor="end" class="pvsv-l" fill="${c1}">${t1[1]}</text>`;
+  g+=`<line x1="${x0}" y1="${ty}" x2="${fx(D.tgr).toFixed(1)}" y2="${ty}" stroke="#4A9DF0" stroke-width="6" stroke-linecap="round"/><line x1="${fx(D.tgr).toFixed(1)}" y1="${ty}" x2="${fx(e1).toFixed(1)}" y2="${ty}" stroke="${c1}" stroke-width="3" stroke-dasharray="6 4"/><path d="M${fx(e1).toFixed(1)} ${ty-7} l7 7 l-7 7 z" fill="${c1}"/>`;
+  g+=`<line x1="${fx(use).toFixed(1)}" y1="${ty-12}" x2="${fx(use).toFixed(1)}" y2="${ty+4}" stroke="#fff" stroke-dasharray="2 2" opacity=".8"/>`;
+  /* atterrissage */
+  const ly=ry+26+13,c2=PVCOL[t2[0]],e2=Math.min(D.ldr,mx);
+  g+=`<path d="M${x0} ${ly-9} l-6 -10 h12 z" fill="#C9D3E3" transform="rotate(180 ${x0} ${ly-14})"/>`;
+  g+=`<line x1="${x0}" y1="${ly}" x2="${fx(D.ltd).toFixed(1)}" y2="${ly}" stroke="#6FD39B" stroke-width="3" stroke-dasharray="6 4"/><line x1="${fx(D.ltd).toFixed(1)}" y1="${ly}" x2="${fx(e2).toFixed(1)}" y2="${ly}" stroke="${c2}" stroke-width="6" stroke-linecap="round"/><circle cx="${fx(D.ltd).toFixed(1)}" cy="${ly}" r="4" fill="#fff"/><path d="M${fx(e2).toFixed(1)} ${ly-7} l7 7 l-7 7 z" fill="${c2}"/>`;
+  g+=`<line x1="${fx(use).toFixed(1)}" y1="${ly-4}" x2="${fx(use).toFixed(1)}" y2="${ly+12}" stroke="#fff" stroke-dasharray="2 2" opacity=".8"/>`;
+  g+=`<text x="${x0}" y="${ly+30}" class="pvsv-l">ATTERRISSAGE <tspan class="pvsv-s">toucher à ${Math.round(D.ltd)} m · arrêt à ${Math.round(D.ldr)} m (depuis 50 ft)</tspan></text><text x="${W-x0}" y="${ly+30}" text-anchor="end" class="pvsv-l" fill="${c2}">${t2[1]}</text>`});
+ return `<svg class="pvsv" viewBox="0 0 ${W} ${H}" role="img" aria-label="Pistes, décollage et atterrissage à l’échelle"><defs><pattern id="pvsvh" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#7B2A2A"/><rect width="4" height="8" fill="#C0392B"/></pattern></defs>${g}</svg>`}
+function pvCard(k,role){const D=pvPerfData(k),R=pvRunway(D),av=R.use,t3=pvVer(D.asdr,av),cl=role==='Dégagement'?'m':role==='Escale'?'g':'b',ac=D.ac;
  const nt=R.nt?`<div class="pvnt"><b>NOTAM ${e(R.nt.n.id||'')}</b> · ${e(R.nt.n.why)} · du ${e(typeof dcnFmt==='function'?dcnFmt(R.nt.n.b):'')} au ${e(typeof dcnFmt==='function'?dcnFmt(R.nt.n.c):'')}<br>${R.state==='forfait'?'<span class="vt syn">À vérifier</span> longueur non précisée : piste raccourcie de 30 % par prudence.':''}</div>`:'';
- return `<div class="card pvpc"><div class="pvph"><h3>${k} <small>${e(DCT[k].n)}</small></h3><span class="pvtag bl">${e(role)}</span></div>
-  <div class="s">Piste ${D.rw[0]} · ${D.rw[1]} m (VAC) · ${Math.round(D.pa)} ft pression (QNH ${D.qnh}, ${D.qsrc}) · ${pvR(D.oat,0)} °C (${D.src})</div>${R.bar}
-  <div class="s">Gris : longueur VAC${R.state?` · couleur : longueur retenue (${av} m)`:''} · repères D (décollage) et A (atterrissage)</div>${nt}
-  <table class="pvtab"><tbody><tr><th>Décollage TODR ×1,30</th><td>${Math.round(D.todr)} m</td><td><span class="pvtag ${t1[0]}">${t1[1]}</span></td></tr><tr><th>Atterrissage LDR ×1,30</th><td>${Math.round(D.ldr)} m</td><td><span class="pvtag ${t2[0]}">${t2[1]}</span></td></tr><tr><th>Arrêt ASDR</th><td>${Math.round(D.asdr)} m</td><td><span class="pvtag ${t3[0]}">${t3[1]}</span></td></tr></tbody></table>
-  ${D.ldOut?'<p class="src"><span class="vt syn">À confirmer</span> Altitude pression au-dessus de 3000 ft : tableau d’atterrissage du QRH non couvert, valeurs bornées à 3000 ft.</p>':''}</div>`}
+ return `<div class="pvt2 pvt2-${cl}"><div class="pvt2h"><b>${e(role)}</b><span class="pvt2c">${k}</span><span>${e(DCT[k].n)} · ${DCT[k].alt} ft</span></div>
+  <div class="pvt2m pvsv-i">${Math.round(D.pa)} ft pression (QNH ${D.qnh}, ${D.qsrc}) · ${pvR(D.oat,0)} °C (${D.src}) · ${e(ac.mass)} · sans vent, piste sèche</div>${pvRwSvg(D,R)}${nt}
+  <table class="pvtab"><tbody><tr><th>Décollage, 50 ft ×${pvR(ac.kto,2)}</th><td>${Math.round(D.todr)} m</td><td><span class="pvtag ${pvVer(D.todr,av)[0]}">${pvVer(D.todr,av)[1]}</span></td></tr><tr><th>Atterrissage ×${pvR(ac.kld,2)}</th><td>${Math.round(D.ldr)} m</td><td><span class="pvtag ${pvVer(D.ldr,av)[0]}">${pvVer(D.ldr,av)[1]}</span></td></tr><tr><th>Arrêt ASDR</th><td>${Math.round(D.asdr)} m</td><td><span class="pvtag ${t3[0]}">${t3[1]}</span></td></tr></tbody></table>
+  ${D.ldOut?`<p class="pvt2m pvsv-i"><span class="vt syn">À confirmer</span> Altitude pression au-dessus de ${ac.maxLd} ft : tableau non couvert, valeurs bornées.</p>`:''}</div>`}
 function pvPerf(){const p=pvS(),v=dcv(),L=[[dcDep(),dcDep()===dcRet()?'Départ et retour':'Départ']];v.r.forEach(k=>L.push([k,'Escale']));if(dcRet()!==dcDep())L.push([dcRet(),'Retour']);if(v.x)L.push([v.x,'Dégagement']);pvEnsureMet(L.map(x=>x[0]));if(typeof dcnEnsure==='function'&&typeof document!=='undefined'&&document.getElementById)dcnEnsure(0);
- const ctl=`<div class="pvfs"><label class="pvf"><span>Température (toutes les pistes)</span><input type="number" step="1" data-pvf="oat" value="${e(p.oat)}" placeholder="METAR"><i>°C</i></label><label class="pvchk"><input type="checkbox" data-pvh="1"${p.herbe?' checked':''}> Piste en herbe (+20 % au décollage, AFM p.5-10)</label></div>`;
- if(p.a==='p2')return `<div class="pvnote">P-2010 : le CPTM P-2010 fourni ne donne ni coefficient de performance ni tableaux. <span class="vt syn">À confirmer</span> Reporter les distances de l’AFM P2010 (section 5) ; ne pas utiliser les tableaux du P-Mentor pour cet avion.</div>
-  <div class="card"><h3>Performances P-2010</h3><p>Aucun tableau intégré. Lire dans l’AFM P2010, section 5, le décollage et l’atterrissage à la masse du jour, puis comparer à la piste VAC (${L.map(x=>x[0]+' '+DCT[x[0]].rw.map(r=>r[1]).join('/')+' m').join(' · ')}). Marge de l’école : <span class="vt syn">À confirmer</span> (×1,30 au P-Mentor).</p></div>`;
- return `<div class="pvnote">AFM P-Mentor à 720 kg (masse maxi, donc prudent), sans vent, piste sèche revêtue et plane. Marge de l’école ×1,30 (CPTM P-Mentor p.42, 139, 147). Outil de dégrossissage, non officiel.</div><div class="card">${ctl}</div>
- <div class="pvg3">${L.map(x=>pvCard(x[0],x[1])).join('')}</div>
- <p class="src">ASDR = roulage au décollage + 3 s × Vr (53 kt) + roulage à l’atterrissage, comparé à la piste. <span class="vt syn">À confirmer</span> la marge ×1,30 sur l’ASDR. Longueurs de piste : VAC (${typeof DCT_SRC!=='undefined'?DCT_SRC:''}), ajustées par NOTAM piste quand la longueur y est précisée ; sinon piste raccourcie de façon forfaitaire, à vérifier. Pistes jumelles : la plus longue est utilisée. Solo : LDA minimale ≥ 1200 m (toucher) ou ≥ 800 m (arrêt complet), voir Safety Manual. Corrections de pente, piste mouillée et sans volets : voir AFM section 5.</p>
+ const ctl=`<div class="pvfs"><label class="pvf"><span>Température (toutes les pistes)</span><input type="number" step="1" data-pvf="oat" value="${e(p.oat)}" placeholder="METAR"><i>°C</i></label><label class="pvchk"><input type="checkbox" data-pvherbe="1"${p.herbe?' checked':''}> Piste en herbe (${p.a==='p2'?'+10 % sur le roulage, AFM P2010 p.EAP5-8 et EAP5-17':'+20 % au décollage, AFM p.5-10'})</label></div>`;
+ const note=p.a==='p2'?`<div class="pvnote">P-2010 : distances de l’AFM P2010 Ed.2 Rev.0 section 5 (décollage p.EAP5-8, atterrissage p.EAP5-17), à 1160 kg (masse maxi, donc prudent), piste revêtue, sans vent. Marges de l’AFM : ×1,10 au décollage, ×1,67 à l’atterrissage. <span class="vt syn">À confirmer</span> Le CPTM P-2010 fourni ne donne ni coefficient de performance ni tableaux : marge de l’école à définir (×1,30 au P-Mentor). Outil de dégrossissage, non officiel.</div>`
+  :`<div class="pvnote">AFM P-Mentor à 720 kg (masse maxi, donc prudent), sans vent, piste sèche revêtue et plane. Marge de l’école ×1,30 (CPTM P-Mentor p.42, 139, 147). Outil de dégrossissage, non officiel.</div>`;
+ return `${note}<div class="card">${ctl}</div>
+ <div class="pvleg"><span style="--c:#4A9DF0">Roulage au décollage</span><span style="--c:#4CC17F">Suffisant</span><span style="--c:#F0B34A">Juste (plus de 90 % de la piste)</span><span style="--c:#FF6B6B">Insuffisant</span><span style="--c:#C0392B">Piste réduite par NOTAM</span></div>
+ <div class="pvencg">${L.map(x=>pvCard(x[0],x[1])).join('')}</div>
+ <p class="src">Dessin à l’échelle de la piste ; décollage depuis le seuil de gauche, atterrissage : 50 ft au seuil, point blanc = toucher des roues. ASDR = roulage au décollage + 3 s × Vr (${p.a==='p2'?58:53} kt) + roulage à l’atterrissage, comparé à la piste. <span class="vt syn">À confirmer</span> la marge sur l’ASDR. Longueurs de piste : VAC (${typeof DCT_SRC!=='undefined'?DCT_SRC:''}), ajustées par NOTAM piste quand la longueur y est précisée ; sinon piste raccourcie de façon forfaitaire, à vérifier. Pistes jumelles : toutes dessinées, le tableau porte sur la plus longue. Solo : LDA minimale ≥ 1200 m (toucher) ou ≥ 800 m (arrêt complet), voir Safety Manual. Vent, pente et piste mouillée non pris en compte : voir AFM section 5.</p>
  <details class="pvlearn"><summary>Rappel du cours : performances</summary>${prepTab('perf')}</details>`}
 /* ---- page ---- */
 function pvTab(k){return k==='meteo'?pvMeteo():k==='notam'?pvNotam():k==='route'?pvRoute():k==='carb'?pvCarb():k==='mb'?pvMb():pvPerf()}
@@ -5768,10 +5799,10 @@ function prepHtml(){const p=pvS(),v=dcv();st.pt=Math.max(0,Math.min(6,+st.pt||0)
   <div class="pvf"><span>Dégagement</span>${pvCombo('x',v.x,'Aucun')}${v.x?`<button type="button" class="pvx" data-pvrm="x:${v.x}">✕ aucun</button>`:''}</div>
   <label class="pvf"><span>Date</span><input type="date" id="pvd" value="${v.d}"></label><label class="pvf"><span>Heure de décollage (UTC)</span><input type="time" id="pvt" value="${pvUtc()}"></label></div>
   ${v.t?`<span class="pvloc">= ${v.t} heure locale</span> `:''}<span class="pvsum">${pvCodes().join(' → ')}${v.x?' · dégagement '+v.x:''}</span></div>`;
- const tabs=PVT.map((t,n)=>`<button role="tab" data-pt="${n}" aria-selected="${n===i}">${n+1} · ${e(t[1])}</button>`).join('')+`<button role="tab" data-pt="6" aria-selected="${i===6}" class="pvmore">Compléments</button>`;
+ const tabs=PVT.map((t,n)=>`<button role="tab" data-pt="${n}" aria-selected="${n===i}">${n+1} · ${e(t[1])}</button>`).join('')+`<button role="tab" data-c="dcard" class="pvdcb">Data card →</button><button role="tab" data-pt="6" aria-selected="${i===6}" class="pvmore">Compléments</button>`;
  let body;if(i===6){const q=PVQ.some(x=>x[0]===st.pq)?st.pq:'dossier';body=`<div class="pvqs">${PVQ.map(x=>`<button data-pq="${x[0]}" aria-pressed="${x[0]===q}">${e(x[1])}</button>`).join('')}</div><section class="page partie2 prep">${prepTab(q)}</section>`}
  else body=`${pvEleve()?`<div class="pvhint">${i+1} · ${e(PVT[i][2])}</div>`:''}<div id="pvbody">${pvTab(PVT[i][0])}</div>`;
- return `<nav class="steps pvsteps" role="tablist" aria-label="Étapes de la préparation du vol">${tabs}</nav>${bar}${body}<div class="nav2"><button data-pt="${i-1}" ${i?'':'disabled'}>← Précédent</button><button class="pri" data-pt="${i+1}" ${i<5?'':'disabled'}>Suivant →</button></div>`}
+ return `<nav class="steps pvsteps" role="tablist" aria-label="Étapes de la préparation du vol">${tabs}</nav>${bar}${body}<div class="nav2"><button data-pt="${i-1}" ${i?'':'disabled'}>← Précédent</button>${i===5?'<button class="pri" data-c="dcard">Data card →</button>':`<button class="pri" data-pt="${i+1}" ${i<5?'':'disabled'}>Suivant →</button>`}</div>`}
 /* ---- résumé pour le briefing ---- */
 function pvBriefBox(){const p=pvS(),v=dcv();if(!v.r.length&&!p.wp&&!pvUtc())return '';const m=pvMetrics(),f=pvFuel(),r=pvWbRes(),V=pvVerdict(),t=r&&r.pts?r.pts[0]:null;
  const L=[`<b>Avion</b> : ${e(CFA[p.a].n)} · <b>Date</b> ${dcvDate()}${pvUtc()?' · décollage '+pvUtc()+' UTC':''}`,`<b>Route</b> : ${pvCodes().join(' → ')}${v.x?' · dégagement '+v.x:''} · ${pvR(m.nm,0)} NM · ${m.nav} min sans vent · ${p.alt} ft · ${p.tas} kt`,
@@ -5786,7 +5817,7 @@ if(typeof document!=='undefined'&&document.addEventListener){
   const x=T.closest('[data-pvx]');if(x){const t=x.dataset.pvx;if(t==='clr'){const p=pvS();p.wp=null;p.wn='';pvSave();st.keepScroll=true;render()}else pvExport(t);return}});
  document.addEventListener('change',ev=>{const t=ev.target;if(!t)return;const p=typeof pvS==='function'?pvS():null;if(!p)return;
   if(t.dataset&&t.dataset.pvf){p[t.dataset.pvf]=t.tagName==='SELECT'?+t.value:t.value;pvSave();st.keepScroll=true;render();return}
-  if(t.dataset&&t.dataset.pvh){p.herbe=t.checked;pvSave();st.keepScroll=true;render();return}
+  if(t.dataset&&t.dataset.pvherbe){p.herbe=t.checked;pvSave();st.keepScroll=true;render();return}
   if(t.id==='pvd'&&/^\d{4}-\d\d-\d\d$/.test(t.value)){const v=dcv(),u=pvUtc();v.d=t.value;if(u)pvSetUtc(u);dcvSave();st.keepScroll=true;render();return}
   if(t.id==='pvt'){pvSetUtc(t.value);dcvSave();st.keepScroll=true;render();return}
   if(t.id==='pvfile'&&t.files&&t.files[0]){pvImport(t.files[0]);t.value=''}});
@@ -5804,7 +5835,10 @@ if(typeof document!=='undefined'&&document.addEventListener){
  document.addEventListener('input',ev=>{const t=ev.target;if(t&&t.dataset&&t.dataset.pvfo){const p=pvS();if(t.dataset.pvfo==='wm')p.wm=Math.max(0,+t.value||0);else{p.fo=p.fo||{a:p.a};p.fo[t.dataset.pvfo]=t.value}pvSave();pvCarbRef()}});
  document.addEventListener('change',ev=>{const t=ev.target;if(t&&t.dataset&&t.dataset.pvwk!==undefined){const p=pvS();p.wk=p.wk||[];p.wk[+t.dataset.pvwk]=Math.max(0,Math.round(+t.value||0));pvSave();st.keepScroll=true;render()}});
  document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-pvfoclr]');if(b){const p=pvS();p.fo={a:p.a};p.wm=0;pvSave();st.keepScroll=true;render()}});
+ document.addEventListener('input',ev=>{const t=ev.target;if(t&&t.dataset&&(t.dataset.wb==='fl'||t.dataset.wb==='fr')&&t.closest('.pvmb'))pvWbBack()});
+ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-wbfull]');if(b&&b.closest('.pvmb'))pvWbBack()});
  const pvHr=ev=>{const b=ev.target.closest&&ev.target.closest('[data-pvh]');if(!b)return;const h=+b.dataset.pvh;if(st.pvsel===h)return;st.pvsel=h;const c=document.getElementById('pvencs');if(c)c.innerHTML=pvEncCards()};
+ document.addEventListener('mouseout',ev=>{if(ev.pointerType==='touch')return;const b=ev.target.closest&&ev.target.closest('[data-pvh]');if(!b)return;const r=ev.relatedTarget;if(r&&r.closest&&r.closest('[data-pvh]'))return;if(st.pvsel==null)return;st.pvsel=null;const c=document.getElementById('pvencs');if(c)c.innerHTML=pvEncCards()});
  document.addEventListener('mouseover',pvHr);document.addEventListener('focusin',pvHr);document.addEventListener('click',pvHr);
 }
 
