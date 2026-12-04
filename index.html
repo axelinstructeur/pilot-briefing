@@ -6216,10 +6216,13 @@ async function axGet0(lat,lon,d){let why='',src='',relay=false;const A=typeof au
    if(j&&j.ok)return {ac:j.ac||[],names:['adsb.lol'],src:'adsb.lol · relais Google',why,relay:true};why=(j&&j.error)||why;if(/inconnue/i.test(why))why+=LX(' : redéployer le script Google (version avec le relais ADS-B)',': redeploy the Google script (version with the ADS-B relay)')}catch(_){why=why||LX('relais injoignable','relay unreachable')}}
  return {ac:null,why}}
 /* source complémentaire : airplanes.live appelé directement depuis le téléphone (le Worker est refusé par ce service), une seule zone à la fois (limite 1 requête/s) */
-async function axGet(lat,lon,d,alt){const r=await axGet0(lat,lon,d);if(!alt||AX.noAlt>=3)return r;
- try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),4000);const x=await fetch(`https://api.airplanes.live/v2/point/${lat.toFixed(4)}/${lon.toFixed(4)}/${d}`,{signal:ac.signal});clearTimeout(to);
-  if(!x.ok)throw 0;const j=await x.json(),L=j.ac||j.aircraft||[];AX.noAlt=0;AX.altN=L.length;
-  return Object.assign({},r,{names:(r.names||[]).concat(['airplanes.live']),ac:(r.ac||[]).concat(L),src:(r.ac?r.src+' + ':'')+'airplanes.live',why:r.ac?r.why:''})}catch(_){AX.noAlt=(AX.noAlt||0)+1;AX.altN=-1;return r}}
+/* sources complémentaires appelées directement depuis l'appareil (le Worker est refusé par ces services, 403) : airplanes.live et adsb.fi ; chacune est abandonnée après 3 échecs de suite */
+AX.nz=AX.nz||{};
+async function axGet(lat,lon,d,alt){const r=await axGet0(lat,lon,d);if(!alt)return r;
+ const S=[['airplanes.live',`https://api.airplanes.live/v2/point/${lat.toFixed(4)}/${lon.toFixed(4)}/${d}`],['adsb.fi',`https://opendata.adsb.fi/api/v2/lat/${lat.toFixed(4)}/lon/${lon.toFixed(4)}/dist/${d}`]].filter(x=>(AX.nz[x[0]]||0)<3);
+ const R=await Promise.all(S.map(async x=>{try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),4000);const q=await fetch(x[1],{signal:ac.signal});clearTimeout(to);if(!q.ok)throw 0;const j=await q.json();AX.nz[x[0]]=0;return {n:x[0],L:j.ac||j.aircraft||[]}}catch(_){AX.nz[x[0]]=(AX.nz[x[0]]||0)+1;return null}}));
+ const ok=R.filter(Boolean);AX.altN=ok.length?ok[0].L.length:-1;if(!ok.length)return r;
+ return Object.assign({},r,{names:(r.names||[]).concat(ok.map(x=>x.n)),ac:ok.reduce((t,x)=>t.concat(x.L),r.ac||[]),src:(r.ac?r.src+' + ':'')+ok.map(x=>x.n).join(' + '),why:r.ac?r.why:''})}
 /* Mémoire des avions : un avion qui n'est plus reçu reste affiché, à la position estimée d'après sa dernière vitesse et sa dernière route, jusqu'à ce que la durée limite soit atteinte (ou qu'il soit reçu de nouveau, auquel cas la vraie position reprend la main) */
 function axCap(a){if(typeof mzOf==='function'&&mzOf(a))return 240;return a.alt_baro==='ground'?60:(typeof a.alt_baro==='number'&&a.alt_baro<1500)?60:120}
 function axMem(L){const now=Date.now(),M=AX.mem=AX.mem||{},seen={};
