@@ -1283,6 +1283,17 @@ body.menuopen .side .nav .ntool .nsub{display:block!important}
 .pnimms button[aria-pressed=true]{background:var(--sky);color:#fff;border-color:var(--sky)}.pnimms .pnimo{border-style:dashed}
 .pnhid{display:none!important}.pnimv{display:flex;align-items:center;min-height:44px;font:800 17px var(--f-b)}.pnhint{margin:0 0 10px}</style>
 <style>.cmlkp{margin:6px 0 0}.cmlkp .cmlk{font-size:13px}</style>
+<style>/* Choix de l'avion : bouton plus grand avec la maquette */
+.acpicks{display:flex;flex-wrap:wrap;gap:10px;background:none!important;border:0!important;padding:0!important}
+button.acpick{display:inline-flex!important;align-items:center;gap:12px;min-height:72px;padding:8px 18px 8px 12px!important;border:2px solid var(--line)!important;border-radius:16px!important;background:var(--panel)!important;color:var(--ink)!important;font:800 16px var(--f-b)!important;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+button.acpick .acsil{height:44px;width:auto;max-width:130px;object-fit:contain;flex:none}
+button.acpick>i{display:none}
+button.acpick:hover{border-color:color-mix(in srgb,var(--sky) 55%,var(--line))!important}
+button.acpick[aria-pressed=true],button.acpick.on{border-color:var(--sky)!important;background:rgba(47,125,225,.10)!important;box-shadow:0 0 0 3px rgba(47,125,225,.15);color:var(--ink)!important}
+html.dark button.acpick .acsil,[data-theme=dark] button.acpick .acsil{filter:drop-shadow(0 0 1px rgba(255,255,255,.6))}
+@media(max-width:480px){button.acpick{min-height:60px;padding:6px 12px 6px 8px!important;font-size:14px!important}button.acpick .acsil{height:34px;max-width:96px}}</style>
+<style>@media(max-width:480px){.acpicks{flex-wrap:nowrap}.acpicks button.acpick{flex:1 1 0;min-width:0;flex-direction:column;gap:2px;padding:6px!important;font-size:13px!important}.acpicks button.acpick .acsil{height:30px;max-width:100%}}</style>
+<style>@media(max-width:480px){button.acpick:not(.acpicks button){flex-direction:column;gap:2px;padding:6px 10px!important;font-size:13px!important}button.acpick:not(.acpicks button) .acsil{height:30px}}</style>
 <script src="config.js"></script><script>
 /* ===== Photos chargées à part (images.js) =====
    Les photos pèsent ~12 Mo : elles ne sont plus dans index.html mais dans images.js, chargé en arrière-plan.
@@ -3517,19 +3528,20 @@ function svgCarbLadder(){
  g+=T_(W/2,26,'En vol : de la surveillance à l’urgence',{s:12.5,w:800,c:CK});
  return SV(W,H,g,'Échelle carburant en vol : contrôle de l’autonomie, minimum fuel, mayday fuel')}
 /* --- calculateur : minutes par bloc, litres, comparaison avec le carburant utilisable --- */
-const CFA={pm:{n:'P-Mentor',tx:3,cs:17,fb:131.6,note:'17 L/h : CPTM P-Mentor p. 116 (le CPTM donne 0,35 L/min p. 210, l’AFM 16,5 L/h à 2060 tr/min)'},p2:{n:'P2010',tx:5,cs:48,fb:231,note:'≈ 48 L/h : AFM P2010, tableau de croisière (47,8 L/h à 24 inHg, 2450 tr/min)'},p6:{n:'P2006T',tx:5,cs:0,fb:194.4,note:'Consommation horaire non publiée dans les documents fournis : à renseigner'}};
-function carbSt(){if(!st.cf||!CFA[st.cf.a]){st.cf={a:'pm',ro:3,na:36,ig:5,di:15,re:30,ma:0};}const c=st.cf,A=CFA[c.a];if(c.cs===undefined)c.cs=A.cs;if(c.ro===undefined)c.ro=A.tx;if(c.fb===undefined)c.fb=A.fb;return c}
+const CFA={pm:{n:'P-Mentor',tx:3,cs:17,fb:131.6,tot:140,unu:9,unuS:'CPTM P-Mentor Ed. 3 §3.10 p. 118 (« around 9 liters unusable ») ; AFM §2.5 p. 2-9 : 140 L au total, 131,6 L utilisables (8,4 L)',note:'17 L/h : CPTM P-Mentor p. 116 (le CPTM donne 0,35 L/min p. 210, l’AFM 16,5 L/h à 2060 tr/min)'},p2:{n:'P2010',tx:5,cs:48,fb:231,tot:240,unu:9,unuS:'AFM P2010 §7.8 et QRH P2010 p. 22 : 240 L au total, 231 L utilisables',note:'≈ 48 L/h : AFM P2010, tableau de croisière (47,8 L/h à 24 inHg, 2450 tr/min)'},p6:{n:'P2006T',tx:5,cs:0,fb:194.4,tot:null,unu:null,unuS:'',note:'Consommation horaire non publiée dans les documents fournis : à renseigner'}};
+function carbSt(){if(!st.cf||!CFA[st.cf.a]){st.cf={a:'pm',ro:3,na:36,ig:5,di:15,re:30,ma:0};}const c=st.cf,A=CFA[c.a];if(c.cs===undefined)c.cs=A.cs;if(c.ro===undefined)c.ro=A.tx;if(c.ft===undefined)c.ft=A.tot!=null?A.tot:A.fb;c.fb=Math.max(0,Math.round(((+c.ft||0)-(A.unu||0))*10)/10);return c}
 function carbRes(){const c=carbSt(),n=x=>Math.max(0,+x||0),cs0=n(c.cs),m=[['ro','Roulage',cs0?Math.round(n(c.ro)/cs0*600)/10:0],['na','Navigation',n(c.na)],['tr','Travail en route',n(c.tr)],['ig','Intégration',n(c.ig)],['di','Plan de diversion',n(c.di)],['re','Réserve finale',n(c.re)],['ma','Marge',n(c.ma)]],tot=Math.round(m.reduce((s,x)=>s+x[2],0)),cs=cs0,L=Math.ceil(m.reduce((s,x)=>s+x[2],0)*cs/60-1e-9),fb=n(c.fb);
  const bar=`<div class="cbar">${m.filter(x=>x[2]>0).map(x=>`<i style="flex:${x[2]};background:${CC[x[0]]}" title="${x[1]}${x[0]==='ro'?' : '+n(c.ro)+' L, soit '+x[2]+' min à la consommation choisie':''}"><b>${x[0]==='ro'?n(c.ro)+' L':x[2]}</b></i>`).join('')}</div><div class="cleg" style="margin-bottom:2px"><span>Barre en minutes (roulage : litres, converti en minutes pour la barre et le total)</span></div><div class="cleg">${m.filter(x=>x[0]!=='tr'||x[2]>0).map(x=>`<span><u style="background:${CC[x[0]]}"></u>${x[1]}</span>`).join('')}</div>`;
  const h=Math.floor(tot/60),mm=tot%60;
  let ver='';if(!cs)ver='<p class="cko">Renseignez la consommation horaire pour obtenir les litres.</p>';else if(fb>=L)ver=`<p class="cok">Carburant suffisant : il reste ${Math.round((fb-L)*10)/10} L (≈ ${Math.round((fb-L)/cs*60)} min) au-dessus du minimum.</p>`;else ver=`<p class="cko">Carburant insuffisant : il manque ${Math.round((L-fb)*10)/10} L. On ne part pas ainsi.</p>`;
- return `${bar}<div class="ctot"><div><span>Total</span><b>${tot} min</b><small>${h} h ${String(mm).padStart(2,'0')}</small></div><div><span>Minimum au parking</span><b>${cs?L+' L':'—'}</b><small>arrondi au litre supérieur</small></div><div><span>Utilisable à bord</span><b>${fb} L</b><small>à saisir au parking</small></div></div>${ver}`}
+ return `${bar}<div class="ctot"><div><span>Total</span><b>${tot} min</b><small>${h} h ${String(mm).padStart(2,'0')}</small></div><div><span>Minimum au parking</span><b>${cs?L+' L':'—'}</b><small>arrondi au litre supérieur</small></div><div><span>Utilisable à bord</span><b>${fb} L</b><small>${carbUnuTxt(c)}</small></div></div>${ver}`}
+function carbUnuTxt(c){const A=CFA[c.a]||{};return A.unu?`total ${+c.ft||0} L − ${A.unu} L inutilisables`:`total ${+c.ft||0} L · inutilisable non trouvé dans les documents <span class="vt syn">À confirmer</span>`}
 function carbRefresh(){const r=document.getElementById&&document.getElementById('cres');if(r)r.innerHTML=carbRes()}
 function carbCalc(){const c=carbSt(),A=CFA[c.a];
  const F=(k,l,u,st)=>`<label class="cf"><span>${l}</span><input type="number" inputmode="decimal" min="0" step="${st||1}" data-cf="${k}" value="${c[k]}"><em>${u}</em></label>`;
  return `<div id="ccalc"><div class="actabs" role="group" aria-label="Choisir l’avion" style="margin-bottom:10px">${Object.keys(CFA).map(k=>`<button class="actab" data-cfa="${k}" aria-pressed="${k===c.a}"><i></i>${CFA[k].n}</button>`).join('')}</div>
- <div class="cform">${F('ro','Roulage (forfait)','L')}${F('na','Navigation (sans vent + effets)','min')}${F('ig','Intégration terrain','min')}${F('di','Plan de diversion','min')}<label class="cf"><span>Réserve finale</span><select data-cf="re">${[10,30,45].map(v=>`<option value="${v}"${+c.re===v?' selected':''}>${v} min</option>`).join('')}</select></label>${F('ma','Marge de sécurité (CDB)','min')}${F('cs','Consommation','L/h',0.1)}${F('fb','Carburant utilisable à bord','L',0.1)}</div>
- <div id="cres">${carbRes()}</div><p class="src">Exemple pédagogique : les valeurs sont à modifier. Roulage : ${A.tx===3?'3 L, CPTM P-Mentor Ed. 3 §3.10 p. 117 (SOP Mermoz)':'5 L par défaut, valeur non trouvée dans les documents pour cet avion'}. ${e(A.note)}.</p></div>`}
+ <div class="cform">${F('ro','Roulage (forfait)','L')}${F('na','Navigation (sans vent + effets)','min')}${F('ig','Intégration terrain','min')}${F('di','Plan de diversion','min')}<label class="cf"><span>Réserve finale</span><select data-cf="re">${[10,30,45].map(v=>`<option value="${v}"${+c.re===v?' selected':''}>${v} min</option>`).join('')}</select></label>${F('ma','Marge de sécurité (CDB)','min')}${F('cs','Consommation','L/h',0.1)}${F('ft','Carburant total à bord (jauge)','L',0.1)}</div>
+ <div id="cres">${carbRes()}</div><p class="src">Exemple pédagogique : les valeurs sont à modifier. Carburant : on saisit le <b>total</b> lu à la jauge, l’application retire l’inutilisable${A.unu?` (${A.unu} L : ${e(A.unuS)})`:''}. Roulage : ${A.tx===3?'3 L, CPTM P-Mentor Ed. 3 §3.10 p. 117 (SOP Mermoz)':'5 L par défaut, valeur non trouvée dans les documents pour cet avion'}. ${e(A.note)}.</p></div>`}
 function carbHtml(nc){
  return `<p class="theointro">Le carburant se calcule en minutes, puis se convertit en litres. Quatre blocs, toujours dans le même ordre : ① temps pour l’étape, ② plan de diversion, ③ réserve finale, ④ marge de sécurité.</p>
  <div class="card"><h3>Le bilan carburant en VFR</h3>${svgCarbBilan()}<ol class="tick"><li><b>① Temps pour l’étape</b> : forfait roulage (CPTM : 3 L sur P-Mentor) + durée de la navigation (temps sans vent, plus les effets météo, performances et retards attendus) + intégration du terrain.</li><li><b>② Plan de diversion</b> : remise de gaz à destination, navigation jusqu’au terrain de dégagement, intégration et atterrissage.</li><li><b>③ Réserve finale</b> : 10, 30 ou 45 minutes (voir plus bas).</li><li><b>④ Marge de sécurité</b> : pour les imprévus, à la discrétion du commandant de bord (NCO.OP.125 a).</li></ol><p class="src">Source : ${CGP}.</p></div>
@@ -3540,7 +3552,7 @@ function carbHtml(nc){
  <div class="card"><h3>Valeurs retenues pour l’école</h3><table class="val"><tbody><tr><td>Marge de sécurité</td><td><b>0</b> (solo : +30 min)</td></tr><tr><td>Roulage</td><td><b>3 L</b> P-Mentor · <b>5 L</b> autres avions</td></tr><tr><td>Réserve imposée par l’école</td><td><span class="vt syn">À confirmer</span></td></tr></tbody></table></div>`}
 document.addEventListener('input',ev=>{const t=ev.target;if(t.dataset&&t.dataset.cf){const c=carbSt();c[t.dataset.cf]=t.value;carbRefresh()}});
 document.addEventListener('change',ev=>{const t=ev.target;if(t.dataset&&t.dataset.cf==='re'){const c=carbSt();c.re=t.value;carbRefresh()}});
-document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('button');if(b&&b.dataset.cfa){const o=carbSt(),A=CFA[b.dataset.cfa];st.cf={a:b.dataset.cfa,ro:A.tx,na:o.na,ig:o.ig,di:o.di,re:o.re,ma:o.ma,cs:A.cs,fb:A.fb};const w=document.getElementById('ccalc');if(w)w.outerHTML=carbCalc()}});
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('button');if(b&&b.dataset.cfa){const o=carbSt(),A=CFA[b.dataset.cfa];st.cf={a:b.dataset.cfa,ro:A.tx,na:o.na,ig:o.ig,di:o.di,re:o.re,ma:o.ma,cs:A.cs};const w=document.getElementById('ccalc');if(w)w.outerHTML=carbCalc()}});
 
 /* ===== Formules encadrées au format mathématique (mathHtml) + facteur de base (cours 11) ===== */
 function mathOne(s){
@@ -5754,6 +5766,13 @@ function tmRouteSvg(P,Z,xk){if(!P||!P.length)return '';
  return `<svg class="cmsvg" viewBox="${f(cx)} ${f(cy)} ${f(w)} ${f(h)}" role="img" aria-label="Trajet sur carte IGN avec espaces aériens">${g}</svg>
  ${cmLink()}`}
 
+/* Choix de l'avion mis en valeur partout : la maquette de l'avion (P-Mentor, P2010) dans chaque bouton de choix. */
+function acDecorate(){if(typeof document==='undefined'||typeof SIL==='undefined')return;
+ document.querySelectorAll('button[data-ac],button[data-pva],button[data-cfa],button[data-dca],button.actab[data-sa]').forEach(b=>{
+  const k=b.dataset.ac||b.dataset.pva||b.dataset.cfa||b.dataset.dca||b.dataset.sa;const src=k==='pm'||k==='p2'?SIL[k+'_side'].u:(k==='p6'||k==='p26')&&typeof CHT_IMG!=='undefined'?CHT_IMG.p26:k==='da'&&typeof CHT_IMG!=='undefined'?CHT_IMG.da:'';if(!src||b.querySelector('.acsil'))return;
+  const im=document.createElement('img');im.className='acsil';im.alt='';im.src=src;b.insertBefore(im,b.firstChild);b.classList.add('acpick');
+  const p=b.parentElement;if(p&&[...p.children].every(x=>x.tagName!=='BUTTON'||x.classList.contains('acpick')||x.dataset.ac||x.dataset.pva||x.dataset.cfa||x.dataset.dca||x.dataset.sa))p.classList.add('acpicks')})}
+
 /* ===== Préparation du vol : page à 5 onglets (Météo, NOTAM + Zones, Route, Masse et centrage, Performances).
    Une seule saisie : le trajet, la date et l'heure sont ceux de la Data card (dcv), le carburant vient de carb.js, la masse de wb.js.
    Sources : CPTM P-Mentor Ed.3 p.42, 116-118, 139, 147 (marge ×1,30 ; ASDR = roulage + 3 s × Vr + arrêt ; carburant) ;
@@ -5909,10 +5928,11 @@ function pvMetrics(){const p=pvS(),P=pvPts(),tas=Math.max(40,+p.tas||100),m={leg
  const w=pvMet(dcDep());m.wind=null;if(w&&w.ws!=null&&w.wd!=null&&w.ws>0){let t=0;m.legs.forEach(l=>{const wa=pvRad(w.wd-l.brg),s=w.ws*Math.sin(wa)/tas;if(Math.abs(s)>=1){t+=l.d/tas*60;return}const gs=tas*Math.cos(Math.asin(s))-w.ws*Math.cos(wa);t+=l.d/Math.max(30,gs)*60});m.wind={min:Math.round(t-m.cruise),ws:w.ws,wd:w.wd}}
  return m}
 function pvWork(m){const p=pvS();m=m||pvMetrics();p.wk=p.wk||[];let t=0;for(let i=0;i<m.legs.length;i++)t+=Math.max(0,+p.wk[i]||0);return t}
-function pvSync(){const p=pvS(),m=pvMetrics();if(!st.cf||!CFA[st.cf.a]||st.cf.a!==p.a){const o=typeof carbSt==='function'?carbSt():{},A=CFA[p.a];st.cf={a:p.a,ro:A.tx,na:o.na,ig:o.ig,di:o.di,re:o.re,ma:o.ma,cs:A.cs,fb:A.fb}}
+function pvSync(){const p=pvS(),m=pvMetrics();if(!st.cf||!CFA[st.cf.a]||st.cf.a!==p.a){const o=typeof carbSt==='function'?carbSt():{},A=CFA[p.a];st.cf={a:p.a,ro:A.tx,na:o.na,ig:o.ig,di:o.di,re:o.re,ma:o.ma,cs:A.cs}}
  if(!p.fo||p.fo.a!==p.a)p.fo={a:p.a};
- const c=carbSt(),A=CFA[p.a];c.na=m.nav+(+p.wm||0);c.tr=pvWork(m);c.re=+p.rs||30;c.ro=A.tx;c.cs=A.cs;c.fb=A.fb;c.ma=0;if(p.a==='pm'&&A.cs){c.ig=Math.round(5/A.cs*60);c.di=dcv().x?Math.max(m.dg,Math.round(10/A.cs*60)):0}else c.di=dcv().x?m.dg:0;
- ['ro','ig','di','ma','cs','fb'].forEach(k=>{const x=p.fo[k];if(x!==undefined&&x!==''&&isFinite(+x)&&+x>=0)c[k]=+x});
+ const c=carbSt(),A=CFA[p.a];c.na=m.nav+(+p.wm||0);c.tr=pvWork(m);c.re=+p.rs||30;c.ro=A.tx;c.cs=A.cs;c.ft=A.tot!=null?A.tot:A.fb;c.ma=0;if(p.a==='pm'&&A.cs){c.ig=Math.round(5/A.cs*60);c.di=dcv().x?Math.max(m.dg,Math.round(10/A.cs*60)):0}else c.di=dcv().x?m.dg:0;
+ if(p.fo.ft===undefined&&p.fo.fb!==undefined&&p.fo.fb!==''&&isFinite(+p.fo.fb)){p.fo.ft=String(Math.round((+p.fo.fb+(A.unu||0))*10)/10);delete p.fo.fb}
+ ['ro','ig','di','ma','cs','ft'].forEach(k=>{const x=p.fo[k];if(x!==undefined&&x!==''&&isFinite(+x)&&+x>=0)c[k]=+x});c.fb=Math.max(0,Math.round(((+c.ft||0)-(A.unu||0))*10)/10);
  st.wb=st.wb||{};st.wb.a=p.a;st.a=p.a;st.dca=p.a;return m}
 function pvFuel(){const c=carbSt(),n=x=>Math.max(0,+x||0),cs=n(c.cs),ro=cs?n(c.ro)/cs*60:0,tot=ro+n(c.na)+n(c.tr)+n(c.ig)+n(c.di)+n(c.re)+n(c.ma);return {min:Math.round(tot),L:cs?Math.ceil(tot*cs/60-1e-9):null,fb:n(c.fb),cs:cs,ro:n(c.ro)}}
 function pvRoute(){const p=pvS(),v=dcv(),m=pvSync(),A=CFA[p.a];pvEnsureMet([dcDep()]);
@@ -5935,7 +5955,7 @@ function pvCarb(){const p=pvS(),m=pvSync(),A=CFA[p.a],c=carbSt(),v=dcv();pvEnsur
  const rs=[[10,'10 min : jour, vol local, en vue du terrain'],[30,'30 min : jour, pas à proximité du terrain'],[45,'45 min : nuit']];
  return `${pvEleve()?'':''}<div id="pvcsum">${pvCarbSum(m)}</div>
  <div class="card"><h3>Mon carburant · ${e(A.n)}</h3><p class="src">Préremplie avec la route, le dégagement et le travail saisis avant. Tout reste modifiable. ${v.x?'':'<b>Aucun dégagement choisi : le plan de diversion est à 0.</b> '}</p>
-  <div class="cform"><label class="cf"><span>Réserve finale</span><select data-pvf="rs">${rs.map(x=>`<option value="${x[0]}"${+p.rs===x[0]?' selected':''}>${x[1]}</option>`).join('')}</select></label>${F('ro','Roulage (forfait)','L')}${F('ig','Intégration terrain','min')}${F('di','Plan de diversion','min')}${F('ma','Marge de sécurité (CDB)','min')}${F('cs','Consommation de base','L/h',0.1)}${F('fb','Carburant utilisable à bord','L',0.1)}${F('wm','Minutes ajoutées à la main (vent, retards)','min')}</div>
+  <div class="cform"><label class="cf"><span>Réserve finale</span><select data-pvf="rs">${rs.map(x=>`<option value="${x[0]}"${+p.rs===x[0]?' selected':''}>${x[1]}</option>`).join('')}</select></label>${F('ro','Roulage (forfait)','L')}${F('ig','Intégration terrain','min')}${F('di','Plan de diversion','min')}${F('ma','Marge de sécurité (CDB)','min')}${F('cs','Consommation de base','L/h',0.1)}${F('ft','Carburant total à bord (jauge)','L',0.1)}${F('wm','Minutes ajoutées à la main (vent, retards)','min')}</div>
   <div class="pvwind"><b>Influence du vent</b> <span>${wind}</span><small>Estimation d’après le vent de surface du METAR du départ : ordre de grandeur seulement (voir WINTEM à 2000 et 5000 ft). Non incluse dans le total, sauf si vous ajoutez des minutes ci-dessus.</small></div>
   <div id="cres">${carbRes()}</div>
   <p><button type="button" class="pvbtn" data-pvfoclr="1">↺ Revenir aux valeurs calculées</button></p>
@@ -5958,11 +5978,11 @@ function pvExport(t){const P=pvPts(),dl=(n,s,m)=>{const a=document.createElement
  if(t==='gpx')dl('route_AXAILES.gpx',`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="AXAILES Briefings FI" xmlns="http://www.topografix.com/GPX/1/1"><rte><name>${e(nm)}</name>${P.map(x=>`<rtept lat="${x.ll[0].toFixed(6)}" lon="${x.ll[1].toFixed(6)}"><name>${e(x.n)}</name></rtept>`).join('')}</rte></gpx>`,'application/gpx+xml');
  else if(t==='fpl'){const U={};P.forEach(x=>U[x.n]=x.ll);dl('route_AXAILES.fpl',`<?xml version="1.0" encoding="utf-8"?>\n<flight-plan xmlns="http://www8.garmin.com/xmlschemas/FlightPlan/v1"><created>${new Date().toISOString().slice(0,19)}Z</created><waypoint-table>${Object.keys(U).map(k=>`<waypoint><identifier>${e(k)}</identifier><type>${DCT[k]?'AIRPORT':'USER WAYPOINT'}</type><country-code>LF</country-code><lat>${U[k][0].toFixed(6)}</lat><lon>${U[k][1].toFixed(6)}</lon><comment></comment></waypoint>`).join('')}</waypoint-table><route><route-name>${e(nm)}</route-name><flight-plan-index>1</flight-plan-index>${P.map(x=>`<route-point><waypoint-identifier>${e(x.n)}</waypoint-identifier><waypoint-type>${DCT[x.n]?'AIRPORT':'USER WAYPOINT'}</waypoint-type><waypoint-country-code>LF</waypoint-country-code></route-point>`).join('')}</route></flight-plan>`,'application/xml')}}
 /* ---- masse et centrage ---- */
-function pvFbo(p){return p.fo&&p.fo.a===p.a&&p.fo.fb!==undefined&&p.fo.fb!==''&&isFinite(+p.fo.fb)&&+p.fo.fb>=0?+p.fo.fb:null}
+function pvFbo(p){if(!p.fo||p.fo.a!==p.a)return null;const u=(CFA[p.a]||{}).unu||0,ok=x=>x!==undefined&&x!==''&&isFinite(+x)&&+x>=0;if(ok(p.fo.ft))return Math.max(0,Math.round((+p.fo.ft-u)*10)/10);return ok(p.fo.fb)?+p.fo.fb:null}
 function pvWbSig(p,f){return [p.a,f.L,f.min,f.ro,p.alt,dcv().r.join(','),pvFbo(p)].join('|')}
 function pvWbFill(){const p=pvS(),f=pvFuel(),sig=pvWbSig(p,f);if(p.sigw===sig)return;p.sigw=sig;pvSave();
  const fbo=pvFbo(p);const s=wbLoad(),v=wbInputs(p.a),h=fbo!=null?Math.round(fbo/2*10)/10:(f.L==null?0:Math.ceil(f.L/2*10)/10);v.fl=String(h);v.fr=String(h);v.dur=String(Math.max(30,Math.round(carbSt().na)));v.roul=String(f.ro||0);s[p.a]=v;wbSave(s)}
-function pvWbBack(){const p=pvS(),v=wbRead()[1],t=Math.round((wbN(v.fl,0)+wbN(v.fr,0))*10)/10;p.fo=(p.fo&&p.fo.a===p.a)?p.fo:{a:p.a};p.fo.fb=String(t);p.sigw=pvWbSig(p,pvFuel());pvSave()}
+function pvWbBack(){const p=pvS(),v=wbRead()[1],t=Math.round((wbN(v.fl,0)+wbN(v.fr,0))*10)/10;p.fo=(p.fo&&p.fo.a===p.a)?p.fo:{a:p.a};p.fo.ft=String(Math.round((t+((CFA[p.a]||{}).unu||0))*10)/10);delete p.fo.fb;p.sigw=pvWbSig(p,pvFuel());pvSave()}
 function pvWbRes(){const p=pvS();if(typeof wbCompute!=='function')return null;try{return wbCompute(p.a,wbInputs(p.a))}catch(_){return null}}
 function pvMb(){const p=pvS();pvSync();pvWbFill();const f=pvFuel();
  return `<div class="pvnote">Outil de dégrossissage, en aucun cas un outil officiel. Les limites et la fiche de pesée de l’AFM font foi.</div>
@@ -7636,7 +7656,7 @@ function nfootSync(){const f=document.getElementById&&document.getElementById('n
 const AXERR=[];
 function axLog(err,where){try{AXERR.push({t:new Date().toISOString(),where:where||'',msg:String(err&&err.message||err).slice(0,200)});if(AXERR.length>20)AXERR.shift();if(typeof console!=='undefined')console.warn('[AXAILES]',where||'',err)}catch(_){}}
 function axFail(err){axLog(err,'render');try{const m=document.getElementById('main');if(m)m.innerHTML='<div class="wrap"><div class="card"><h2>Cette page n’a pas pu s’afficher</h2><p>Un élément a bloqué l’affichage. Le reste de l’application n’est pas touché.</p><button class="pri" data-c="home">Retour à l’accueil</button> <button type="button" onclick="location.reload()">Recharger</button></div></div>'}catch(_){}}
-function render(){try{if(stTimer){clearInterval(stTimer);stTimer=null}renderCore();nfootSync();injectBack();rvMount();if(typeof chBadgePaint==='function')chBadgePaint();if(typeof dcFit==='function')dcFit();if(typeof stallSet==='function'&&document.getElementById&&document.getElementById('sa-fig'))stallSet(4)}catch(err){axFail(err)}}
+function render(){try{if(stTimer){clearInterval(stTimer);stTimer=null}renderCore();nfootSync();injectBack();rvMount();if(typeof chBadgePaint==='function')chBadgePaint();if(typeof acDecorate==='function')acDecorate();if(typeof dcFit==='function')dcFit();if(typeof stallSet==='function'&&document.getElementById&&document.getElementById('sa-fig'))stallSet(4)}catch(err){axFail(err)}}
 if(typeof window!=='undefined'&&window.addEventListener){window.addEventListener('error',ev=>axLog(ev.error||ev.message,'js'));window.addEventListener('unhandledrejection',ev=>axLog(ev.reason,'promesse'))}
 function injectBack(){const b=st.back,w=document.querySelector('#main .wrap');if(!b||!w)return;if(st.c===b.c){st.back=null;return}const F=TPI[b.bf];w.insertAdjacentHTML('afterbegin',`<div class="backbar"><button data-back="1">← Retour au briefing${F?' · '+e(flShort(b.bf)):''}</button><span>Tu reviens exactement où tu étais.</span></div>`)}
 function renderCore(){
