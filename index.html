@@ -1354,7 +1354,7 @@ body.hmpage .mark{background:#D5DFEC!important;border-top-color:rgba(16,24,40,.0
 .fxphb .pvs-done{border-color:color-mix(in srgb,var(--pc) 45%,var(--line))}
 .fxphar{align-self:center;font:800 26px var(--f-d);color:var(--muted)}
 @media(max-width:700px){.fxphs{grid-template-columns:1fr}.fxphar{display:none}}
-.fxph,.fxphh,.fxphb{text-align:left}.fxphh span{align-items:flex-start}.fxphb button{justify-content:flex-start}@media(min-width:701px){.fxphb{flex-direction:column}}.hmhero h1.hmtag{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .28em;margin:10px 0 12px;font:800 clamp(34px,6.4vw,64px)/1 'Sora',var(--f-d);letter-spacing:.02em;text-transform:uppercase;color:#101828}.hmtag b{font-weight:800}.hmtag span{font:300 clamp(34px,6.4vw,64px)/1 'Jost',var(--f-b);letter-spacing:.12em;color:#1E3F7A}.hmtag i{font-style:normal;color:#E2312F;margin-left:-.26em;margin-right:.02em}.hmsw{width:clamp(40px,6vw,66px);height:auto;align-self:center;margin-left:.1em}@media(max-width:520px){.hmhero h1.hmtag{flex-direction:column;gap:2px;font-size:44px}.hmtag span{font-size:44px}.hmsw{display:none}}.hmtag em{font-style:normal;white-space:nowrap}.hmtag i{margin-left:.02em!important}.hmhero h1.hmtag{gap:0 .42em;font-size:clamp(30px,5.4vw,60px)}.hmtag span{font-size:clamp(30px,5.4vw,60px)}@media(max-width:520px){.hmhero h1.hmtag,.hmtag span{font-size:42px}}
+.fxph,.fxphh,.fxphb{text-align:left}.fxphh span{align-items:flex-start}.fxphb button{justify-content:flex-start}@media(min-width:701px){.fxphb{flex-direction:column}}@media(max-width:520px){}
 /* B · Cockpit : bandeau nuit, lettres blanches, séparateurs rouges, balisage de piste */
 .hmh-b{margin:6px 0 18px;padding:26px 26px 22px;border-radius:22px;background:radial-gradient(600px 300px at 90% 0%,rgba(74,157,240,.25),transparent 60%),linear-gradient(135deg,#0B1426,#16294B);box-shadow:0 18px 40px rgba(11,20,38,.28)}
 .hmh-b .hmk{color:#7DB8F7}.hmh-b p{color:#A9B7CC}
@@ -1363,16 +1363,32 @@ body.hmpage .mark{background:#D5DFEC!important;border-top-color:rgba(16,24,40,.0
 .hmtb i{width:.16em;height:.8em;background:#E2312F;border-radius:2px;transform:skewX(-14deg)}
 .hmrw{display:flex;gap:12px;margin:0 0 14px}.hmrw b{width:34px;height:4px;border-radius:2px;background:rgba(255,255,255,.55)}.hmrw b:nth-child(-n+2){background:#E2312F}
 @media(max-width:520px){.hmtb{flex-direction:column;align-items:flex-start}.hmtb i{width:42px;height:4px;transform:none}.hmrw b{width:22px}}
-/* C · Éditorial : grand empilement numéroté, filets fins */
-.hmh-c{padding-top:8px}
-.hmtc{display:flex;flex-direction:column;gap:0;margin:12px 0 14px;border-top:1px solid rgba(16,24,40,.18)}
-.hmtc em{display:flex;align-items:baseline;gap:18px;font-style:normal;padding:8px 0 6px;border-bottom:1px solid rgba(16,24,40,.18);font:300 clamp(34px,6.2vw,66px)/1.05 'Jost',var(--f-b);letter-spacing:.14em;text-transform:uppercase;color:#101828}
-.hmtc em:nth-child(2){font-weight:800;font-family:'Sora',var(--f-d);letter-spacing:.03em}
-.hmtc small{font:700 13px var(--f-b);letter-spacing:.1em;color:#E2312F;min-width:26px}
-.hmtc i{font-style:normal;color:#E2312F}
-.hmtc .hmsw{margin-left:auto;align-self:center}
-.hmtb span{color:#F2F6FC!important}.hmtb span:nth-of-type(2){color:#9CC7F7!important}.hmtc i{margin-left:-.14em}.hmtc em:nth-child(2) i{margin-left:-.02em}.hmtc em{gap:0!important}.hmtc small{margin-right:18px}.hmtc i{margin-left:-.1em!important}@media screen{html,body{overflow:hidden;overscroll-behavior:none}.main{overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}}</style>
+
+
+
+
+
+
+
+.hmtb span{color:#F2F6FC!important}.hmtb span:nth-of-type(2){color:#9CC7F7!important}@media screen{html,body{overflow:hidden;overscroll-behavior:none}.main{overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}}body:not(.role-admin) .langsw{display:none!important}#axerrb{position:fixed;left:10px;bottom:40px;z-index:9000;min-height:36px;padding:4px 12px;border:0;border-radius:999px;background:#C8322F;color:#fff;font:800 13px var(--f-b);box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}#axerro{position:fixed;inset:0;z-index:100001;background:rgba(10,16,30,.55);display:flex;align-items:center;justify-content:center;padding:16px}.axerrd{position:relative;width:min(620px,100%);max-height:85vh;overflow:auto;background:#fff;color:#101828;border-radius:16px;padding:18px}.axerrd h3{margin:0 0 4px}.axerrd ol{padding-left:20px;font-size:13px}.axerrd li{margin:6px 0}.axerrd li b{display:block}.axerrd li small{color:#5B6478}.axerrx{position:absolute;top:8px;right:8px;width:40px;height:40px;border:0;border-radius:50%;background:#F1F4F8;cursor:pointer}.axerrc{min-height:40px;padding:6px 14px;border-radius:10px;border:1px solid #D0D7E2;background:#fff;cursor:pointer;font-weight:700}@media print{#axerrb{display:none!important}}</style>
 <script src="config.js"></script><script>
+/* ===== Journal d'erreurs (revue de code, 3A) =====
+   Toute erreur de la page est notée sur l'appareil (30 dernières). L'administrateur voit un petit bouton rouge « ⚠ n » en bas à gauche,
+   qui ouvre la liste (page, heure, message) ; les autres utilisateurs ne voient rien. Les erreurs silencieuses peuvent aussi être notées avec axErr(). */
+const AXERR={k:'axailes.err',n:30};
+function axErrList(){try{return JSON.parse(localStorage.getItem(AXERR.k)||'[]')}catch(_){return []}}
+function axErr(msg,where){try{const L=axErrList();L.unshift({t:new Date().toISOString(),m:String(msg&&msg.message||msg).slice(0,300),w:String(where||'').slice(0,120),p:(typeof st!=='undefined'&&st.c)||''});localStorage.setItem(AXERR.k,JSON.stringify(L.slice(0,AXERR.n)))}catch(_){}axErrBadge()}
+function axErrBadge(){if(typeof document==='undefined'||!document.body)return;let b=document.getElementById('axerrb');const n=axErrList().length,ad=document.body.classList.contains('role-admin');
+ if(!n||!ad){if(b)b.remove();return}if(!b){b=document.createElement('button');b.id='axerrb';b.type='button';b.setAttribute('aria-label','Journal d’erreurs');document.body.appendChild(b)}b.textContent='⚠ '+n}
+function axErrShow(){const L=axErrList();let o=document.getElementById('axerro');if(o)o.remove();o=document.createElement('div');o.id='axerro';
+ o.innerHTML=`<div class="axerrd" role="dialog" aria-modal="true" aria-label="Journal d’erreurs"><button class="axerrx" data-axerr="x" aria-label="Fermer">✕</button><h3>Journal d’erreurs de cet appareil</h3><p>Les ${L.length} dernières erreurs. Utile pour me les transmettre (capture d’écran).</p><ol>${L.map(x=>`<li><b>${x.t.replace('T',' ').slice(0,16)} · ${x.p||'—'}</b><span>${String(x.m).replace(/[<>&]/g,'')}</span>${x.w?`<small>${String(x.w).replace(/[<>&]/g,'')}</small>`:''}</li>`).join('')}</ol><button class="axerrc" data-axerr="c">Effacer le journal</button></div>`;document.body.appendChild(o)}
+if(typeof window!=='undefined'&&window.addEventListener&&typeof process==='undefined'){
+ window.addEventListener('error',ev=>{if(ev&&ev.message)axErr(ev.message,(ev.filename||'').split('/').pop()+':'+(ev.lineno||''))});
+ window.addEventListener('unhandledrejection',ev=>axErr(ev&&ev.reason||'promesse refusée','asynchrone'));
+ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('#axerrb,[data-axerr]');if(!b)return;if(b.id==='axerrb'){axErrShow();return}
+  const o=document.getElementById('axerro');if(b.dataset.axerr==='c'){try{localStorage.removeItem(AXERR.k)}catch(_){}}if(o)o.remove();axErrBadge()});
+ setTimeout(axErrBadge,1500)}
+
 /* ===== Photos chargées à part (images.js) =====
    Les photos pèsent ~12 Mo : elles ne sont plus dans index.html mais dans images.js, chargé en arrière-plan.
    AXS("id") renvoie un objet qui se transforme en adresse d'image au moment de l'affichage :
@@ -1479,23 +1495,7 @@ const svg=(w,h,inner)=>`<svg viewBox="0 0 ${w} ${h}" role="img" xmlns="http://ww
 const accent=a=>a==='pm'?S.sky:a==='p2'?S.or:S.mut;
 /* arc de rotation (flèche courbe) */
 const rot=(cx,cy,r,from,to,c=S.or)=>{const p=d=>[cx+r*Math.cos(d*Math.PI/180),cy+r*Math.sin(d*Math.PI/180)];const [x1,y1]=p(from),[x2,y2]=p(to);const lg=Math.abs(to-from)>180?1:0,sw=to>from?1:0;const a=to>from?to+90:to-90;const hx=x2,hy=y2;const t=a*Math.PI/180;const h=8;const ax=hx-h*Math.cos(t-.5),ay=hy-h*Math.sin(t-.5),bx=hx-h*Math.cos(t+.5),by=hy-h*Math.sin(t+.5);return `<path d="M${x1},${y1} A${r},${r} 0 ${lg} ${sw} ${x2},${y2}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/><path d="M${hx},${hy} L${ax},${ay} L${bx},${by}Z" fill="${c}"/>`};
-/* avion vu de côté, nez à droite */
-function plane(a,x,y,s=1,r=0){
-  const c=accent(a), hi=a==='p2';
-  const body=`<path d="M74,3 C74,-8 52,-15 24,-17 L-26,-12 L-76,-11 L-76,-4 L-26,6 C8,12 52,10 74,3Z" fill="${S.pan}" stroke="${S.ink}" stroke-width="2.4" stroke-linejoin="round"/>`;
-  const stripe=`<path d="M-70,-6 L60,2" stroke="${c}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
-  const tail=`<path d="M-76,-11 L-88,-42 L-68,-42 L-50,-12Z" fill="${S.pan}" stroke="${S.ink}" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="-72" cy="-7" rx="17" ry="2.6" fill="${c}" stroke="${S.ink}" stroke-width="1.6"/>`;
-  let top='',wing='';
-  if(a==='p2'){ top=`<path d="M46,-13 L32,-27 L-14,-27 L-24,-13Z" fill="${S.skyS}" stroke="${S.ink}" stroke-width="2" stroke-linejoin="round"/>`; wing=`<ellipse cx="6" cy="-33" rx="44" ry="3.8" fill="${c}" stroke="${S.ink}" stroke-width="2"/><line x1="24" y1="-14" x2="12" y2="-30" stroke="${S.ink}" stroke-width="2"/>`;}
-  else { top=`<path d="M46,-14 C32,-33 2,-31 -12,-13Z" fill="${S.skyS}" stroke="${S.ink}" stroke-width="2" stroke-linejoin="round"/>`; wing=`<ellipse cx="6" cy="5" rx="44" ry="3.8" fill="${a?c:S.line}" stroke="${S.ink}" stroke-width="2"/>`;}
-  const gear=`<line x1="32" y1="9" x2="36" y2="17" stroke="${S.ink}" stroke-width="2.4"/><circle cx="36" cy="20" r="6" fill="${S.ink}"/><line x1="-64" y1="-4" x2="-62" y2="3" stroke="${S.ink}" stroke-width="2"/><circle cx="-62" cy="6" r="3" fill="${S.ink}"/>`;
-  const prop=`<line x1="80" y1="-26" x2="80" y2="30" stroke="${S.mut}" stroke-width="3.5" stroke-linecap="round"/>`;
-  return `<g transform="translate(${x},${y}) rotate(${r}) scale(${s})">${gear}${tail}${body}${stripe}${hi?wing+top:top+wing}${prop}</g>`;
-}
-/* avion vu de dessus, nez en haut */
-function topv(a,x,y,s=1,r=0){const c=accent(a);return `<g transform="translate(${x},${y}) rotate(${r}) scale(${s})"><path d="M-54,-6 L-54,6 L54,6 L54,-6Z" fill="${c}" stroke="${S.ink}" stroke-width="2.4" stroke-linejoin="round" transform="rotate(0) translate(0,-4)"/><path d="M0,-40 C7,-30 8,-10 6,30 L2,40 L-2,40 L-6,30 C-8,-10 -7,-30 0,-40Z" fill="${S.pan}" stroke="${S.ink}" stroke-width="2.4" stroke-linejoin="round"/><path d="M-20,34 L20,34 L20,40 L-20,40Z" fill="${c}" stroke="${S.ink}" stroke-width="2" stroke-linejoin="round"/><line x1="-12" y1="-41" x2="12" y2="-41" stroke="${S.mut}" stroke-width="3" stroke-linecap="round"/></g>`}
-/* avion vu de l'arrière */
-function rear(a,x,y,s=1,r=0){const c=accent(a),hi=a==='p2';const wy=hi?-16:10;return `<g transform="translate(${x},${y}) rotate(${r}) scale(${s})"><path d="M-9,-22 L9,-22 L12,10 L-12,10Z" fill="${S.pan}" stroke="${S.ink}" stroke-width="2.4" stroke-linejoin="round"/><path d="M-9,-22 L-4,-44 L4,-44 L9,-22Z" fill="${c}" stroke="${S.ink}" stroke-width="2"/><rect x="-62" y="${wy}" width="124" height="7" rx="3.5" fill="${c}" stroke="${S.ink}" stroke-width="2.2"/><rect x="-24" y="-8" width="48" height="5" rx="2.5" fill="${c}" stroke="${S.ink}" stroke-width="1.8"/></g>`}
+/* dessins d’avion (plane, topv, rear) : voir plane2.js */
 /* vue pare-brise : horizon + RPB */
 function wind(x,y,w,h,hy,tilt,label){const id='w'+(++_id);const cx=x+w/2,cy=y+h/2;return `<clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14"/></clipPath><g clip-path="url(#${id})"><g transform="rotate(${tilt} ${cx} ${cy})"><rect x="${x-80}" y="${y-80}" width="${w+160}" height="${h/2+80+hy}" fill="${S.skyS}"/><rect x="${x-80}" y="${cy+hy}" width="${w+160}" height="${h+80}" fill="${S.orS}"/><line x1="${x-80}" y1="${cy+hy}" x2="${x+w+80}" y2="${cy+hy}" stroke="${S.ink}" stroke-width="2.4"/></g></g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="none" stroke="${S.ink}" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="6" fill="none" stroke="${S.or}" stroke-width="3"/><line x1="${cx-18}" y1="${cy}" x2="${cx-8}" y2="${cy}" stroke="${S.or}" stroke-width="3"/><line x1="${cx+8}" y1="${cy}" x2="${cx+18}" y2="${cy}" stroke="${S.or}" stroke-width="3"/>${tx(cx,y+h+20,label,{s:13})}`}
 const V=(a,k)=>{const d=K(a)[k];return d?d[1]:''};
@@ -4681,7 +4681,7 @@ function dcAdBlock(k,role){const d=DCT[k],A=DCT_ALEX[k]||{},col=role==='DÉGAGEM
  const rows=[];let cur=[];d.f.forEach(f=>{if(f[1].length>16){if(cur.length){rows.push(cur);cur=[]}rows.push([f]);return}cur.push(f);if(cur.length===2){rows.push(cur);cur=[]}});if(cur.length)rows.push(cur);
  const fr=rows.map(r=>r.length===2?`<tr><td class="k">${r[0][0]}</td><td>${r[0][1]}</td><td class="k">${r[1][0]}</td><td>${r[1][1]}</td></tr>`:`<tr><td class="k">${r[0][0]}</td><td colspan="3">${r[0][1]}</td></tr>`).join('');
  return `<table class="dct dcad"><tr><th colspan="4" style="background:${col}">${k} ${e(d.n)}${d.s==='R'?' <em>usage restreint</em>':''}</th></tr><tr><td colspan="4" class="dcc"><b>${role}</b> · ALT AD ${d.alt} ft · ${d.rw.map(r=>r[0]+' '+r[1]+' m').join(' ; ')}</td></tr>${DCT_CI[k]?`<tr><td colspan="4" class="dcc"><b>CIRCUIT</b> · ${e(DCT_CI[k])} <em>(QNH)</em></td></tr>`:''}${fr}${A.nav?`<tr><td colspan="4" class="dcn">${e(A.nav)}</td></tr>`:''}</table>`}
-function dcSources(){return '';return `<div class="dcsrcl">Fréquences, pistes, altitudes : ${dcvFields().map(k=>'VAC '+k+' (AD 2 '+k+' '+DCT[k].pg+')').join(' · ')} · ${DCT_SRC}</div>`}
+function dcSources(){return ''} /* ligne des sources retirée de la Data card (demande d'Alexandre, 04/12/2026) */
 /* Texte des NOTAM dans la Data card, adapté au nombre de NOTAM cochés :
    peu de NOTAM → texte entier ; beaucoup → les autres sont raccourcis (coupés à un mot, « … »).
    Jamais raccourcis : piste (fermeture, réduction, distances), taxiway fermé (nom gardé), terrain fermé, carburant. */
@@ -4860,9 +4860,7 @@ document.addEventListener('click',ev=>{const T=ev.target;if(!T||!T.closest)retur
  if(T.closest('[data-dcnc]')){dcv().p='';st.keepScroll=true;render();return}
  if(!T.closest('.dccb'))dcqHide()});
 
-/* Ajustement automatique : si la moitié gauche de la carte dépasse l'A4 (5 terrains), les lignes des blocs terrain sont resserrées. */
-function dcFit(){const p=document.getElementById('dcpage');if(!p)return;p.classList.remove('dcdense','dcdense2');const L=p.querySelector('.dcL');if(!L)return;
- if(L.scrollHeight>L.clientHeight+1){p.classList.add('dcdense');if(L.scrollHeight>L.clientHeight+1)p.classList.add('dcdense2')}}
+/* Ajustement automatique de l'aperçu (dcFit, plus bas) à chaque changement de la Data card. */
 if(typeof MutationObserver!=='undefined'&&typeof document!=='undefined'){let dcFq=0;const dcFi=()=>new MutationObserver(()=>{if(dcFq)return;dcFq=requestAnimationFrame(()=>{dcFq=0;dcFit()})}).observe(document.body,{childList:true,subtree:true});if(document.body)dcFi();else document.addEventListener('DOMContentLoaded',dcFi)}
 
 /* Aperçu de la Data card : réduit à la largeur disponible (sinon la colonne de droite est coupée sur un écran étroit). Ne touche pas à l'impression. */
@@ -5944,10 +5942,10 @@ function acDecorate(){if(typeof document==='undefined'||typeof SIL==='undefined'
    Sources : CPTM P-Mentor Ed.3 p.42, 116-118, 139, 147 (marge ×1,30 ; ASDR = roulage + 3 s × Vr + arrêt ; carburant) ;
    AFM P-Mentor Ed.1 Rev.8 §5 p.5-10 (décollage 720 kg, plein de puissance, piste sèche revêtue plane) ; QRH P-Mentor p.31 (atterrissage 720 kg, 0 à 3000 ft).
    Outil de dégrossissage : ne remplace ni l'AFM ni SOFIA-Briefing. ===== */
-const PVT=[['meteo','Météo','Où ai-je envie d’aller ?'],['notam','NOTAM + Zones','Puis-je y aller ?'],['route','Route','Quelle route je choisis ?'],['carb','Carburant','Combien de carburant je prends ?'],['mb','Masse et centrage','Mon avion est-il bien chargé ?'],['perf','Performances','Peut-il décoller et se poser là ?']];
+const PVT=[['meteo','Météo','Quel temps sur ma route ?'],['notam','NOTAM + Zones','Puis-je y aller ?'],['route','Route','Quelle route je choisis ?'],['carb','Carburant','Combien de carburant je prends ?'],['mb','Masse et centrage','Mon avion est-il bien chargé ?'],['perf','Performances','Peut-il décoller et se poser là ?']];
 const PVQ=[['print','Enregistrer / imprimer le dossier de vol'],['dossier','Dossier'],['fpl','Plan de vol'],['fuel','Carburant (cours)'],['dep','Départ et menaces'],['docs','Documents à bord'],['sites','Sites utiles']];
 function pvS(){if(!st.pv){let o={};try{o=JSON.parse(localStorage.getItem('axl_pv')||'{}')||{}}catch(_){}
-  st.pv=Object.assign({a:'pm',mon:[],alt:3500,tas:100,rs:30,wm:0,wk:[],fo:{},oat:'',herbe:false,wp:null,wn:''},o);if(!CFA[st.pv.a])st.pv.a='pm'}return st.pv}
+  st.pv=Object.assign({a:'pm',alt:3500,tas:100,rs:30,wm:0,wk:[],fo:{},oat:'',herbe:false,wp:null,wn:''},o);if(!CFA[st.pv.a])st.pv.a='pm'}return st.pv}
 function pvSave(){const p=pvS();try{localStorage.setItem('axl_pv',JSON.stringify(p))}catch(_){}}
 const pvEleve=()=>typeof window==='undefined'||(window.MFI_ROLE!=='instructeur'&&window.MFI_ROLE!=='admin');
 const pvP2=n=>String(n).padStart(2,'0');
@@ -5972,10 +5970,9 @@ function pvWx(k){const m=pvMet(k);if(!m)return `<td colspan="4" class="muted">ME
   bad=(m.vis!=null&&m.vis<5000)||(m.ceil!=null&&m.ceil<1500),warn=(m.vis!=null&&m.vis<8000)||(m.ceil!=null&&m.ceil<2500)||m.wg;
  const tag=bad?'<span class="pvtag ko">limite VFR</span>':warn?'<span class="pvtag am">'+(m.wg?'rafales':'à surveiller')+'</span>':'<span class="pvtag ok">VFR</span>';
  return `<td>${vent}</td><td>${m.vis==null?'—':(m.vis>=9999?'≥ 10 km':m.vis+' m')}</td><td>${ce}</td><td>${tag}</td>`}
-function pvTer(L,rm){return `<table class="pvtab"><thead><tr><th>Terrain</th><th>Vent</th><th>Visibilité</th><th>Plafond</th><th></th></tr></thead><tbody>${L.map(k=>`<tr><th>${k}<small>${e(DCT[k]?DCT[k].n:'')}</small>${rm&&(rm==='mon'?pvS().mon.indexOf(k)>=0:dcv().r.indexOf(k)>=0)?`<button class="pvx" data-pvrm="${rm}:${k}" aria-label="Retirer ${k}">✕</button>`:''}</th>${pvWx(k)}</tr>`).join('')}</tbody></table>`}
 function pvCombo(w,cur,ph){return `<div class="pvcb"><input type="text" class="pvsel" data-pvcb="${w}" value="${e(cur&&DCT[cur]?cur+' · '+DCT[cur].n:'')}" placeholder="${e(ph)}" autocomplete="off" autocapitalize="characters" spellcheck="false" role="combobox" aria-expanded="false" aria-label="${e(ph)}"><ul class="pvcl" role="listbox" hidden></ul></div>`}
 function pvPick(w){return pvCombo(w,'','+ Ajouter un terrain : taper A, LFM, Avignon…')}
-function pvExcl(w){const v=dcv(),p=pvS();return w==='r'?[dcDep(),dcRet()].concat(v.r):w==='mon'?[dcDep()].concat(p.mon):w==='x'?[dcDep(),dcRet()]:[]}
+function pvExcl(w){const v=dcv(),p=pvS();return w==='r'?[dcDep(),dcRet()].concat(v.r):w==='x'?[dcDep(),dcRet()]:[]}
 function pvFind(q,w){const n=dctNorm(q).trim(),ex=pvExcl(w);
  const rank=k=>{if(!n)return 0;if(dctNorm(k).indexOf(n)===0)return 0;const nm=dctNorm(DCT[k].n);if(nm.split(/[\s'’-]+/).some(x=>x.indexOf(n)===0))return 1;return nm.indexOf(n)>=0||dctNorm(k).indexOf(n)>=0?2:9};
  return Object.keys(DCT).filter(k=>ex.indexOf(k)<0&&rank(k)<9).sort((a,b)=>rank(a)-rank(b)||pvNM(dctLL(dcDep()),dctLL(a))-pvNM(dctLL(dcDep()),dctLL(b))).slice(0,8)}
@@ -5983,7 +5980,7 @@ function pvChoose(w,k){const v=dcv(),p=pvS();if(!DCT[k])return;
  if(w==='dep'){v.dep=k;if(v.ret===k)v.ret='';v.r=v.r.filter(x=>x!==k);if(v.x===k)v.x=''}
  else if(w==='ret'){v.ret=k===dcDep()?'':k;v.r=v.r.filter(x=>x!==k);if(v.x===k)v.x=''}
  else if(w==='r'){if(v.r.indexOf(k)<0&&k!==dcDep()&&k!==dcRet()&&v.r.length<DCR_MAX)v.r.push(k)}
- else if(w==='mon'){if(p.mon.indexOf(k)<0&&k!==dcDep()&&p.mon.length<DCR_MAX)p.mon.push(k)}
+
  else if(w==='x'){if(k!==dcDep()&&k!==dcRet())v.x=k}
  dcvSave();pvSave();st.keepScroll=true;render()}
 /* ---- météo : carte, coupe de la route, encarts terrains ±2 h ---- */
@@ -6054,7 +6051,7 @@ function pvCoupe(){const W=pvWin(),pts=pvPtsAlong(6),tot=pvNM?pts[pts.length-1].
  return hd+`<div class="card pvcp"><svg viewBox="0 0 ${WD} ${HT+T0+34}" class="pvmap" role="img" aria-label="Coupe verticale de la route : nuages et vents">${g}</svg><p><b>Plafond le plus bas :</b> ${low?'BKN/OVC '+Math.round(low.b/100)*100+' ft (altitude) vers '+Math.round(pts[low.k].d)+' NM':'aucune couche BKN/OVC sous 6 000 ft'}</p><p>${rain?'Précipitations possibles sur la route.':'Pas de précipitations prévues sur la route.'}${frz?' · Isotherme 0 °C vers '+frz+' ft.':''}</p>
  <table class="pvtab"><thead><tr><th>Vent moyen</th><th>Direction / force</th><th>Aller</th><th>Retour</th></tr></thead><tbody>${rows}</tbody></table>
  <p class="src">Prévision du modèle (Open-Meteo) à ${String(W.mid).padStart(2,'0')} h locales sur 6 points de la route, à partir des niveaux de pression : nuages en altitude (base–sommet en centaines de ft), flèches de vent à 2 000, 3 000 et 4 000 ft (kt). Niveaux de pression espacés : couches approximatives. <span class="vt syn">À confirmer</span> à recouper avec la TEMSI et les cartes de vent d’Aéroweb ; le dossier météo officiel fait foi.</p></div>`}
-function pvMeteo(){const p=pvS(),v=dcv(),mine=pvCodes().filter((k,i,a)=>a.indexOf(k)===i),mon=[];pvEnsureMet(mine.concat(mon,v.x?[v.x]:[]));
+function pvMeteo(){const p=pvS(),v=dcv(),mine=pvCodes().filter((k,i,a)=>a.indexOf(k)===i);pvEnsureMet(mine.concat(v.x?[v.x]:[]));
  return `<h3 class="pvh3">Carte du trajet</h3><div class="pvg2"><div class="card">${pvMap([])}</div><div class="card"><div class="pvdk">${typeof wxTemsi==='function'?wxTemsi():''}</div><p class="src">La TEMSI se lit sur Aéroweb (connexion requise) : il n’existe pas de lien direct vers l’image. Elle donne la situation générale.</p></div></div>
  ${pvCoupe()}
  ${pvEncarts()}
@@ -6280,7 +6277,7 @@ function pvFlowTabs(i,dc){const cur=dc?6:i,go=n=>n===6?'data-c="dcard"':dc?`data
  const btn=(n,inner)=>`<button role="tab" ${go(n)} class="pvs-${st_(n)||'todo'}" aria-selected="${n===cur}">${inner}</button>`;
  const flow=`<div class="fxphs">${PV_PH.map((ph,k)=>`<div class="fxph fxph${k}${ph[2].includes(cur)?' on':''}"><div class="fxphh"><b>${k+1}</b><span>${e(ph[0])}<small>${e(ph[1])}</small></span></div><div class="fxphb">${ph[2].map(n=>btn(n,`${ic(n)}<span><i>${n+1}</i> ${e(lab(n))}</span>`)).join('')}</div></div>`).join('<span class="fxphar" aria-hidden="true">›</span>')}</div>`;
  const cq=PVQ.some(x=>x[0]===st.pq)?st.pq:'print';
- const more=`<div class="pvmore2"><div class="pvmh"><span class="pvn pvn-o">+</span><b>Compléments</b></div><div class="pvmb">${PVQ.map(x=>x[0]==='print'?`<button data-axprint="dossier" class="pvprb axprb">${typeof AXPRN!=='undefined'?AXPRN:'🖨'}<span>${e(x[1])}</span></button>`:`<button data-pq="${x[0]}"${dc?' data-c="c01"':''} aria-pressed="${!dc&&i===6&&x[0]===cq}">${e(x[1])}</button>`).join('')}</div></div>`;
+ const more=`<div class="pvmore2"><div class="pvmh"><span class="pvn pvn-o">+</span><b>Compléments</b></div><div class="pvmb">${PVQ.map(x=>x[0]==='fpl'||x[0]==='fuel'?`<button data-c="c00" data-sp="${x[0]==='fpl'?5:7}" title="Ouvre la page Connaissances">${e(x[1])} <span aria-hidden="true">↗</span></button>`:x[0]==='print'?`<button data-axprint="dossier" class="pvprb axprb">${typeof AXPRN!=='undefined'?AXPRN:'🖨'}<span>${e(x[1])}</span></button>`:`<button data-pq="${x[0]}"${dc?' data-c="c01"':''} aria-pressed="${!dc&&i===6&&x[0]===cq}">${e(x[1])}</button>`).join('')}</div></div>`;
  return `<div class="pvflow pvflow-c">${flow}</div>${more}`}
 function prepHtml(){const p=pvS(),v=dcv();st.pt=Math.max(0,Math.min(6,+st.pt||0));const i=st.pt;
  const bar=`<div class="card pvbar"><div class="pvac" role="group" aria-label="Choisir l’avion">${['pm','p2'].map(k=>`<button data-pva="${k}" aria-pressed="${k===p.a}">${CFA[k].n}</button>`).join('')}</div>
@@ -6324,7 +6321,7 @@ if(typeof document!=='undefined'&&document.addEventListener){
  document.addEventListener('click',ev=>{const T=ev.target;if(!T||!T.closest)return;
   const a=T.closest('[data-pva]');if(a){const p=pvS();p.a=a.dataset.pva;p.sigw='';pvSave();st.keepScroll=true;render();return}
   const q=T.closest('[data-pq]');if(q){st.pq=q.dataset.pq;st.pt=6;st.keepScroll=true;render();return}
-  const r=T.closest('[data-pvrm]');if(r){const [w,k]=r.dataset.pvrm.split(':'),p=pvS(),v=dcv();if(w==='mon')p.mon=p.mon.filter(x=>x!==k);else if(w==='x'){v.x='';dcvSave()}else{v.r=v.r.filter(x=>x!==k);dcvSave()}pvSave();st.keepScroll=true;render();return}
+  const r=T.closest('[data-pvrm]');if(r){const [w,k]=r.dataset.pvrm.split(':'),p=pvS(),v=dcv();if(w==='x'){v.x='';dcvSave()}else{v.r=v.r.filter(x=>x!==k);dcvSave()}pvSave();st.keepScroll=true;render();return}
   if(T.closest('[data-pvprint]')){pvPrint();return}
   const z=T.closest('[data-pvpfz]');if(z){const p=pvS();if(p.pf)delete p.pf[z.dataset.pvpfz];pvSave();st.keepScroll=true;render();return}
   const x=T.closest('[data-pvx]');if(x){const t=x.dataset.pvx;if(t==='clr'){const p=pvS();p.wp=null;p.wn='';pvSave();st.keepScroll=true;render()}else pvExport(t);return}});
@@ -6838,8 +6835,7 @@ function pageHtmlX(c,i){
    Titre, météo du jour (dépliée), puis les 4 pôles du menu (mêmes droits, mêmes couleurs).
    Ambiance retenue : « Tuiles » (fond gris-bleu, un pôle = une tuile pleine à sa couleur). */
 COURSES.unshift({id:'home',n:'',title:'Accueil',vol:'Briefings FI',home:true});
-const HOME_V='b';
-const HOME_TV='b'; /* titre retenu : B · Cockpit (04/12/2026) */ /* ambiance retenue : B · Tuiles (04/12/2026) */
+const HOME_V='b'; /* ambiance « Tuiles » et titre « Cockpit » retenus (04/12/2026) */ /* ambiance retenue : B · Tuiles (04/12/2026) */
 const HOME_POLES={
  soc:{c:'#2FB37A',r:'Le socle à savoir avant de voler.'},
  les:{c:'#4A9DF0',r:'Chaque leçon existe en deux formats.'},
@@ -6858,10 +6854,7 @@ function accueilHtml(){
    const brief=g.items.find(it=>it.c.id==='bfg');body=`<div class="hmsteps">${steps}</div>${brief?`<div class="hmbs">${btn('data-c="bfg"','brief',brief.c.title)}</div>`:''}`}
   else body=`<div class="hmbs">${g.items.map(it=>btn(`data-c="${it.c.id}"`,NPRE[it.c.id],it.c.title)).join('')}</div>`;
   return `<section class="hmp hmp-${g.k}" style="--pc:${P.c}"><header>${nI(g.ic,'hmpi')}<div><h3>${e(g.t)}</h3><p>${e(P.r)}</p></div></header><div class="hmpb">${body}</div></section>`};
- const g=typeof axGeste==='function'?`<svg class="hmsw" viewBox="-6 -50 150 125" aria-hidden="true">${axGeste(0,0,1,'#E2312F',9)}</svg>`:'';
- const hero=HOME_TV==='b'?`<header class="hmhero hmh-b"><div class="hmk">AXAILES · Briefings FI</div><h1 class="hmtb" aria-label="Préparer. Briefer. Voler."><span>Préparer</span><i></i><span>Briefer</span><i></i><span>Voler</span></h1><div class="hmrw" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div><p>Pour les instructeurs et les élèves pilotes : tout le briefing, au même endroit.</p></header>`
-  :HOME_TV==='c'?`<header class="hmhero hmh-c"><div class="hmk">AXAILES · Briefings FI</div><h1 class="hmtc" aria-label="Préparer. Briefer. Voler."><em><small>01</small>Préparer<i>.</i></em><em><small>02</small>Briefer<i>.</i></em><em><small>03</small>Voler<i>.</i>${g}</em></h1><p>Pour les instructeurs et les élèves pilotes : tout le briefing, au même endroit.</p></header>`
-  :`<header class="hmhero"><div class="hmk">AXAILES · Briefings FI</div><h1 class="hmtag" aria-label="Préparer. Briefer. Voler."><em><b>Préparer</b><i>.</i></em><em><span>Briefer</span><i>.</i></em><em><b>Voler</b><i>.</i></em>${g}</h1><p>Pour les instructeurs et les élèves pilotes : tout le briefing, au même endroit.</p></header>`;
+ const hero=`<header class="hmhero hmh-b"><div class="hmk">AXAILES · Briefings FI</div><h1 class="hmtb" aria-label="Préparer. Briefer. Voler."><span>Préparer</span><i></i><span>Briefer</span><i></i><span>Voler</span></h1><div class="hmrw" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div><p>Pour les instructeurs et les élèves pilotes : tout le briefing, au même endroit.</p></header>`;
  return `${hero}
  ${typeof wxBanner==='function'?wxBanner():''}
  <div class="hmgrid">${G.map(pole).join('')}</div>
@@ -7130,11 +7123,17 @@ async function axGet0(lat,lon,d){let why='',src='',relay=false;const A=typeof au
    if(j&&j.ok)return {ac:j.ac||[],names:['adsb.lol'],src:'adsb.lol · relais Google',why,relay:true};why=(j&&j.error)||why;if(/inconnue/i.test(why))why+=LX(' : redéployer le script Google (version avec le relais ADS-B)',': redeploy the Google script (version with the ADS-B relay)')}catch(_){why=why||LX('relais injoignable','relay unreachable')}}
  return {ac:null,why}}
 /* source complémentaire : airplanes.live appelé directement depuis le téléphone (le Worker est refusé par ce service), une seule zone à la fois (limite 1 requête/s) */
-/* sources complémentaires appelées directement depuis l'appareil (le Worker est refusé par ces services, 403) : airplanes.live et adsb.fi ; chacune est abandonnée après 3 échecs de suite */
+/* sources complémentaires airplanes.live et adsb.fi (le Worker Cloudflare est refusé, 403) : d'abord par le relais Google (Code.gs), sinon en direct depuis l'appareil ; chacune est mise en pause après 3 échecs de suite (nouvel essai 5 min plus tard) */
 AX.nz=AX.nz||{};AX.dg=AX.dg||{};
 async function axGet(lat,lon,d,alt){const r=await axGet0(lat,lon,d);if(!alt)return r;
  const S=[['airplanes.live',`https://api.airplanes.live/v2/point/${lat.toFixed(4)}/${lon.toFixed(4)}/${d}`],['adsb.fi',`https://opendata.adsb.fi/api/v2/lat/${lat.toFixed(4)}/lon/${lon.toFixed(4)}/dist/${d}`]].filter(x=>{if((AX.nz[x[0]]||0)<3)return true;if(Date.now()-(AX.dg[x[0]]&&AX.dg[x[0]].t||0)>300000){AX.nz[x[0]]=0;return true}return false});
- const R=await Promise.all(S.map(async x=>{try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),4000);const q=await fetch(x[1],{signal:ac.signal});clearTimeout(to);if(!q.ok){AX.dg[x[0]]={ok:false,t:Date.now(),txt:LX('refus du service (HTTP '+q.status+')','refused by the service (HTTP '+q.status+')')};throw 0}const j=await q.json(),L=j.ac||j.aircraft||[];AX.nz[x[0]]=0;AX.dg[x[0]]={ok:true,t:Date.now(),n:L.length,txt:'OK'};return {n:x[0],L}}catch(er){if(!AX.dg[x[0]]||AX.dg[x[0]].t<Date.now()-5000||AX.dg[x[0]].ok)AX.dg[x[0]]={ok:false,t:Date.now(),txt:er&&er.name==='AbortError'?LX('trop lent (4 s)','too slow (4 s)'):LX('bloqué par le navigateur (règle CORS) ou réseau coupé','blocked by the browser (CORS) or network down')};AX.nz[x[0]]=(AX.nz[x[0]]||0)+1;return null}}));
+ const A0=typeof authGet==='function'?authGet():null;
+ const R=await Promise.all(S.map(async x=>{
+  /* 1) relais Google (Code.gs, action adsb, src apl / fi) ; 2) sinon appel direct depuis l'appareil */
+  if(window.MFI_API&&A0&&A0.token){try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),8000);const q=await fetch(window.MFI_API,{method:'POST',body:JSON.stringify({action:'adsb',token:A0.token,src:x[0]==='adsb.fi'?'fi':'apl',lat,lon,dist:d}),signal:ac.signal});clearTimeout(to);const j=await q.json();
+   if(j&&j.ok){const L=j.ac||[];AX.nz[x[0]]=0;AX.dg[x[0]]={ok:true,t:Date.now(),n:L.length,txt:LX('OK (relais Google)','OK (Google relay)')};return {n:x[0],L}}
+   AX.dg[x[0]]={ok:false,t:Date.now(),txt:(j&&j.error)||LX('relais Google : erreur','Google relay: error')}}catch(_){AX.dg[x[0]]={ok:false,t:Date.now(),txt:LX('relais Google injoignable ou trop lent','Google relay unreachable or too slow')}}}
+  try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),4000);const q=await fetch(x[1],{signal:ac.signal});clearTimeout(to);if(!q.ok){AX.dg[x[0]]={ok:false,t:Date.now(),txt:LX('refus du service (HTTP '+q.status+')','refused by the service (HTTP '+q.status+')')};throw 0}const j=await q.json(),L=j.ac||j.aircraft||[];AX.nz[x[0]]=0;AX.dg[x[0]]={ok:true,t:Date.now(),n:L.length,txt:'OK'};return {n:x[0],L}}catch(er){if(!AX.dg[x[0]]||AX.dg[x[0]].t<Date.now()-5000||AX.dg[x[0]].ok)AX.dg[x[0]]={ok:false,t:Date.now(),txt:er&&er.name==='AbortError'?LX('trop lent (4 s)','too slow (4 s)'):LX('bloqué par le navigateur (règle CORS) ou réseau coupé','blocked by the browser (CORS) or network down')};AX.nz[x[0]]=(AX.nz[x[0]]||0)+1;return null}}));
  const ok=R.filter(Boolean);AX.altN=ok.length?ok[0].L.length:-1;if(!ok.length)return r;
  return Object.assign({},r,{names:(r.names||[]).concat(ok.map(x=>x.n)),ac:ok.reduce((t,x)=>t.concat(x.L),r.ac||[]),src:(r.ac?r.src+' + ':'')+ok.map(x=>x.n).join(' + '),why:r.ac?r.why:''})}
 /* Mémoire des avions : un avion qui n'est plus reçu reste affiché, à la position estimée d'après sa dernière vitesse et sa dernière route, jusqu'à ce que la durée limite soit atteinte (ou qu'il soit reçu de nouveau, auquel cas la vraie position reprend la main) */
@@ -7375,7 +7374,7 @@ function axToolSync(n){const c=document.getElementById('ax-fchip');if(c)c.textCo
 function axPin(){try{const w=document.querySelector('.axwrap'),mb=document.querySelector('.axmapbox');if(!w||!mb||w.classList.contains('axtool')){if(w)w.style.removeProperty('--axoff');return}
  const sd=document.querySelector('.side'),mob=window.matchMedia&&matchMedia('(max-width:900px)').matches,hb=mob&&sd?sd.getBoundingClientRect().bottom:0,r=mb.getBoundingClientRect(),off=Math.max(0,Math.min(hb-r.top,r.height-260));
  if(off>0)w.style.setProperty('--axoff',Math.round(off)+'px');else w.style.removeProperty('--axoff')}catch(_){}}
-if(typeof window!=='undefined'&&window.addEventListener&&typeof process==='undefined'){document.addEventListener('scroll',axPin,{passive:true,capture:true});window.addEventListener('resize',axPin);setInterval(axPin,1000)}
+if(typeof window!=='undefined'&&window.addEventListener&&typeof process==='undefined'){document.addEventListener('scroll',axPin,{passive:true,capture:true});window.addEventListener('resize',axPin);setInterval(()=>{if(document.querySelector('.axwrap'))axPin()},1000)}
 
 /* diagnostic des sources : ce que chaque réseau a répondu */
 function axDiag(){if(AX.demo||!AX.src)return '';const W=AX.wsrc||[],w=W.find(x=>x.source==='adsb.lol'),D=AX.dg||{};
@@ -7769,7 +7768,7 @@ function legalPage(){
  ${S(3,'Nature et limites d’usage',`<p>AXAILES Briefing est un <b>outil d’aide à la préparation et à l’instruction</b>. Il ne remplace ni les documents officiels de l’école (CPTM, Training Programme, OM), ni le manuel de vol (AFM) et la check-list de l’avion concerné, ni l’avis de l’instructeur en charge de la formation.</p><p>En cas de divergence, les documents officiels de l’école font foi. Toute valeur ou procédure publiée ici doit être vérifiée dans le document de référence avant d’être utilisée en vol.</p><div class="lgwarn"><b>Trafic ADS-B.</b> Cette fonction est une aide à la conscience de la situation. Elle ne remplace ni la surveillance visuelle, ni le contrôle de la circulation aérienne, ni un équipement anticollision certifié. Les avions sans ADS-B, ou mal reçus à basse altitude, n’apparaissent pas ; les positions affichées peuvent être retardées ou estimées.</div>`)}
  ${S(4,'Propriété intellectuelle',`<p><b>© AXAILES — Alexandre Rougé. Tous droits réservés.</b> La marque, le logo et le nom AXAILES, ainsi que la conception, le code, les schémas et la mise en forme du site, sont la propriété de leur auteur. Toute reproduction, extraction ou réutilisation, totale ou partielle, sans autorisation écrite préalable est interdite.</p><p>Les contenus de formation reprennent, en les citant, des documents appartenant à leurs propriétaires respectifs : Mermoz Académy, la Direction générale de l’aviation civile et l’ENAC, les constructeurs des aéronefs. Leur mention n’emporte aucun transfert de droits.</p><div class="lgwarn lgblue"><b>Usage pédagogique, sans but commercial.</b> Les documents qui ne sont pas la propriété de l’éditeur (notamment le CPTM) sont utilisés uniquement dans un but pédagogique, dans le cadre de l’entraînement d’un instructeur de vol stagiaire. Ils ne font l’objet d’aucune exploitation commerciale. Leurs titulaires restent seuls propriétaires de ces contenus ; toute demande de retrait peut être adressée à l’éditeur.</div>`)}
  ${S(5,'Données personnelles',`<p>Le site ne place aucun cookie publicitaire et ne réalise aucune mesure d’audience. Il enregistre uniquement dans votre appareil (stockage local du navigateur) vos préférences d’affichage et, le cas échéant, l’état de votre session.</p><ul class="lgul"><li><b>Trafic ADS-B</b> : les coordonnées du centre de la carte (ou votre position si vous activez le GPS) sont envoyées aux services de données de trafic cités ci-dessous pour obtenir les avions alentour. Votre position n’est ni conservée ni partagée par le site.</li><li><b>Signalement de panne</b> : les informations saisies (immatriculation, description, photos) sont transmises au service de maintenance et conservées le temps de leur traitement.</li></ul><p>Conformément au règlement général sur la protection des données et à la loi « Informatique et Libertés », vous disposez d’un droit d’accès, de rectification et de suppression. Pour l’exercer, écrivez à <a href="mailto:${LG_MAIL}">${LG_MAIL}</a>. En cas de difficulté, vous pouvez saisir la CNIL (cnil.fr).</p>`)}
- ${S(6,'Sources et crédits',`<ul class="lgul"><li>Données de trafic : adsb.lol et airplanes.live, réseaux communautaires de récepteurs ADS-B.</li><li>Photographies d’aéronefs : Planespotters.net, avec mention du photographe.</li><li>Fonds de carte : Institut national de l’information géographique et forestière (IGN), Géoplateforme.</li><li>Documentation de référence : CPTM P-Mentor et P2010, AFM et QRH des aéronefs, Training Programme ATPI, ENAC.</li></ul>`)}
+ ${S(6,'Sources et crédits',`<ul class="lgul"><li>Données de trafic : adsb.lol (licence ODbL), airplanes.live et adsb.fi (usage non commercial), réseaux communautaires de récepteurs ADS-B.</li><li>Photographies d’aéronefs : Planespotters.net, avec mention du photographe.</li><li>Fonds de carte : Institut national de l’information géographique et forestière (IGN), Géoplateforme.</li><li>Documentation de référence : CPTM P-Mentor et P2010, AFM et QRH des aéronefs, Training Programme ATPI, ENAC.</li></ul>`)}
  ${S(7,'Signaler une erreur',`<p>Une erreur, une valeur douteuse, une correction à proposer ? Écrivez-nous en précisant la page concernée.</p><a class="lgcta" href="mailto:${LG_MAIL}?subject=AXAILES%20Briefing%20%E2%80%94%20correction&body=Page%20concern%C3%A9e%20%3A%0AErreur%20ou%20modification%20%3A%0ASource%20(document%2C%20section%2C%20page)%20%3A">Écrire à ${LG_MAIL}</a>`)}
  ${S(8,'Droit applicable',`<p>Le présent site est soumis au droit français. À défaut de résolution amiable, les tribunaux français sont seuls compétents.</p>`)}
  </div>`}
@@ -7881,9 +7880,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
  Object.keys(O).forEach(k=>{if(op&&k!==b.dataset.ng)O[k]=false});O[b.dataset.ng]=op;navSave();navAnim(li,op);
  if(op)setTimeout(()=>{try{li.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(_){}},360)},true);
 function nfootSync(){const f=document.getElementById&&document.getElementById('nfoot');if(!f||!f.innerHTML&&f.innerHTML!=='')return;const m=acctHtml().replace(/^<li class="nacct">/,'').replace(/<\/li>$/,'');f.innerHTML=m}
-/* Journal d'erreurs : les 20 dernières, consultables dans la console (AXERR). Aucune erreur ne doit laisser une page blanche. */
-const AXERR=[];
-function axLog(err,where){try{AXERR.push({t:new Date().toISOString(),where:where||'',msg:String(err&&err.message||err).slice(0,200)});if(AXERR.length>20)AXERR.shift();if(typeof console!=='undefined')console.warn('[AXAILES]',where||'',err)}catch(_){}}
+/* Journal d'erreurs : voir errlog.js (bouton « ⚠ » de l'administrateur). Aucune erreur ne doit laisser une page blanche. */
+function axLog(err,where){if(typeof axErr==='function')axErr(err,where);if(typeof console!=='undefined')console.warn('[AXAILES]',where||'',err)}
 function axFail(err){axLog(err,'render');try{const m=document.getElementById('main');if(m)m.innerHTML='<div class="wrap"><div class="card"><h2>Cette page n’a pas pu s’afficher</h2><p>Un élément a bloqué l’affichage. Le reste de l’application n’est pas touché.</p><button class="pri" data-c="home">Retour à l’accueil</button> <button type="button" onclick="location.reload()">Recharger</button></div></div>'}catch(_){}}
 /* défilement : retenir le dernier geste ; un redessin en arrière-plan (NOTAM, carte, météo reçus) attend la fin du défilement, sinon l'élan de l'iPhone / iPad est coupé et la page saute */
 let AXSC=0;if(typeof document!=='undefined'&&document.addEventListener&&typeof process==='undefined'){const t=()=>{AXSC=Date.now()};document.addEventListener('scroll',t,{passive:true,capture:true});document.addEventListener('touchstart',t,{passive:true});document.addEventListener('touchmove',t,{passive:true});document.addEventListener('wheel',t,{passive:true})}
@@ -7964,7 +7962,10 @@ function authSet(v){try{v?localStorage.setItem(AUTH.k,JSON.stringify(v)):localSt
 async function authCall(body,ms){const ac=new AbortController(),to=setTimeout(()=>ac.abort(),ms||25000);try{const r=await fetch(window.MFI_API,{method:'POST',body:JSON.stringify(body),signal:ac.signal});return await r.json()}finally{clearTimeout(to)}}
 /* Droits : fournis par le serveur (profil + ajustements). Sans serveur configuré ou sans réponse : tout est ouvert, comme avant. */
 function authCan(k){const a=authGet();if(!window.MFI_API||!a)return true;if(a.role==='admin')return true;if(k==='equipe')return false;if(a.perms&&a.perms[k]!==undefined)return !!a.perms[k];return a.role==='instructeur'?true:a.role==='eleve'&&k==='fuel'?true:!['adsb','panne','fuel','idee','ped'].includes(k)}
-function authClass(){document.body.classList.toggle('role-eleve',!authCan('ped'))}
+function authIsAdmin(){const g=authGet();return !window.MFI_API||!!(g&&g.role==='admin')}
+/* version anglaise pas finie (revue de code, 11A) : bouton FR / EN visible pour l'administrateur seulement ; les autres restent en français */
+function authClass(){document.body.classList.toggle('role-eleve',!authCan('ped'));const ad=authIsAdmin();document.body.classList.toggle('role-admin',ad);
+ if(!ad&&typeof I18N!=='undefined'&&typeof i18nSet==='function'&&document.documentElement.lang==='en-GB'){try{i18nSet('fr')}catch(_){}}if(typeof axErrBadge==='function')axErrBadge()}
 function authApply(a){window.MFI_ROLE=a.role;window.MFI_NAME=a.name;authClass();const g=document.getElementById('authov');if(g)g.remove();authBadge();if(typeof render==='function')render()}
 function authBadge(){const b=document.getElementById('authbadge');if(b)b.remove();if(typeof navHtml==='function'){const n=document.getElementById('nav');if(n)n.innerHTML=navHtml();if(typeof nfootSync==='function')nfootSync()}}
 function authGate(msg){if(document.getElementById('authov'))return;const d=document.createElement('div');d.id='authov';
@@ -7997,6 +7998,8 @@ if(typeof document!=='undefined'&&document.addEventListener&&typeof process==='u
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')authRecheck()});
  document.addEventListener('click',ev=>{if(ev.target.closest&&ev.target.closest('[data-authout]')){authSet(null);window.MFI_ROLE=null;authBadge();authGate()}});
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',authStart);else authStart()}
+
+if(typeof window!=='undefined'&&window.addEventListener&&typeof process==='undefined')window.addEventListener('load',()=>{try{authClass()}catch(_){}});
 
 /* ===== Version anglaise (anglais britannique) : couche de traduction posée sur l'affichage =====
    Le site reste écrit en français ; en mode EN, chaque texte affiché est remplacé par sa traduction s'il est dans le dictionnaire.
