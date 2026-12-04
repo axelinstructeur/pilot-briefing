@@ -1243,6 +1243,11 @@ body.menuopen .side .nav .ntool .nsub{display:block!important}
 .dcl2>span:first-child{overflow-wrap:anywhere}
 </style>
 <style>.dcnsel .dcnbody>.nl{margin-right:8px}.dcnsel .dcnbody>b{margin-right:6px}</style>
+<style>/* Préparation du vol : une ligne pour les terrains, une ligne pour la date et l'heure */
+.pvbar .pvgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pvdt{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin-top:12px}.pvdt .pvf{flex:0 1 240px}.pvdt .pvloc{padding-bottom:12px}
+@media(max-width:820px){.pvbar .pvgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.pvbar .pvgrid{grid-template-columns:1fr}.pvdt .pvf{flex:1 1 140px}}</style>
 <script src="config.js"></script><script>
 /* ===== Photos chargées à part (images.js) =====
    Les photos pèsent ~12 Mo : elles ne sont plus dans index.html mais dans images.js, chargé en arrière-plan.
@@ -4568,9 +4573,9 @@ async function dcnRun(){const v=dcv(),key=dcnKey(),locs=dcvNotamFields();
  v.nf=res;dcnRefresh()}
 function dcnHm(ts){const d=new Date(ts);return String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')+'Z'}
 /* NOTAM retenus pour la Data card : cochés dans l'onglet NOTAM (par défaut : rouges et ambres) */
-function dcnKey(x){return (x.id||x.e.slice(0,40))+'|'+x.ic}
-function dcnPick(x){const s=dcv().nsel||{},k=dcnKey(x);return s[k]!==undefined?!!s[k]:(x.lvl==='R'||x.lvl==='A')}
-function dcnLi(L,cut){return L.map(x=>`<li class="${x.lvl==='R'?'nr':x.lvl==='A'?'no':x.lvl==='J'?'nj':'nin'}${dcnPick(x)?' pk':''}"><label class="dcnck" title="Afficher ce NOTAM dans la Data card"><input type="checkbox" data-dcpick="${e(dcnKey(x))}" ${dcnPick(x)?'checked':''} aria-label="Data card : ${x.ic} ${e(x.id||'')}"></label><div class="dcnbody"><span class="nl">${x.lvl==='R'?'ROUGE':x.lvl==='A'?'AMBRE':x.lvl==='J'?'JAUNE':'INFO'}</span><b>${x.ic}</b> <span class="nwhy">${e(x.why||'')}</span> <span class="ni">${e(x.id||'')}</span> <span class="nt">${e(cut&&x.e.length>cut?x.e.slice(0,cut)+'…':x.e)}</span> <small>${dcnFmt(x.b)}${x.c?' → '+dcnFmt(x.c):''}</small>${x.h?` <small class="nhr">· ce jour : ${e(x.h)}</small>`:''}</div></li>`).join('')}
+function dcnPickKey(x){return (x.id||x.e.slice(0,40))+'|'+x.ic}
+function dcnPick(x){const s=dcv().nsel||{},k=dcnPickKey(x);return s[k]!==undefined?!!s[k]:(x.lvl==='R'||x.lvl==='A')}
+function dcnLi(L,cut){return L.map(x=>`<li class="${x.lvl==='R'?'nr':x.lvl==='A'?'no':x.lvl==='J'?'nj':'nin'}${dcnPick(x)?' pk':''}"><label class="dcnck" title="Afficher ce NOTAM dans la Data card"><input type="checkbox" data-dcpick="${e(dcnPickKey(x))}" ${dcnPick(x)?'checked':''} aria-label="Data card : ${x.ic} ${e(x.id||'')}"></label><div class="dcnbody"><span class="nl">${x.lvl==='R'?'ROUGE':x.lvl==='A'?'AMBRE':x.lvl==='J'?'JAUNE':'INFO'}</span><b>${x.ic}</b> <span class="nwhy">${e(x.why||'')}</span> <span class="ni">${e(x.id||'')}</span> <span class="nt">${e(cut&&x.e.length>cut?x.e.slice(0,cut)+'…':x.e)}</span> <small>${dcnFmt(x.b)}${x.c?' → '+dcnFmt(x.c):''}</small>${x.h?` <small class="nhr">· ce jour : ${e(x.h)}</small>`:''}</div></li>`).join('')}
 function dcnCaption(ic){const v=dcv(),o=v.nf,p=!!v.p;
  if(o&&o.loading)return 'NOTAM : chargement en cours… · '+ic;
  if(o&&o.txt!==undefined&&!o.err)return `NOTAM · source FAA reçue à ${dcnHm(o.ts)}${p?' + PIB collé':''} · ${ic} — ne remplace pas SOFIA-Briefing`;
@@ -5921,8 +5926,9 @@ function prepHtml(){const p=pvS(),v=dcv();st.pt=Math.max(0,Math.min(6,+st.pt||0)
   <div class="pvf pvenr"><span>En route (jusqu’à ${DCR_MAX})</span>${v.r.map(k=>`<span class="pvchip"><b>${k}</b> ${e(DCT[k]?DCT[k].n:'')} <button type="button" class="pvx" data-pvrm="r:${k}" aria-label="Retirer ${k}">✕</button></span>`).join('')}${v.r.length<DCR_MAX?pvCombo('r','','+ Ajouter : A, LFM, Avignon…'):''}</div>
   <div class="pvf pvk-dep"><span>Retour</span>${pvCombo('ret',dcRet(),'Retour')}</div>
   <div class="pvf pvk-x"><span>Dégagement</span>${pvCombo('x',v.x,'Aucun')}${v.x?`<button type="button" class="pvx" data-pvrm="x:${v.x}">✕ aucun</button>`:''}</div>
-  <label class="pvf"><span>Date</span><input type="date" id="pvd" value="${v.d}"></label><label class="pvf"><span>Heure de décollage (UTC)</span><input type="time" id="pvt" value="${pvUtc()}"></label></div>
-  ${v.t?`<span class="pvloc">= ${v.t} heure locale</span> `:''}<span class="pvsum">${pvCodes().map((k,j,A)=>`<i class="${j===0||j===A.length-1?'adep':'aenr'}">${k}</i>`).join(' → ')}${v.x?' · dégagement <i class="aalt">'+v.x+'</i>':''}</span></div>`;
+  </div>
+  <div class="pvdt"><label class="pvf"><span>Date</span><input type="date" id="pvd" value="${v.d}"></label><label class="pvf"><span>Heure de décollage (UTC)</span><input type="time" id="pvt" value="${pvUtc()}"></label>${v.t?`<span class="pvloc">= ${v.t} heure locale</span>`:''}</div>
+  <span class="pvsum">${pvCodes().map((k,j,A)=>`<i class="${j===0||j===A.length-1?'adep':'aenr'}">${k}</i>`).join(' → ')}${v.x?' · dégagement <i class="aalt">'+v.x+'</i>':''}</span></div>`;
  const AR=(sz,w)=>`<svg class="pvar" viewBox="0 0 24 24" aria-hidden="true" style="width:${sz}px;height:${sz}px;stroke-width:${w}"><path d="M2 12h17M13 5l7 7-7 7"/></svg>`;
  const step=(n,btn)=>`<div class="pvst"><span class="pvn${n===i+1?' on':''}">${n}</span>${btn}</div>`;
  let flow='';PVT.forEach((t,n)=>{flow+=`<div class="pvg">${n?AR(14+n*4,1.8+n*.25):''}${step(n+1,`<button role="tab" data-pt="${n}" aria-selected="${n===i}">${e(t[1])}</button>`)}</div>`});
