@@ -6341,7 +6341,7 @@ function pvRwDist(D,r){const ac=D.ac,E=pvRwEnd(D,r),hw=E.hw,g=(x,k,t)=>pvWxP(ac,
 function pvPe(p){const s=parseFloat(String(p.pe==null?'':p.pe).replace(',','.'));return isFinite(s)?Math.max(-3,Math.min(3,s)):0}
 function pvSlope(p,pa){const s=pvPe(p);if(!s)return 0;const I=(a)=>{const x=Math.max(0,Math.min(10000,pa));return x<=5000?a[0]+(a[1]-a[0])*x/5000:a[1]+(a[2]-a[1])*(x-5000)/5000};
  if(p.a==='p2')return s>0?s*.10:0;return s>0?s*I([.11,.14,.20]):s*I([.09,.11,.15])}
-function pvPf(k){const p=pvS();p.pf=p.pf||{};return Object.assign({a:p.a,oat:'',wd:'',ws:'',pe:'',herbe:!!(DCT[k]&&DCT[k].gr),wet:false,nf:false},p.pf[k]||{})}
+function pvPf(k){const p=pvS();p.pf=p.pf||{};return Object.assign({a:p.a,oat:'',wd:'',ws:'',pe:'',wet:false,nf:false},p.pf[k]||{},{herbe:false})}
 function pvPerfData(k){const p=pvS(),q=pvPf(k),ac=PVAC[p.a]||PVAC.pm,d=DCT[k],m=pvMet(k),rw=d.rw.slice().sort((a,b)=>b[1]-a[1])[0],qnh=m&&m.qnh?m.qnh:1013,pa=Math.max(0,d.alt+(1013-qnh)*27),
   oat=q.oat!==''&&isFinite(+q.oat)?+q.oat:(m&&m.t!=null?m.t:15-2*pa/1000),src=q.oat!==''&&isFinite(+q.oat)?'saisie':(m&&m.t!=null?'METAR':'ISA (METAR absent)');
  const M=p.a==='p2'?pvTOMass('p2'):null,mass=M?M.m:(p.a==='p2'?1160:null),tq=p.a==='p2'?pvToAtMass(ac,pa,oat,mass):null,to50=tq?tq.d50:pvInt(ac.to.d50,pa,oat,ac.tc),toGr=tq?tq.gr:pvInt(ac.to.gr,pa,oat,ac.tc),ldp=Math.min(pa,ac.maxLd),ld50=pvInt(ac.ld.d50,ldp,oat,ac.tc),ldGr=pvInt(ac.ld.gr,ldp,oat,ac.tc),h=q.herbe?1:0,wt=q.wet?1:0,W=pvWind(m,q),sl=pvSlope(q,pa),fT=(wt&&h?.25:h*ac.gT)+sl,gl=wt?(h?.40:.15):h*ac.gL;
@@ -6381,14 +6381,14 @@ function pvRwSvg(D,R){const W=600,x0=48,wd=W-x0-16,mx=Math.max(D.rws[0][1],Math.
   g+=`<line x1="${xt.toFixed(1)}" y1="${G2-2}" x2="${xa.toFixed(1)}" y2="${G2-2}" stroke="${c2}" stroke-width="5" stroke-linecap="round"/><circle cx="${xt.toFixed(1)}" cy="${G2-2}" r="4.5" fill="#fff"/><line x1="${xa.toFixed(1)}" y1="${G2-12}" x2="${xa.toFixed(1)}" y2="${G2+8}" stroke="${c2}" stroke-width="3"/>`;
   g+=`<text x="${Math.max(x0+30,xt).toFixed(1)}" y="${G2+28}" text-anchor="middle" class="pvsv-k">toucher ${m(Q.ltd)}</text>`+lab(xa+4,G2-14,'arrêt à '+m(Q.ldr),c2)});
  return `<svg class="pvsv" viewBox="0 0 ${W} ${D.rws.length*HB}" role="img" aria-label="Profil du décollage et de l’atterrissage, à l’échelle en longueur"><defs><pattern id="pvsvh" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#7B2A2A"/><rect width="4" height="8" fill="#C0392B"/></pattern></defs>${g}</svg>`}
-function pvPfCtl(k,D){const q=D.q,m=pvMet(k),ph=v=>v==null?'':String(v),set=['oat','wd','ws','pe'].some(f=>q[f]!==''&&q[f]!=null)||q.herbe||q.wet||q.nf;
+function pvPfCtl(k,D){const q=D.q,m=pvMet(k),ph=v=>v==null?'':String(v),set=['oat','wd','ws','pe'].some(f=>q[f]!==''&&q[f]!=null)||q.wet||q.nf;
  const I=(f,w,pl,u,lab)=>`<label class="pvpi" style="--w:${w}"><span>${lab}</span><b class="pvpb"><input type="number" inputmode="decimal" step="any" data-pvpf="${k}:${f}" value="${e(q[f]==null?'':q[f])}" placeholder="${e(pl)}"><i>${u}</i></b></label>`;
- return `<div class="pvpf"><div class="pvpfr">${I('oat','58px',m&&m.t!=null?ph(m.t):'ISA','°C','Température')}<div class="pvpw"><span>Vent</span><div>${I('wd','62px',m&&m.wd!=null?String(m.wd).padStart(3,'0'):'—','°','direction')}<b>/</b>${I('ws','52px',m&&m.ws!=null?ph(m.ws):'0','kt','force')}</div></div>${I('pe','58px','0','%','Pente (+ monte)')}<label class="pvpc"><input type="checkbox" data-pvpfc="${k}:herbe"${q.herbe?' checked':''}> Herbe</label><label class="pvpc"><input type="checkbox" data-pvpfc="${k}:wet"${q.wet?' checked':''}> Mouillée</label><label class="pvpc pvnf"><input type="checkbox" data-pvpfc="${k}:nf"${q.nf?' checked':''}> Atterrissage sans volets</label>${set?`<button type="button" class="pvpz" data-pvpfz="${k}">↺ METAR</button>`:''}</div></div>`}
+ return `<div class="pvpf"><div class="pvpfr">${I('oat','58px',m&&m.t!=null?ph(m.t):'ISA','°C','Température')}<div class="pvpw"><span>Vent</span><div>${I('wd','62px',m&&m.wd!=null?String(m.wd).padStart(3,'0'):'—','°','direction')}<b>/</b>${I('ws','52px',m&&m.ws!=null?ph(m.ws):'0','kt','force')}</div></div>${I('pe','58px','0','%','Pente (+ monte)')}<label class="pvpc"><input type="checkbox" data-pvpfc="${k}:wet"${q.wet?' checked':''}> Mouillée</label><label class="pvpc pvnf"><input type="checkbox" data-pvpfc="${k}:nf"${q.nf?' checked':''}> Atterrissage sans volets</label>${set?`<button type="button" class="pvpz" data-pvpfz="${k}">↺ METAR</button>`:''}</div></div>`}
 function pvCorr(D){const p2=D.ac===PVAC.p2,L=[];
  const GP='Good Pilot, Livret de briefing PPL/LAPL V5.0, annexe 3, faute de valeur dans l’AFM et le CPTM ; tableau « guide », l’AFM reste la référence';
  if(D.h&&!D.wet)L.push(`<li><b>Herbe</b> roulage +${p2?10:20} % au décollage et à l’atterrissage <small>(${p2?'AFM P2010 p. EAP5-8 et EAP5-17':'AFM P-Mentor p. 5-9 et 5-14'})</small></li>`);
  if(D.h&&D.wet)L.push(`<li><b>Herbe mouillée (courte)</b> roulage +25 % au décollage, +40 % à l’atterrissage <small>(${GP})</small></li>`);
- if(D.wet&&!D.h)L.push(`<li><b>Piste en dur mouillée</b> décollage inchangé, roulage à l’atterrissage +15 % <small>(${GP})</small></li>`);
+ if(D.wet&&!D.h)L.push(`<li><b>Piste mouillée</b> décollage inchangé, roulage à l’atterrissage +15 % <small>(${GP})</small></li>`);
  if(D.nf)L.push(`<li><b>Sans volets</b> distance d’atterrissage ×1,5 <small>(CPTM P-Mentor §3.21 p. 172 : sans donnée AFM, LDR × 1,5${p2?' ; aucune table sans volets dans l’AFM P2010':''})</small> · vitesse d’approche ${p2?'80 kt (QRH P2010 p. 29)':'65 kt (CPTM P-Mentor p. 173)'}</li>`);
  return L.length?`<ul class="pvcorr"><li class="pvcorrh">Corrections appliquées</li>${L.join('')}</ul>`:''}
 function pvCard(k,role){const D=pvPerfData(k),R=pvRunway(D),av=R.use,cl=role==='Dégagement'?'m':role==='Escale'?'g':'b',ac=D.ac,pp=pvS();
@@ -6406,14 +6406,15 @@ function pvCard(k,role){const D=pvPerfData(k),R=pvRunway(D),av=R.use,cl=role==='
 function pvPerfSrc(p){const p2=p.a==='p2',C='<span class="vt syn">À confirmer</span>';
  const L=[['Distances',p2?'AFM P2010 §5 (décollage p.EAP5-8 à 5-10, atterrissage p.EAP5-17), à la masse de l’étape 5 (sinon 1160 kg)':'AFM P-Mentor §5 (p.5-9 à 5-15), à 720 kg (masse maxi)'],
   ['Vent',p2?'METAR ou saisi ; décollage −10 m / +20 m par kt (face / arrière), atterrissage −4 m / +13 m':'METAR ou saisi ; corrections AFM par tranche de 3 kt'],
-  ['Herbe · pente',p2?'+10 % du roulage au décollage et à l’atterrissage (p.EAP5-8, EAP5-17) ; pente +10 % par +1 % au décollage (rien en descente)':'+20 % du roulage au décollage et à l’atterrissage (p.5-9, 5-14) ; pente +11 % par +1 % au décollage (−9 % en descente)'],
-  ['Mouillée','dur : atterrissage +15 % du roulage ; herbe courte : +25 % / +40 % du roulage (Good Pilot, Livret de briefing V5.0, annexe 3 : AFM et CPTM sans valeur)'],
+  ['Pente',p2?'+10 % du roulage par +1 % au décollage (p.EAP5-8, rien en descente)':'+11 % du roulage par +1 % au décollage (−9 % en descente, p.5-9)'],
+  ['Herbe','non proposée : l’école ne se pose pas sur piste en herbe (décision d’Alexandre, 04/12/2026)'],
+  ['Mouillée','piste en dur mouillée : atterrissage +15 % du roulage, décollage inchangé (Good Pilot, Livret de briefing V5.0, annexe 3 : AFM et CPTM sans valeur)'],
   ['Sans volets','atterrissage seulement : distance ×1,5 (CPTM P-Mentor §3.21 p.172, faute de donnée AFM)'],
   ['Marges',p2?'AFM ×1,10 décollage, ×1,67 atterrissage':'école ×1,30 (CPTM p.42, 139, 147)'],
   ['Piste','VAC, réduite par NOTAM (−30 % si longueur non précisée)'],
   ['ASDR','roulage décollage + 3 s × Vr ('+(p2?58:53)+' kt) + roulage atterrissage'],
   ['Solo','LDA ≥ 1200 m (toucher) ou ≥ 800 m (arrêt complet), Safety Manual']];
- const Q=[p2?'corrections de vent : roulage seul ou les deux ?':'',p2?'marge de l’école P2010 (CPTM sans coefficient)':'','marge sur l’ASDR','herbe longue (Good Pilot : +25 / +30 %) non proposée'].filter(Boolean);
+ const Q=[p2?'corrections de vent : roulage seul ou les deux ?':'',p2?'marge de l’école P2010 (CPTM sans coefficient)':'','marge sur l’ASDR'].filter(Boolean);
  return `<ul class="pvsrcl">${L.map(x=>`<li><b>${x[0]}</b>${x[1]}</li>`).join('')}<li><b>${C}</b>${Q.join(' · ')}</li></ul>`}
 function pvPerf(){const p=pvS(),v=dcv(),L=[[dcDep(),dcDep()===dcRet()?'Départ et retour':'Départ']];v.r.filter(dcAd).filter(k=>k!==dcDep()&&k!==dcRet()).forEach(k=>L.push([k,'Escale']));if(dcRet()!==dcDep())L.push([dcRet(),'Retour']);if(v.x)L.push([v.x,'Dégagement']);pvEnsureMet(L.map(x=>x[0]));if(typeof dcnEnsure==='function'&&typeof document!=='undefined'&&document.getElementById)dcnEnsure(0);
  const ac0=PVAC[p.a]||PVAC.pm;return `<p class="wbkeep"><b>À retenir</b> AFM ${p.a==='p2'?'P2010':'P-Mentor'} · marges <b>×${pvR(ac0.kto,2)}</b> au décollage, <b>×${pvR(ac0.kld,2)}</b> à l’atterrissage · réglages dans chaque terrain (case vide = METAR) · outil de dégrossissage</p>
