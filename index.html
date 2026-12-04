@@ -1084,6 +1084,43 @@ body.role-eleve .instbanner{display:none}
 .axst .axok{color:#5CF29A}.axst .axam{color:#FFC04D}.axst .axerr{color:#FF8A80}.axst .axnote{color:#fff}
 </style>
 <style>.axdg{margin:0 0 8px;font:600 12px var(--f-b)}.axdg summary{cursor:pointer;color:#475467}.axdgl{display:flex;gap:6px;align-items:center;padding:3px 0}.axdgl span{color:#667085;font-weight:500}</style>
+<style>
+/* ===== Préparation du vol (pv.js) ===== */
+.pvbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end}
+.pvac{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px}
+.pvac button,.pvqs button,.pvbtn{font:700 13px var(--f-b);border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer}
+.pvac button{border:0;background:none}.pvac button[aria-pressed=true],.pvqs button[aria-pressed=true]{background:var(--sky);color:#fff;border-color:var(--sky)}
+.pvf{display:flex;flex-direction:column;gap:3px;font:600 12px var(--f-b);color:var(--muted)}.pvf input,.pvf select,.pvsel{font:600 15px var(--f-b);padding:7px 9px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-width:0}
+.pvf i{font-style:normal;font-weight:500}.pvsl{margin:10px 0}.pvloc{font:700 13px var(--f-b);color:var(--sky-ink);align-self:center}.pvsum{margin-left:auto;font:800 13px var(--f-b);color:var(--ink);align-self:center}
+.pvhint{background:var(--sky-soft);border:1px solid var(--sky);color:var(--sky-ink);border-radius:12px;padding:10px 14px;margin:0 0 12px;font:800 17px var(--f-d)}
+.pvsteps .pvmore{margin-left:auto;opacity:.85}
+.pvg2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-bottom:12px}.pvg3{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px;margin-bottom:12px}
+.pvg2>.card,.pvg3>.card{margin:0}
+.pvtab{width:100%;border-collapse:collapse;margin:6px 0}.pvtab th,.pvtab td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle}.pvtab thead th{font-size:12px;color:var(--muted)}
+.pvtab tbody th{font-weight:800}.pvtab th small{display:block;font-weight:500;color:var(--muted);font-size:11px}.pvtab tfoot th{border-bottom:0}
+.pvx{float:right;border:0;background:none;color:var(--muted);cursor:pointer;font-size:14px}
+.pvtag{display:inline-block;font:800 11px var(--f-b);padding:3px 9px;border-radius:999px;white-space:nowrap}.pvtag.ok{background:#DDF3E6;color:#1F7A4D}.pvtag.am{background:#FBEBCB;color:#8A5A00}.pvtag.ko{background:#FADBD9;color:#B3261E}.pvtag.bl{background:var(--sky-soft);color:var(--sky-ink)}
+.pvsel{margin-top:6px}
+.pvver{border-width:2px}.pvvt{font:800 24px var(--f-d)}.pvmap{width:100%;height:auto;display:block}
+.pvzl{list-style:none;padding:0;margin:0;max-height:260px;overflow:auto}.pvzl li{padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}.pvzl span{display:block;color:var(--muted)}.pvzl small{display:block;color:var(--muted);font-size:11px}
+.pvdisc{text-align:center;opacity:.6;font-size:11px}
+.pvlearn{margin:14px 0;border:1px solid var(--line);border-radius:12px;padding:6px 12px;background:var(--panel)}.pvlearn summary{cursor:pointer;font:700 14px var(--f-b);color:var(--sky-ink);padding:6px 0}
+.pvpath{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pvpath>span{font-size:22px;color:var(--sky)}.pvpath small{display:block;color:var(--muted);font-size:11px}
+.pvfs{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}.pvimp{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.pvbtn{display:inline-block}
+.pvwind{margin-top:12px;padding:10px;border:1px dashed var(--orange);border-radius:12px;background:var(--orange-soft)}.pvwind b{margin-right:6px}.pvwind small{display:block;color:var(--muted);margin:4px 0 8px}
+.pvnote{border-left:4px solid var(--orange);background:var(--orange-soft);border-radius:8px;padding:8px 12px;margin:0 0 12px;font-size:13px;color:var(--orange-ink);font-weight:600}
+.pvsil{display:flex;align-items:center;gap:14px}.pvsil svg{width:180px;flex:none}
+.pvmb .wbsel [data-wbac]{display:none}
+.pvph{display:flex;justify-content:space-between;align-items:center;gap:8px}.pvph h3{margin:0}.pvph small{font-weight:500;color:var(--muted)}
+.pvrw{position:relative;height:30px;background:#C9CED8;border-radius:5px;margin:12px 0 6px;border:1px solid #AEB5C2}.pvrw>i{position:absolute;left:0;top:0;bottom:0;border-radius:4px 0 0 4px}
+.pvlost{position:absolute;top:-3px;bottom:-3px;border:2px dashed #D0312D;border-left:0;border-radius:0 5px 5px 0;background:rgba(208,49,45,.08)}
+.pvtk{position:absolute;top:-6px;bottom:-6px;width:0;border-left:2px solid #0C2340;text-decoration:none}.pvtk b{position:absolute;top:-14px;left:-5px;font:800 11px var(--f-b);color:#0C2340}.pvtl{border-left-color:#1F7A4D;border-left-style:dotted}.pvtl b{top:auto;bottom:-14px;color:#1F7A4D}
+.pvnt{background:#FBEBCB;border-radius:8px;padding:6px 10px;font-size:12px;margin:8px 0;color:#6F4800}
+.pvqs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.pvchk{display:flex;gap:8px;align-items:center;font:600 13px var(--f-b);align-self:end}
+.pvbf{border-left:4px solid var(--sky)}
+@media(max-width:700px){.pvsum{margin-left:0;width:100%}.pvsil{flex-direction:column;align-items:flex-start}}
+</style>
+<style>.pvzl{margin-bottom:12px;border-bottom:1px solid var(--line)}.pvpc>.s{font-size:13px;color:var(--muted);line-height:1.35}.pvpc .pvrw+.s{font-size:12px}</style>
 <script src="config.js"></script><script>
 /* ===== Avions Mermoz Académy : valeurs AFM (EASA) + valeurs calculées ===== */
 const AC = {
@@ -4137,7 +4174,7 @@ function briefHtml(){
  <p class="bfr"><b>Briefing passager</b></p><ul class="bfl bfr"><li><b>Équipement</b> : gilet de sauvetage, ceinture, casque, etc.</li><li><b>Procédure d’urgence</b> : évacuation au sol, respect du débattement des commandes</li></ul>
  <div class="dccta"><div><b>Data card du vol</b><span>Exercices du vol, fréquences, régimes, vitesses, NOTAM et débriefing : à imprimer en A4 et plier en deux.</span></div><button class="pri" data-dc="1">Voir la data card</button></div>
 </div>`;
- return `<div class="card hero"><h3>Choisir le vol du jour</h3><p class="big2">Touchez un vol : la partie « Exercices » du briefing se remplit seule.</p>${sel}</div>${typeof wxBanner==="function"&&st.c!=='c01'?wxBanner():""}${canvas}${typeof dcModal==='function'?dcModal():''}`}
+ return `<div class="card hero"><h3>Choisir le vol du jour</h3><p class="big2">Touchez un vol : la partie « Exercices » du briefing se remplit seule.</p>${sel}</div>${typeof pvBriefBox==="function"?pvBriefBox():""}${typeof wxBanner==="function"&&st.c!=='c01'?wxBanner():""}${canvas}${typeof dcModal==='function'?dcModal():''}`}
 
 /* ===== Terrains de la data card : base de données issue des VAC =====
    Source unique : Atlas VAC de l'eAIP France, cycle AIRAC 12/26 (en vigueur du 26/11/2026 au 23/12/2026), fichiers PDF « AD-2.LFxx.pdf », page 1 de chaque VAC
@@ -4246,8 +4283,8 @@ function dcnParse(txt){const out=[];const t=String(txt||'').replace(/\r/g,'');
   const e=g(/E\)\s*([\s\S]*?)(?=\n?\s*[FG]\)|$)/).replace(/\s+/g,' ').trim();
   out.push({id,typ,code,locs,b,c:cc,d,e})});
  return out}
-/* Créneau du vol en ms UTC : décollage + 3 h si l'heure est saisie, sinon toute la journée. */
-function dcnWin(d,t){if(!d)return null;if(t){const s=new Date(d+'T'+t).getTime();if(!isFinite(s))return null;return[s,s+3*3600000,true]}
+/* Créneau du vol en ms UTC : de 2 h avant le décollage à 3 h après + 2 h (marge silencieuse) si l'heure est saisie, sinon toute la journée. */
+function dcnWin(d,t){if(!d)return null;if(t){const s=new Date(d+'T'+t).getTime();if(!isFinite(s))return null;return[s-2*3600000,s+5*3600000,true]}
  const s=Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10));return[s,s+86400000,false]}
 function dcnHours(dtxt,win){const m=[];let r;const re=/(\d{2})(\d{2})\s*-\s*(\d{2})(\d{2})/g;while((r=re.exec(dtxt)))m.push(r);if(!m.length)return null;
  const day=Date.UTC(new Date(win[0]).getUTCFullYear(),new Date(win[0]).getUTCMonth(),new Date(win[0]).getUTCDate());
@@ -5365,7 +5402,7 @@ function prepTab(k){
  sites:`<div class="card"><h3>Les sites à ouvrir</h3>${L(['sofia','aero','windy','sia','guide'])}<p class="src">Liens vérifiés sur les sites officiels du SIA et de Météo-France. <span class="vt syn">À confirmer</span> Les adresses peuvent changer : repartir de SOFIA-Briefing et d’aviation.meteo.fr.</p></div>
   <p class="src">Source : CPTM P-Mentor Ed. 3, §2.1 (p. 35-36), §2.2 (p. 37-38), §2.4 (p. 42), §3.10 (p. 116-117), §3.11 (p. 120-121), §5.1 (p. 250).</p>`};
  return k==='brief'?briefHtml():T[k];}
-function prepHtml(){
+function prepHtmlOld(){
  st.pt=st.pt||0;const i=Math.max(0,Math.min(PTABS.length-1,st.pt)),k=PTABS[i][0],I=PINTRO[k];
  const tabs=PTABS.map((t,n)=>`<button role="tab" data-pt="${n}" aria-selected="${n===i}">${n+1} · ${e(t[1])}</button>`).join('');
  return `<nav class="steps" role="tablist" aria-label="Étapes de la préparation du vol">${tabs}</nav><section class="page partie2 prep"><div class="card hero"><h3>${e(I[0])}</h3><p class="big">${e(I[1])}</p></div>${prepTab(k)}</section><div class="nav2"><button data-pt="${i-1}" ${i?'':'disabled'}>← Précédent</button><button class="pri" data-pt="${i+1}" ${i<PTABS.length-1?'':'disabled'}>Suivant →</button></div>`}
@@ -5464,6 +5501,186 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
  if(b.dataset.wbac){st.wb=st.wb||{};st.wb.a=b.dataset.wbac;rr()}
  else if(b.dataset.wbreset){const a=(st.wb&&st.wb.a)||st.a||'p2',s=wbLoad();delete s[a];wbSave(s);rr()}
  else if(b.dataset.wbfull){const [a,v]=wbRead(),D=WBD[a];v.fl=String(D.fuel.tank);v.fr=String(D.fuel.tank);const s=wbLoad();s[a]=v;wbSave(s);rr()}});
+
+/* ===== Préparation du vol : page à 5 onglets (Météo, NOTAM + Zones, Route, Masse et centrage, Performances).
+   Une seule saisie : le trajet, la date et l'heure sont ceux de la Data card (dcv), le carburant vient de carb.js, la masse de wb.js.
+   Sources : CPTM P-Mentor Ed.3 p.42, 116-118, 139, 147 (marge ×1,30 ; ASDR = roulage + 3 s × Vr + arrêt ; carburant) ;
+   AFM P-Mentor Ed.1 Rev.8 §5 p.5-10 (décollage 720 kg, plein de puissance, piste sèche revêtue plane) ; QRH P-Mentor p.31 (atterrissage 720 kg, 0 à 3000 ft).
+   Outil de dégrossissage : ne remplace ni l'AFM ni SOFIA-Briefing. ===== */
+const PVT=[['meteo','Météo','Où ai-je envie d’aller ?'],['notam','NOTAM + Zones','Puis-je y aller ?'],['route','Route','Quelle route je choisis ?'],['mb','Masse et centrage','Mon avion est-il bien chargé ?'],['perf','Performances','Peut-il décoller et se poser là ?']];
+const PVQ=[['dossier','Dossier'],['fpl','Plan de vol'],['fuel','Carburant (cours)'],['dep','Départ et menaces'],['docs','Documents à bord'],['sites','Sites utiles']];
+function pvS(){if(!st.pv){let o={};try{o=JSON.parse(localStorage.getItem('axl_pv')||'{}')||{}}catch(_){}
+  st.pv=Object.assign({a:'pm',mon:[],alt:3500,tas:100,rs:30,wm:0,oat:'',herbe:false,wp:null,wn:''},o);if(!CFA[st.pv.a])st.pv.a='pm'}return st.pv}
+function pvSave(){const p=pvS();try{localStorage.setItem('axl_pv',JSON.stringify(p))}catch(_){}}
+const pvEleve=()=>typeof window==='undefined'||(window.MFI_ROLE!=='instructeur'&&window.MFI_ROLE!=='admin');
+const pvP2=n=>String(n).padStart(2,'0');
+const pvR=(x,d)=>x==null||!isFinite(x)?'—':(Math.round(x*Math.pow(10,d||0))/Math.pow(10,d||0)).toString().replace('.',',');
+/* heure UTC saisie ↔ heure locale mémorisée par la Data card */
+function pvUtc(){return typeof dcvUtc==='function'?dcvUtc():''}
+function pvSetUtc(u){const v=dcv();if(!/^\d\d:\d\d$/.test(u)){v.t='';return}const x=new Date(v.d+'T'+u+':00Z');v.t=isFinite(x)?pvP2(x.getHours())+':'+pvP2(x.getMinutes()):''}
+/* ---- géométrie ---- */
+const pvRad=d=>d*Math.PI/180;
+function pvNM(a,b){const R=3440.065,dl=pvRad(b[0]-a[0]),dn=pvRad(b[1]-a[1]),h=Math.sin(dl/2)**2+Math.cos(pvRad(a[0]))*Math.cos(pvRad(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function pvBrg(a,b){const y=Math.sin(pvRad(b[1]-a[1]))*Math.cos(pvRad(b[0])),x=Math.cos(pvRad(a[0]))*Math.sin(pvRad(b[0]))-Math.sin(pvRad(a[0]))*Math.cos(pvRad(b[0]))*Math.cos(pvRad(b[1]-a[1]));return (Math.atan2(y,x)*180/Math.PI+360)%360}
+function pvPts(){const p=pvS();if(p.wp&&p.wp.length>=2)return p.wp.map(w=>({n:w.n,ll:[w.la,w.lo]}));const v=dcv();return [DCT_BASE].concat(v.r,[DCT_BASE]).map(k=>({n:k,ll:dctLL(k)}))}
+/* ---- météo des terrains (METAR via wx.js) ---- */
+function pvMet(k){return st.wxm&&st.wxm[k]&&st.wxm[k].mt}
+function pvEnsureMet(L){st.pvml=st.pvml||{};L.forEach(k=>{if(!k||pvMet(k)||st.pvml[k]||typeof wxMetLoad!=='function')return;st.pvml[k]=1;wxMetLoad(k).then(()=>{st.pvml[k]=0;pvPaint()}).catch(()=>{st.pvml[k]=0})})}
+function pvPaint(){const b=document.getElementById('pvbody');if(b&&(st.pt||0)<5)b.innerHTML=pvTab(PVT[Math.max(0,Math.min(4,st.pt||0))][0])}
+function pvWx(k){const m=pvMet(k);if(!m)return `<td colspan="4" class="muted">METAR en cours de chargement…</td>`;
+ const vent=m.ws===0?'calme':(m.wd==null?'VRB '+m.ws+' kt':String(m.wd).padStart(3,'0')+'° / '+m.ws+' kt'+(m.wg?' G'+m.wg:'')),
+  ce=m.ceil!=null?m.ceil+' ft':(m.nsc||m.cavok||!m.clouds.length?'—':m.clouds.map(c=>c.c+c.ft/100).join(' ')),
+  bad=(m.vis!=null&&m.vis<5000)||(m.ceil!=null&&m.ceil<1500),warn=(m.vis!=null&&m.vis<8000)||(m.ceil!=null&&m.ceil<2500)||m.wg;
+ const tag=bad?'<span class="pvtag ko">limite VFR</span>':warn?'<span class="pvtag am">'+(m.wg?'rafales':'à surveiller')+'</span>':'<span class="pvtag ok">VFR</span>';
+ return `<td>${vent}</td><td>${m.vis==null?'—':(m.vis>=9999?'≥ 10 km':m.vis+' m')}</td><td>${ce}</td><td>${tag}</td>`}
+function pvTer(L,rm){return `<table class="pvtab"><thead><tr><th>Terrain</th><th>Vent</th><th>Visibilité</th><th>Plafond</th><th></th></tr></thead><tbody>${L.map(k=>`<tr><th>${k}<small>${e(DCT[k]?DCT[k].n:'')}</small>${rm&&k!==DCT_BASE?`<button class="pvx" data-pvrm="${rm}:${k}" aria-label="Retirer ${k}">✕</button>`:''}</th>${pvWx(k)}</tr>`).join('')}</tbody></table>`}
+function pvPick(w,excl){const o=Object.keys(DCT).filter(k=>k!==DCT_BASE&&excl.indexOf(k)<0).sort().map(k=>`<option value="${k}">${k} · ${e(DCT[k].n)}</option>`).join('');return `<select class="pvsel" data-pvadd="${w}" aria-label="Ajouter un terrain"><option value="">+ Ajouter un terrain</option>${o}</select>`}
+function pvMeteo(){const p=pvS(),v=dcv(),mine=[DCT_BASE].concat(v.r),mon=[DCT_BASE].concat(p.mon);pvEnsureMet(mine.concat(mon,v.x?[v.x]:[]));
+ return `<div class="pvg2"><div class="card pvenc"><h3>🧑‍✈️ Où mon moniteur veut aller</h3>${pvTer(mon,'mon')}${p.mon.length<DCR_MAX?pvPick('mon',mon):''}</div>
+ <div class="card pvenc"><h3>🙋 Où je voudrais aller</h3>${pvTer(mine,'r')}${v.r.length<DCR_MAX?pvPick('r',mine):''}</div></div>
+ <p class="src">METAR : Iowa Environmental Mesonet / aviationweather.gov (NOAA), non officiels : confirmer sur Aéroweb et SOFIA-Briefing. Les couleurs sont un repère rapide (visibilité, plafond, rafales), pas une décision. <span class="vt syn">À confirmer</span> seuils du repère (5 km, 1500 ft, 8 km, 2500 ft).</p>
+ ${typeof wxBanner==='function'?wxBanner():''}
+ <details class="pvlearn"><summary>Rappel du cours : lire la météo du large au précis</summary>${prepTab('meteo')}</details>`}
+/* ---- zones (jeu de données de la carte ADS-B, eAIP) ---- */
+function pvInPoly(pt,r){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[0]>pt[0])!==(b[0]>pt[0])&&pt[1]<(b[1]-a[1])*(pt[0]-a[0])/(b[0]-a[0])+a[1])c=!c}return c}
+function pvZones(){if(typeof AX==='undefined'||!AX.zs)return [];const P=pvPts().map(x=>x.ll),S=[];for(let i=0;i<P.length-1;i++){const d=pvNM(P[i],P[i+1]),n=Math.max(1,Math.ceil(d/2));for(let t=0;t<=n;t++)S.push([P[i][0]+(P[i+1][0]-P[i][0])*t/n,P[i][1]+(P[i+1][1]-P[i][1])*t/n])}
+ return AX.zs.filter(z=>z.p&&z.p.some(r=>S.some(s=>pvInPoly(s,r)||r.some(q=>pvNM(s,q)<2))))}
+function pvMap(Z){const P=pvPts(),a=P.map(x=>x.ll);let la0=90,la1=-90,lo0=180,lo1=-180;a.forEach(q=>{la0=Math.min(la0,q[0]);la1=Math.max(la1,q[0]);lo0=Math.min(lo0,q[1]);lo1=Math.max(lo1,q[1])});
+ const pad=.25;la0-=pad;la1+=pad;lo0-=pad;lo1+=pad;const c=Math.cos(pvRad((la0+la1)/2)),W=560,H=Math.max(220,Math.min(380,W*(la1-la0)/((lo1-lo0)*c))),X=q=>(q[1]-lo0)/(lo1-lo0)*W,Y=q=>H-(q[0]-la0)/(la1-la0)*H;
+ let g=`<rect width="${W}" height="${H}" rx="12" fill="var(--panel)" stroke="var(--line)"/>`;
+ (typeof AX!=='undefined'&&AX.zs?AX.zs:[]).forEach(z=>{const on=Z.indexOf(z)>=0;(z.p||[]).forEach(r=>{g+=`<polygon points="${r.map(q=>X(q).toFixed(1)+','+Y(q).toFixed(1)).join(' ')}" fill="${on?'rgba(208,49,45,.18)':'rgba(120,130,150,.07)'}" stroke="${on?'#D0312D':'#9AA6BA'}" stroke-width="${on?1.6:.8}"/>`})});
+ g+=`<polyline points="${a.map(q=>X(q).toFixed(1)+','+Y(q).toFixed(1)).join(' ')}" fill="none" stroke="#1F5FA8" stroke-width="2.4" stroke-dasharray="6 4"/>`;
+ P.forEach((x,i)=>{if(i===P.length-1&&x.n===P[0].n)return;g+=`<circle cx="${X(x.ll)}" cy="${Y(x.ll)}" r="5" fill="#1F5FA8" stroke="#fff" stroke-width="2"/><text x="${X(x.ll)+8}" y="${Y(x.ll)-7}" font-size="12" font-weight="800" fill="var(--ink)">${e(x.n)}</text>`});
+ return `<svg viewBox="0 0 ${W} ${H}" class="pvmap" role="img" aria-label="Carte de la route et des zones proches">${g}</svg>`}
+function pvVerdict(){const v=dcv(),T=dcnText();if(!T)return {k:'na',t:'Non vérifié',s:'NOTAM pas encore reçus : consulter SOFIA-Briefing avant de décider.'};
+ const L=dcnSummary(T,dcvNotamFields(),v.d,v.t),R=L.filter(x=>x.lvl==='R'),A=L.filter(x=>x.lvl==='A');
+ if(R.length)return {k:'ko',t:'Non, sauf solution : '+R.length+' NOTAM rouge'+(R.length>1?'s':''),s:R.slice(0,3).map(x=>x.ic+' · '+x.why).join(' · '),R,A};
+ if(A.length)return {k:'am',t:'Oui, sous réserve',s:A.length+' NOTAM ambre'+(A.length>1?'s':'')+' à lire : '+A.slice(0,3).map(x=>x.ic+' · '+x.why).join(' · '),R,A};
+ return {k:'ok',t:'Oui',s:'Aucun NOTAM rouge ni ambre trouvé (source FAA, peut être incomplète).',R,A}}
+function pvNotam(){if(typeof dcnEnsure==='function'&&typeof document!=='undefined'&&document.getElementById)dcnEnsure(0);const V=pvVerdict(),Z=pvZones(),lib={na:'#5B6B85',ko:'#D0312D',am:'#C98A1B',ok:'#1F7A4D'};
+ const zl=Z.length?`<ul class="pvzl">${Z.map(z=>`<li><b>${e(z.n)}</b> <span>${e(z.lt||'SFC')} → ${e(z.ht||'?')} · ${e(z.h||'horaires : voir NOTAM')}</span><small>${e(z.a||'')}</small></li>`).join('')}</ul>`:'<p class="muted">Aucune zone de la base de l’application sur la route.</p>';
+ return `<div class="card pvver" style="border-color:${lib[V.k]}"><div class="pvvt" style="color:${lib[V.k]}">➜ ${e(V.t)}</div><div class="s">${e(V.s)}</div></div>
+ <div class="pvg2"><div class="card"><h3>Zones sur ma route</h3>${pvMap(Z)}<p class="src">Zones rouges : celles que la route touche ou frôle (à moins de 2 NM). Source : eAIP, AIRAC ${typeof AX_AIRAC!=='undefined'?AX_AIRAC:'?'} (SIA, Licence Ouverte Etalab 2.0).</p></div>
+ <div class="card"><h3>Zones à vérifier</h3>${zl}<p class="src"><span class="vt syn">À confirmer</span> L’application ne reçoit pas l’activité des zones AZBA, R, D ni les SUP AIP : elle n’affiche donc pas d’état « active ». Vérifier sur SOFIA-Briefing (SUP AIP) et sur le site du SIA (cartes AZBA).</p><div class="plinks">${prepLink('sofia')}${prepLink('sia')}</div></div></div>
+ <div class="card pvnotam"><h3>NOTAM des terrains du trajet</h3>${dcnForm()}</div>
+ <p class="src pvdisc">NOTAM et météo : créneau du vol ±2 h.</p>
+ <details class="pvlearn"><summary>Rappel du cours : NOTAM et zones</summary>${prepTab('notam')}</details>`}
+/* ---- route et carburant ---- */
+function pvMetrics(){const p=pvS(),P=pvPts(),tas=Math.max(40,+p.tas||100),m={legs:[],nm:0};
+ for(let i=0;i<P.length-1;i++){const d=pvNM(P[i].ll,P[i+1].ll),b=pvBrg(P[i].ll,P[i+1].ll);m.legs.push({a:P[i].n,b:P[i+1].n,d,brg:b,t:d/tas*60});m.nm+=d}
+ const el=DCT[DCT_BASE]?DCT[DCT_BASE].alt:0;m.climb=Math.max(0,((+p.alt||0)-el)/1000);m.cruise=m.nm/tas*60;m.nav=Math.round(m.cruise+m.climb);
+ const x=dcv().x;m.dg=x?Math.round(pvNM(dctLL(DCT_BASE),dctLL(x))/tas*60):0;
+ const w=pvMet(DCT_BASE);m.wind=null;if(w&&w.ws!=null&&w.wd!=null&&w.ws>0){let t=0;m.legs.forEach(l=>{const wa=pvRad(w.wd-l.brg),s=w.ws*Math.sin(wa)/tas;if(Math.abs(s)>=1){t+=l.d/tas*60;return}const gs=tas*Math.cos(Math.asin(s))-w.ws*Math.cos(wa);t+=l.d/Math.max(30,gs)*60});m.wind={min:Math.round(t-m.cruise),ws:w.ws,wd:w.wd}}
+ return m}
+function pvSync(){const p=pvS(),m=pvMetrics();if(!st.cf||!CFA[st.cf.a]||st.cf.a!==p.a){const o=typeof carbSt==='function'?carbSt():{},A=CFA[p.a];st.cf={a:p.a,ro:A.tx,na:o.na,ig:o.ig,di:o.di,re:o.re,ma:o.ma,cs:A.cs,fb:A.fb}}
+ const c=carbSt(),A=CFA[p.a];c.na=m.nav+(+p.wm||0);c.re=+p.rs||30;if(p.a==='pm'&&A.cs){c.ig=Math.round(5/A.cs*60);c.di=dcv().x?Math.max(m.dg,Math.round(10/A.cs*60)):0}else c.di=dcv().x?m.dg:0;st.wb=st.wb||{};st.wb.a=p.a;st.a=p.a;st.dca=p.a;return m}
+function pvFuel(){const c=carbSt(),n=x=>Math.max(0,+x||0),cs=n(c.cs),ro=cs?n(c.ro)/cs*60:0,tot=ro+n(c.na)+n(c.ig)+n(c.di)+n(c.re)+n(c.ma);return {min:Math.round(tot),L:cs?Math.ceil(tot*cs/60-1e-9):null,fb:n(c.fb),cs:cs,ro:n(c.ro)}}
+function pvRoute(){const p=pvS(),v=dcv(),m=pvSync(),f=pvFuel(),A=CFA[p.a];pvEnsureMet([DCT_BASE]);
+ const legs=m.legs.map(l=>`<tr><td>${e(l.a)} → ${e(l.b)}</td><td>${pvR(l.d,0)} NM</td><td>${String(Math.round(l.brg)).padStart(3,'0')}°</td><td>${Math.round(l.t)} min</td></tr>`).join('');
+ const opts=Object.keys(DCT).filter(k=>k!==DCT_BASE).sort().map(k=>`<option value="${k}"${v.x===k?' selected':''}>${k} · ${e(DCT[k].n)} · ${pvR(pvNM(dctLL(DCT_BASE),dctLL(k)),0)} NM</option>`).join('');
+ const chips=v.r.map(k=>`<span class="dcchip"><b>${k}</b> ${e(DCT[k].n)}<button type="button" data-pvrm="r:${k}" aria-label="Retirer ${k}">✕</button></span>`).join('');
+ const F=(k,l,u,min)=>`<label class="pvf"><span>${l}</span><input type="number" inputmode="decimal" min="${min||0}" step="any" data-pvf="${k}" value="${e(p[k])}"><i>${u}</i></label>`;
+ const wind=m.wind?`${m.wind.min>=0?'+':''}${m.wind.min} min (≈ ${m.wind.min>0?'+':''}${pvR(m.wind.min*A.cs/60,1)} L)`:'non calculable (METAR du départ absent)';
+ return `<div class="card pvrt"><h3>Ma route</h3><div class="pvpath"><div><small>Départ</small><b>${DCT_BASE} ${e(DCT[DCT_BASE].n)}</b></div><span>→</span><div><small>En route</small><div>${chips||'<em class="muted">aucun</em>'}${v.r.length<DCR_MAX?pvPick('r',[DCT_BASE].concat(v.r)):''}</div></div><span>→</span><div><small>Retour</small><b>${DCT_BASE}</b></div></div>
+  <label class="pvf pvsl"><span>Dégagement</span><select id="dcx"><option value="">— aucun —</option>${opts}</select></label>
+  <div class="pvfs">${F('alt','Altitude','ft')}${F('tas','Vitesse vraie (TAS)','kt',40)}<label class="pvf"><span>Réserve finale</span><select data-pvf="rs">${[10,30,45].map(x=>`<option value="${x}"${+p.rs===x?' selected':''}>${x} min${x===45?' (nuit)':''}</option>`).join('')}</select></label></div>
+  <div class="pvimp"><label class="pvbtn">⬆ Importer une route<input type="file" id="pvfile" accept=".gpx,.kml,.fpl,.pln,.xml" hidden></label><button type="button" class="pvbtn" data-pvx="gpx">⬇ Exporter GPX</button><button type="button" class="pvbtn" data-pvx="fpl">⬇ Exporter FPL</button>${p.wp?`<button type="button" class="pvbtn" data-pvx="clr">Revenir au trajet par terrains</button>`:''}</div>
+  <p class="src">${p.wp?`Route importée : <b>${e(p.wn||'sans nom')}</b> (${p.wp.length} points). `:''}Formats lus : GPX (route, trace ou points), KML, FPL (Garmin / ForeFlight), PLN. Écrits : GPX 1.1 et FPL. <span class="vt syn">À confirmer</span> à tester avec un export réel de SD-VFR Next et de ForeFlight.</p></div>
+ <div class="pvg2"><div class="card"><h3>Étapes</h3><table class="pvtab"><thead><tr><th>Tronçon</th><th>Distance</th><th>Route vraie</th><th>Temps</th></tr></thead><tbody>${legs}</tbody><tfoot><tr><th>Total</th><th>${pvR(m.nm,0)} NM</th><th></th><th>${m.nav} min</th></tr></tfoot></table><p class="src">Temps sans vent : distance ÷ TAS, plus 1 min par 1000 ft de montée au-dessus de ${DCT[DCT_BASE].alt} ft (CPTM P-Mentor, paramètres de navigation). Routes vraies, sans déclinaison. ${p.a==='p2'?'<span class="vt syn">À confirmer</span> TAS et montée P-2010 : valeurs du P-Mentor reprises, à régler.':''}</p></div>
+ <div class="card"><h3>Carburant sans vent · ${A.n}</h3><div id="cres">${carbRes()}</div>
+  <div class="pvwind"><b>Influence du vent</b> <span>${wind}</span><small>Estimation d’après le vent de surface du METAR du départ : ordre de grandeur seulement (voir WINTEM à 2000 et 5000 ft). Non incluse dans le total ci-dessus.</small>
+  ${F('wm','Minutes à ajouter à la main','min')}</div>
+  <p class="src">Valeurs : CPTM P-Mentor p.116-118 (roulage ${A.tx} L, intégration 5 L, dégagement au moins 10 L). ${A.note} ${!v.x?'<b>Choisir un dégagement.</b> ':''}<span class="vt syn">À confirmer</span> réserve minimale imposée par l’école.</p></div></div>
+ <details class="pvlearn"><summary>Rappel du cours : tracer la navigation et le carburant</summary>${prepTab('trace')}${prepTab('fuel')}</details>`}
+/* ---- import et export de route ---- */
+function pvDec(buf){const u=new Uint8Array(buf);let enc='utf-8';if(u[0]===0xFF&&u[1]===0xFE)enc='utf-16le';else if(u[0]===0xFE&&u[1]===0xFF)enc='utf-16be';return new TextDecoder(enc).decode(buf).replace(/^\uFEFF/,'')}
+function pvDms(s){const m=String(s).match(/([NSEW])\s*(\d+)°\s*(\d+)'\s*([\d.]+)/i);if(!m)return NaN;const v=+m[2]+m[3]/60+m[4]/3600;return /[SW]/i.test(m[1])?-v:v}
+function pvParse(txt,fn){const out=[],tg=(s,t)=>{const r=s.match(new RegExp('<'+t+'[^>]*>([^<]*)</'+t+'>','i'));return r?r[1].trim():''};
+ if(/\.pln$/i.test(fn)||/<ATCWaypoint/i.test(txt)){const re=/<ATCWaypoint[^>]*id="([^"]+)"[\s\S]*?<WorldPosition>([^<]+)<\/WorldPosition>/gi;let m;while((m=re.exec(txt))){const q=m[2].split(',');const la=pvDms(q[0]),lo=pvDms(q[1]);if(isFinite(la)&&isFinite(lo))out.push({n:m[1],la:la,lo:lo})}return out}
+ if(/<flight-plan/i.test(txt)){const wt={};(txt.match(/<waypoint>[\s\S]*?<\/waypoint>/gi)||[]).forEach(w=>{wt[tg(w,'identifier')]={la:+tg(w,'lat'),lo:+tg(w,'lon')}});
+  const rp=(txt.match(/<route-point>[\s\S]*?<\/route-point>/gi)||[]).map(r=>tg(r,'waypoint-identifier'));(rp.length?rp:Object.keys(wt)).forEach(id=>{const w=wt[id];if(w&&isFinite(w.la)&&isFinite(w.lo))out.push({n:id,la:w.la,lo:w.lo})});return out}
+ if(/<kml/i.test(txt)){(txt.match(/<Placemark[\s\S]*?<\/Placemark>/gi)||[]).forEach(pm=>{const nm=tg(pm,'name'),c=tg(pm,'coordinates');c.split(/\s+/).filter(Boolean).forEach((s,i,a)=>{const q=s.split(',');if(isFinite(+q[0])&&isFinite(+q[1]))out.push({n:a.length>1?(nm||'P')+(i?'-'+i:''):nm,la:+q[1],lo:+q[0]})})});return out}
+ const tags=/<rtept\b/i.test(txt)?'rtept':(/<wpt\b/i.test(txt)?'wpt':'trkpt'),re=new RegExp('<'+tags+'\\b([^>]*)>([\\s\\S]*?)</'+tags+'>','gi');let m;
+ while((m=re.exec(txt))){const la=m[1].match(/lat="([^"]+)"/i),lo=m[1].match(/lon="([^"]+)"/i);if(la&&lo)out.push({n:tg(m[2],'name')||'P'+(out.length+1),la:+la[1],lo:+lo[1]})}
+ if(tags==='trkpt'&&out.length>40){const k=Math.ceil(out.length/40);return out.filter((_,i)=>i%k===0||i===out.length-1)}return out}
+function pvImport(f){const rd=new FileReader();rd.onload=()=>{try{const w=pvParse(pvDec(rd.result),f.name);if(w.length<2){alert('Aucun point de route lisible dans ce fichier.');return}
+  const p=pvS();p.wp=w.map(x=>({n:String(x.n).slice(0,12),la:x.la,lo:x.lo}));p.wn=f.name;pvSave();st.keepScroll=true;render()}catch(_){alert('Fichier illisible.')}};rd.readAsArrayBuffer(f)}
+function pvExport(t){const P=pvPts(),dl=(n,s,m)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:m}));a.download=n;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};const nm='AXAILES '+dcvDate().replace(/\//g,'-');
+ if(t==='gpx')dl('route_AXAILES.gpx',`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="AXAILES Briefings FI" xmlns="http://www.topografix.com/GPX/1/1"><rte><name>${e(nm)}</name>${P.map(x=>`<rtept lat="${x.ll[0].toFixed(6)}" lon="${x.ll[1].toFixed(6)}"><name>${e(x.n)}</name></rtept>`).join('')}</rte></gpx>`,'application/gpx+xml');
+ else if(t==='fpl'){const U={};P.forEach(x=>U[x.n]=x.ll);dl('route_AXAILES.fpl',`<?xml version="1.0" encoding="utf-8"?>\n<flight-plan xmlns="http://www8.garmin.com/xmlschemas/FlightPlan/v1"><created>${new Date().toISOString().slice(0,19)}Z</created><waypoint-table>${Object.keys(U).map(k=>`<waypoint><identifier>${e(k)}</identifier><type>${DCT[k]?'AIRPORT':'USER WAYPOINT'}</type><country-code>LF</country-code><lat>${U[k][0].toFixed(6)}</lat><lon>${U[k][1].toFixed(6)}</lon><comment></comment></waypoint>`).join('')}</waypoint-table><route><route-name>${e(nm)}</route-name><flight-plan-index>1</flight-plan-index>${P.map(x=>`<route-point><waypoint-identifier>${e(x.n)}</waypoint-identifier><waypoint-type>${DCT[x.n]?'AIRPORT':'USER WAYPOINT'}</waypoint-type><waypoint-country-code>LF</waypoint-country-code></route-point>`).join('')}</route></flight-plan>`,'application/xml')}}
+/* ---- masse et centrage ---- */
+function pvWbFill(){const p=pvS(),f=pvFuel(),sig=[p.a,f.L,f.min,f.ro,pvS().alt,dcv().r.join(',')].join('|');if(p.sigw===sig)return;p.sigw=sig;pvSave();
+ const s=wbLoad(),v=wbInputs(p.a),h=f.L==null?0:Math.ceil(f.L/2*10)/10;v.fl=String(h);v.fr=String(h);v.dur=String(Math.max(30,Math.round(carbSt().na)));v.roul=String(f.ro||0);s[p.a]=v;wbSave(s)}
+function pvWbRes(){const p=pvS();if(typeof wbCompute!=='function')return null;try{return wbCompute(p.a,wbInputs(p.a))}catch(_){return null}}
+function pvMb(){const p=pvS();pvSync();pvWbFill();const f=pvFuel();
+ return `<div class="pvnote">Outil de dégrossissage, en aucun cas un outil officiel. Les limites et la fiche de pesée de l’AFM font foi.</div>
+ <div class="card pvsil"><svg viewBox="-116 -40 232 86" aria-hidden="true">${typeof silUse==='function'&&typeof SIL!=='undefined'?silUse(p.a+'_side',0,0,1,0,1):''}</svg><div><b>${e(WBD[p.a].name)}</b><br><span class="muted">Carburant repris de la route : ${f.L==null?'—':f.L+' L'} minimum, réparti sur les deux réservoirs. Modifie à la main pour garder plus de marge.</span></div></div>
+ <div class="pvmb">${wbHtml()}</div>
+ <details class="pvlearn"><summary>Rappel du cours : masse et centrage</summary>${prepTab('mb')}</details>`}
+/* ---- performances ---- */
+const PVTC=[-25,-15,0,15,30,50],PVPA=[0,1000,2000,3000,4000,5000];
+const PVTO={gr:[[240,259,288,319,351,397],[257,277,309,342,376,425],[276,297,331,366,403,458],[296,319,355,393,433,503],[317,342,381,422,470,552],[341,367,409,454,516,606]],
+ d50:[[366,394,439,486,535,604],[392,422,470,521,573,647],[420,453,504,558,615,698],[450,486,541,599,659,766],[483,521,580,642,716,841],[519,559,623,691,787,923]]};
+const PVLD={gr:[[153,159,169,178,187,200],[159,165,175,185,194,207],[165,172,181,191,201,216],[171,178,188,199,209,229]],d50:[[415,421,431,440,449,462],[421,427,437,447,456,469],[427,434,443,453,463,479],[433,440,450,461,471,499]]};
+function pvInt(T,pa,t){const nr=T.length,pi=Math.max(0,Math.min(nr-1,pa/1000)),i0=Math.floor(pi),i1=Math.min(nr-1,i0+1),fy=pi-i0;
+ const tt=Math.max(PVTC[0],Math.min(PVTC[5],t));let j=0;while(j<4&&tt>PVTC[j+1])j++;const fx=(tt-PVTC[j])/(PVTC[j+1]-PVTC[j]),r=i=>T[i][j]+(T[i][j+1]-T[i][j])*fx;return r(i0)+(r(i1)-r(i0))*fy}
+function pvPerfData(k){const p=pvS(),d=DCT[k],m=pvMet(k),rw=d.rw.slice().sort((a,b)=>b[1]-a[1])[0],qnh=m&&m.qnh?m.qnh:1013,pa=Math.max(0,d.alt+(1013-qnh)*27),
+  oat=p.oat!==''&&isFinite(+p.oat)?+p.oat:(m&&m.t!=null?m.t:15-2*pa/1000),src=p.oat!==''?'saisie':(m&&m.t!=null?'METAR':'ISA (METAR absent)');
+ const to50=pvInt(PVTO.d50,pa,oat),toGr=pvInt(PVTO.gr,pa,oat),ldp=Math.min(pa,3000),ld50=pvInt(PVLD.d50,ldp,oat),ldGr=pvInt(PVLD.gr,ldp,oat),g=p.herbe?1.2:1;
+ const todr=to50*1.3*(p.herbe?1.2:1),ldr=ld50*1.3,asdr=toGr*g+3*53*0.5144+ldGr;
+ return {k:k,rw:rw,pa:pa,oat:oat,src:src,qnh:qnh,qsrc:m&&m.qnh?'METAR':'1013 par défaut',todr:todr,ldr:ldr,asdr:asdr,out:pa>5000||(pa>3000),ldOut:pa>3000}}
+function pvNotamRw(k){const T=dcnText();if(!T)return null;const v=dcv();const L=dcnSummary(T,dcvNotamFields(),v.d,v.t).filter(x=>x.ic===k&&x.cat==='RW');if(!L.length)return null;
+ const n=L[0],num=(String(n.e||'').match(/\b(\d{3,4})\s*M\b/g)||[]).map(s=>parseInt(s,10));return {n:n,len:num.length?Math.min.apply(null,num):null}}
+function pvRunway(D){const o=D.rw[1],nt=pvNotamRw(D.k);let use=o,state='';
+ if(nt){if(nt.len&&nt.len<o){use=nt.len;state='notam'}else if(!nt.len){use=Math.round(o*.7);state='forfait'}}
+ const pct=x=>Math.min(100,x/o*100).toFixed(1);
+ const bar=`<div class="pvrw"><i style="width:${pct(use)}%;background:${state==='forfait'?'repeating-linear-gradient(90deg,#C98A1B 0 10px,#E1B057 10px 20px)':state==='notam'?'#C98A1B':'#556a99'}"></i>${use<o?`<span class="pvlost" style="left:${pct(use)}%;right:0"></span>`:''}<u class="pvtk" style="left:${pct(D.todr)}%" title="Décollage ×1,30"><b>D</b></u><u class="pvtk pvtl" style="left:${pct(D.ldr)}%" title="Atterrissage ×1,30"><b>A</b></u></div>`;
+ return {use:use,state:state,nt:nt,bar:bar}}
+function pvVer(req,av){return req>av?['ko','Insuffisant']:req>av*.9?['am','Juste']:['ok','Suffisant']}
+function pvCard(k,role){const D=pvPerfData(k),R=pvRunway(D),av=R.use,t1=pvVer(D.todr,av),t2=pvVer(D.ldr,av),t3=pvVer(D.asdr,av),worst=['ko','am','ok'].find(x=>[t1[0],t2[0],t3[0]].indexOf(x)>=0);
+ const nt=R.nt?`<div class="pvnt"><b>NOTAM ${e(R.nt.n.id||'')}</b> · ${e(R.nt.n.why)} · du ${e(typeof dcnFmt==='function'?dcnFmt(R.nt.n.b):'')} au ${e(typeof dcnFmt==='function'?dcnFmt(R.nt.n.c):'')}<br>${R.state==='forfait'?'<span class="vt syn">À vérifier</span> longueur non précisée : piste raccourcie de 30 % par prudence.':''}</div>`:'';
+ return `<div class="card pvpc"><div class="pvph"><h3>${k} <small>${e(DCT[k].n)}</small></h3><span class="pvtag bl">${e(role)}</span></div>
+  <div class="s">Piste ${D.rw[0]} · ${D.rw[1]} m (VAC) · ${Math.round(D.pa)} ft pression (QNH ${D.qnh}, ${D.qsrc}) · ${pvR(D.oat,0)} °C (${D.src})</div>${R.bar}
+  <div class="s">Gris : longueur VAC${R.state?` · couleur : longueur retenue (${av} m)`:''} · repères D (décollage) et A (atterrissage)</div>${nt}
+  <table class="pvtab"><tbody><tr><th>Décollage TODR ×1,30</th><td>${Math.round(D.todr)} m</td><td><span class="pvtag ${t1[0]}">${t1[1]}</span></td></tr><tr><th>Atterrissage LDR ×1,30</th><td>${Math.round(D.ldr)} m</td><td><span class="pvtag ${t2[0]}">${t2[1]}</span></td></tr><tr><th>Arrêt ASDR</th><td>${Math.round(D.asdr)} m</td><td><span class="pvtag ${t3[0]}">${t3[1]}</span></td></tr></tbody></table>
+  ${D.ldOut?'<p class="src"><span class="vt syn">À confirmer</span> Altitude pression au-dessus de 3000 ft : tableau d’atterrissage du QRH non couvert, valeurs bornées à 3000 ft.</p>':''}</div>`}
+function pvPerf(){const p=pvS(),v=dcv(),L=[[DCT_BASE,'Départ et retour']];v.r.forEach(k=>L.push([k,'Escale']));if(v.x)L.push([v.x,'Dégagement']);pvEnsureMet(L.map(x=>x[0]));if(typeof dcnEnsure==='function'&&typeof document!=='undefined'&&document.getElementById)dcnEnsure(0);
+ const ctl=`<div class="pvfs"><label class="pvf"><span>Température (toutes les pistes)</span><input type="number" step="1" data-pvf="oat" value="${e(p.oat)}" placeholder="METAR"><i>°C</i></label><label class="pvchk"><input type="checkbox" data-pvh="1"${p.herbe?' checked':''}> Piste en herbe (+20 % au décollage, AFM p.5-10)</label></div>`;
+ if(p.a==='p2')return `<div class="pvnote">P-2010 : le CPTM P-2010 fourni ne donne ni coefficient de performance ni tableaux. <span class="vt syn">À confirmer</span> Reporter les distances de l’AFM P2010 (section 5) ; ne pas utiliser les tableaux du P-Mentor pour cet avion.</div>
+  <div class="card"><h3>Performances P-2010</h3><p>Aucun tableau intégré. Lire dans l’AFM P2010, section 5, le décollage et l’atterrissage à la masse du jour, puis comparer à la piste VAC (${L.map(x=>x[0]+' '+DCT[x[0]].rw.map(r=>r[1]).join('/')+' m').join(' · ')}). Marge de l’école : <span class="vt syn">À confirmer</span> (×1,30 au P-Mentor).</p></div>`;
+ return `<div class="pvnote">AFM P-Mentor à 720 kg (masse maxi, donc prudent), sans vent, piste sèche revêtue et plane. Marge de l’école ×1,30 (CPTM P-Mentor p.42, 139, 147). Outil de dégrossissage, non officiel.</div><div class="card">${ctl}</div>
+ <div class="pvg3">${L.map(x=>pvCard(x[0],x[1])).join('')}</div>
+ <p class="src">ASDR = roulage au décollage + 3 s × Vr (53 kt) + roulage à l’atterrissage, comparé à la piste. <span class="vt syn">À confirmer</span> la marge ×1,30 sur l’ASDR. Longueurs de piste : VAC (${typeof DCT_SRC!=='undefined'?DCT_SRC:''}), ajustées par NOTAM piste quand la longueur y est précisée ; sinon piste raccourcie de façon forfaitaire, à vérifier. Pistes jumelles : la plus longue est utilisée. Solo : LDA minimale ≥ 1200 m (toucher) ou ≥ 800 m (arrêt complet), voir Safety Manual. Corrections de pente, piste mouillée et sans volets : voir AFM section 5.</p>
+ <details class="pvlearn"><summary>Rappel du cours : performances</summary>${prepTab('perf')}</details>`}
+/* ---- page ---- */
+function pvTab(k){return k==='meteo'?pvMeteo():k==='notam'?pvNotam():k==='route'?pvRoute():k==='mb'?pvMb():pvPerf()}
+function prepHtml(){const p=pvS(),v=dcv();st.pt=Math.max(0,Math.min(5,+st.pt||0));const i=st.pt;
+ const bar=`<div class="card pvbar"><div class="pvac" role="group" aria-label="Choisir l’avion">${['pm','p2'].map(k=>`<button data-pva="${k}" aria-pressed="${k===p.a}">${CFA[k].n}</button>`).join('')}</div>
+  <label class="pvf"><span>Date</span><input type="date" id="pvd" value="${v.d}"></label><label class="pvf"><span>Heure de décollage (UTC)</span><input type="time" id="pvt" value="${pvUtc()}"></label>${v.t?`<span class="pvloc">= ${v.t} heure locale</span>`:''}<span class="pvsum">${[DCT_BASE].concat(v.r,[DCT_BASE]).join(' → ')}${v.x?' · dgt '+v.x:''}</span></div>`;
+ const tabs=PVT.map((t,n)=>`<button role="tab" data-pt="${n}" aria-selected="${n===i}">${n+1} · ${e(t[1])}</button>`).join('')+`<button role="tab" data-pt="5" aria-selected="${i===5}" class="pvmore">Compléments</button>`;
+ let body;if(i===5){const q=PVQ.some(x=>x[0]===st.pq)?st.pq:'dossier';body=`<div class="pvqs">${PVQ.map(x=>`<button data-pq="${x[0]}" aria-pressed="${x[0]===q}">${e(x[1])}</button>`).join('')}</div><section class="page partie2 prep">${prepTab(q)}</section>`}
+ else body=`${pvEleve()?`<div class="pvhint">${i+1} · ${e(PVT[i][2])}</div>`:''}<div id="pvbody">${pvTab(PVT[i][0])}</div>`;
+ return `${bar}<nav class="steps pvsteps" role="tablist" aria-label="Étapes de la préparation du vol">${tabs}</nav>${body}<div class="nav2"><button data-pt="${i-1}" ${i?'':'disabled'}>← Précédent</button><button class="pri" data-pt="${i+1}" ${i<4?'':'disabled'}>Suivant →</button></div>`}
+/* ---- résumé pour le briefing ---- */
+function pvBriefBox(){const p=pvS(),v=dcv();if(!v.r.length&&!p.wp&&!pvUtc())return '';const m=pvMetrics(),f=pvFuel(),r=pvWbRes(),V=pvVerdict(),t=r&&r.pts?r.pts[0]:null;
+ const L=[`<b>Avion</b> : ${e(CFA[p.a].n)} · <b>Date</b> ${dcvDate()}${pvUtc()?' · décollage '+pvUtc()+' UTC':''}`,`<b>Route</b> : ${[DCT_BASE].concat(v.r,[DCT_BASE]).join(' → ')}${v.x?' · dégagement '+v.x:''} · ${pvR(m.nm,0)} NM · ${m.nav} min sans vent · ${p.alt} ft · ${p.tas} kt`,
+  `<b>Carburant minimum</b> : ${f.L==null?'—':f.L+' L'} (${f.min} min, réserve finale ${p.rs} min, sans vent)`,t?`<b>Masse et centrage</b> : décollage ${pvR(t.m,0)} kg · CG ${pvR(t.mac,1)} % · ${t.ok?'dans l’enveloppe':'HORS ENVELOPPE'}`:'',`<b>NOTAM</b> : ${e(V.t)}`].filter(Boolean);
+ return `<div class="card pvbf"><h3>Ma préparation (reprise de Préparation du vol)</h3><ul class="tick">${L.map(x=>`<li>${x}</li>`).join('')}</ul></div>`}
+/* ---- événements ---- */
+if(typeof document!=='undefined'&&document.addEventListener){
+ document.addEventListener('click',ev=>{const T=ev.target;if(!T||!T.closest)return;
+  const a=T.closest('[data-pva]');if(a){const p=pvS();p.a=a.dataset.pva;p.sigw='';pvSave();st.keepScroll=true;render();return}
+  const q=T.closest('[data-pq]');if(q){st.pq=q.dataset.pq;st.keepScroll=true;render();return}
+  const r=T.closest('[data-pvrm]');if(r){const [w,k]=r.dataset.pvrm.split(':'),p=pvS(),v=dcv();if(w==='mon')p.mon=p.mon.filter(x=>x!==k);else{v.r=v.r.filter(x=>x!==k);dcvSave()}pvSave();st.keepScroll=true;render();return}
+  const x=T.closest('[data-pvx]');if(x){const t=x.dataset.pvx;if(t==='clr'){const p=pvS();p.wp=null;p.wn='';pvSave();st.keepScroll=true;render()}else pvExport(t);return}});
+ document.addEventListener('change',ev=>{const t=ev.target;if(!t)return;const p=typeof pvS==='function'?pvS():null;if(!p)return;
+  if(t.dataset&&t.dataset.pvadd){const k=t.value,v=dcv();if(DCT[k]){if(t.dataset.pvadd==='mon'){if(p.mon.indexOf(k)<0&&p.mon.length<DCR_MAX)p.mon.push(k)}else if(v.r.indexOf(k)<0&&v.r.length<DCR_MAX){v.r.push(k);dcvSave()}pvSave();st.keepScroll=true;render()}return}
+  if(t.dataset&&t.dataset.pvf){p[t.dataset.pvf]=t.tagName==='SELECT'?+t.value:t.value;pvSave();st.keepScroll=true;render();return}
+  if(t.dataset&&t.dataset.pvh){p.herbe=t.checked;pvSave();st.keepScroll=true;render();return}
+  if(t.id==='pvd'&&/^\d{4}-\d\d-\d\d$/.test(t.value)){const v=dcv(),u=pvUtc();v.d=t.value;if(u)pvSetUtc(u);dcvSave();st.keepScroll=true;render();return}
+  if(t.id==='pvt'){pvSetUtc(t.value);dcvSave();st.keepScroll=true;render();return}
+  if(t.id==='pvfile'&&t.files&&t.files[0]){pvImport(t.files[0]);t.value=''}});
+}
 
 /* ===== Cours FLOW (sol et vol, boutons surlignés dans le cockpit) et Tour avion (visite pré-vol visuelle) ===== */
 /* Sources : CPTM P-Mentor Ed.3 §2.5 à §2.17 (p. 43 à 77), schéma du cockpit p. 47. Le FLOW du P-2010 viendra avec son CPTM. */
@@ -5964,7 +6181,7 @@ function accueilHtml(){
   <div class="card"><h3>Élève pilote</h3><ul><li>${H('hr','Socle d’abord')} : ce qu’il faut savoir avant les cours.</li><li>Puis ${H('ho','cours par cours')}, selon le programme.</li><li>Valeurs et dessins ${H('hg','de ton avion')}.</li></ul></div>
  </div>
  <div class="grid2">
-  <div class="card"><h3>Organisation</h3><ul><li><b>Connaissances</b> : le socle à maîtriser.</li><li><b>Avant le vol</b> : déroulé sol et vol, tour de l’avion.</li><li><b>Programme</b> : le Training Programme.</li><li><b>Briefings par leçon</b> : un cours, un briefing.</li></ul></div>
+  <div class="card"><h3>Organisation</h3><ul><li><b>Connaissances</b> : le socle à maîtriser.</li><li><b>Cours</b> : flow, tour de l’avion, puis les leçons.</li><li><b>Prep Vol</b> : déroulé sol et vol, data card.</li><li><b>Programme</b> : le Training Programme.</li><li><b>Briefings par leçon</b> : un cours, un briefing.</li></ul></div>
   <div class="card"><h3>Un briefing, 8 pages</h3><p style="line-height:2">${chips}</p><p style="margin-top:6px">Onglet ${H('ho','P-Mentor')} ou ${H('ho','P-2010')} : valeurs de l’avion choisi.</p></div>
  </div>
  <div class="card"><h3>Sources, par ordre de priorité</h3><ol><li><b>CPTM P-Mentor Ed. 3</b> : référence de l’école.</li><li><b>AFM et QRH</b> de l’avion concerné.</li><li><b>Training Programme Ed. 3 et OM.</b></li><li><b>ENAC et autres</b> : en complément seulement.</li></ol><p><span class="vt syn">À confirmer</span> : information absente des documents.</p></div>
@@ -6627,9 +6844,9 @@ function pageHtmlBase(c,i){
  if(i===6)return c.qa.map((q,n)=>`<div class="qa"><button aria-expanded="false" data-q="${n}"><span>${e(q[0])}</span><span class="pl">+</span></button><div class="a" hidden>${e(q[1])}</div></div>`).join('');
  return tableauHtml(c);
 }
-const NAVG={c00:'Pour commencer',flow:'Avant le vol',prog:'Programme',c02:'Briefings par leçon',rem:'Relecture (transitoire)'};
+const NAVG={c00:'Pour commencer',flow:'Cours',prog:'Programme',c02:'Briefings par leçon',rem:'Relecture (transitoire)'};
 const navSoc=()=>`<li class="ngrp" aria-hidden="true">Connaissances</li>`+SOC_MENU.map(m=>`<li><button data-c="c00" data-sp="${m[1]}" aria-current="${st.c==='c00'&&st.p===m[1]}"><span class="tt">${e(m[0])}</span></button></li>`).join('');
-/* Barre latérale « boîte à outils » : Accueil + 3 groupes repliables (Connaissances, Avant le vol, Cours) */
+/* Barre latérale « boîte à outils » : Accueil + 3 groupes repliables (Connaissances, Cours, Prep Vol) */
 const NIC={home:'<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',
  book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/>',
  check:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3h6v3H9zM8.5 12l2 2 4-4M8.5 17h7"/>',
@@ -6653,9 +6870,9 @@ const NPRE={flow:'flow',tour:'tour',c01:'prep',bfg:'brief',dcard:'data',panne:'w
 const SOCI=['book','plane','runway','cloud','fuel','bolt','map','quiz'];
 let NAVO=null;function navOpen(){if(NAVO)return NAVO;try{localStorage.removeItem('mfi_nav')}catch(_){}return NAVO={}}
 function navSave(){try{localStorage.setItem('mfi_nav',JSON.stringify(NAVO))}catch(_){}}
-function navGroups(){const L=COURSES.filter(x=>rvKeep(x)&&!x.home),pre=[],les=[];let soc=null;
- L.forEach(x=>{if(x.solo)soc=x;else if(['flow','tour','c01','bfg','dcard'].includes(x.id))pre.push(x);else les.push(x)});
- return [{k:'soc',t:'Connaissances',ic:'book',items:SOC_MENU.map((m,i)=>({soc:m,ic:SOCI[i]||'book'}))},{k:'pre',t:'Avant le vol',ic:'check',items:pre.map(x=>({c:x}))},{k:'les',t:'Cours',ic:'plane',items:les.map(x=>({c:x}))},{k:'out',t:'Outils',ic:'tool',items:(typeof TOOLS!=='undefined'?TOOLS.filter(x=>!x.hid):[]).map(x=>({c:x}))}]}
+function navGroups(){const L=COURSES.filter(x=>rvKeep(x)&&!x.home),pre=[],les=[],ft=[];let soc=null;
+ L.forEach(x=>{if(x.solo)soc=x;else if(['c01','bfg','dcard'].includes(x.id))pre.push(x);else if(['flow','tour'].includes(x.id))ft.push(x);else les.push(x)});
+ return [{k:'soc',t:'Connaissances',ic:'book',items:SOC_MENU.map((m,i)=>({soc:m,ic:SOCI[i]||'book'}))},{k:'les',t:'Cours',ic:'plane',items:ft.sort((a,b)=>(a.id==='flow'?0:1)-(b.id==='flow'?0:1)).concat(les).map(x=>({c:x}))},{k:'pre',t:'Prep Vol',ic:'check',items:pre.sort((a,b)=>['c01','dcard','bfg'].indexOf(a.id)-['c01','dcard','bfg'].indexOf(b.id)).map(x=>({c:x}))},{k:'out',t:'Outils',ic:'tool',items:(typeof TOOLS!=='undefined'?TOOLS.filter(x=>!x.hid):[]).map(x=>({c:x}))}]}
 const navItem=it=>it.soc?`<li><button data-c="c00" data-sp="${it.soc[1]}" aria-current="${st.c==='c00'&&st.p===it.soc[1]}">${nI(it.ic,'nmi')}<span class="tt">${e(it.soc[0])}</span></button></li>`
  :`<li><button data-c="${it.c.id}" aria-current="${it.c.id===st.c}">${NPRE[it.c.id]?nI(NPRE[it.c.id],'nmi'):`<span class="no">${it.c.id==='prog'?nI('prog','nmi'):e(it.c.n)}</span>`}<span class="tt">${e(it.c.id==='prog'?'Programme par vol':it.c.title)}${TPMAP[it.c.id]?`<small>Vol ${e(TPMAP[it.c.id].slice(0,2).map(flShort).join(' · ')+(TPMAP[it.c.id].length>2?' …':''))}</small>`:''}</span>${rvNavTag(it.c)}</button></li>`;
 const navHtml=()=>{const O=navOpen();return `<li class="nhome"><button data-c="home" aria-current="${st.c==='home'}">${nI('home','nmi')}<span class="tt">Accueil</span></button></li>`+navGroups().map(g=>{
@@ -6672,9 +6889,9 @@ function renderCore(){
  if(c.tool){toolRender(c);return}
  if(c.rev){$('#nav').innerHTML=navHtml();$('#main').innerHTML=`<div class="wrap"><header class="chead"><div><div class="kick">Phase de relecture · transitoire</div><h1>${e(c.title)}</h1><div class="vol">Toutes les remarques, triées par cours</div></div></header><div id="rvsyn">${rvSynHtml()}</div></div>`;$('#main').scrollTop=0;document.title='AXAILES Briefing';return}
  if(c.prog){const sc=$('#main').scrollTop;$('#nav').innerHTML=navHtml();$('#main').innerHTML=`<div class="wrap"><header class="chead"><div><div class="kick">Élève et instructeur</div><h1>${e(c.title)}</h1><div class="vol">Training Programme ATPI Ed. 3 Rev. 0 · applicable au 01/09/2024</div></div></header>${progHtml()}</div>`;$('#main').scrollTop=st.keepScroll?sc:0;st.keepScroll=false;document.title='AXAILES Briefing';return}
- if(c.brief){const sc=$('#main').scrollTop;$('#nav').innerHTML=navHtml();$('#main').innerHTML=`<div class="wrap"><header class="chead"><div><div class="kick">Avant le vol 1 · ${c.dcard?'data card':'briefing'}</div><h1>${e(c.title)}</h1><div class="vol">${e(c.vol)}</div></div></header>${c.dcard?dcPage():briefHtml()}</div>`;$('#main').scrollTop=st.keepScroll?sc:0;st.keepScroll=false;document.title='AXAILES Briefing';return}
- if(c.prep){const sc=$('#main').scrollTop;$('#nav').innerHTML=navHtml();$('#main').innerHTML=`<div class="wrap">${wxBanner()}<header class="chead"><div><div class="kick">Avant le vol 1 · chronologie</div><h1>${e(c.title)}</h1><div class="vol">${e(c.vol)}</div></div></header>${prepHtml()}</div>`;$('#main').scrollTop=st.keepScroll?sc:0;st.keepScroll=false;document.title='AXAILES Briefing';return}
- if(c.flow||c.tour){const sc=$('#main').scrollTop;$('#nav').innerHTML=navHtml();const tg=`<div class="actog">${['pm','p2'].map(k=>`<button class="actab" data-ac="${k}" aria-pressed="${(st.a||'pm')===k}"><i></i>${AC[k].name}</button>`).join('')}</div>`;$('#main').innerHTML=`<div class="wrap"><header class="chead"><div><div class="kick">${c.flow?'Après le socle de connaissances':'Avant le vol 1'}</div><h1>${e(c.title)}</h1><div class="vol">${e(c.vol)}</div></div>${tg}</header>${c.flow?flowHtml():tourHtml()}</div>`;$('#main').scrollTop=st.keepScroll?sc:0;st.keepScroll=false;document.title='AXAILES Briefing';return}
+ if(c.brief){const sc=$('#main').scrollTop;$('#nav').innerHTML=navHtml();$('#main').innerHTML=`<div class="wrap"><header class="chead"><div><div class="kick">Prep Vol 1 · ${c.dcard?'data card':'briefing'}</div><h1>${e(c.title)}</h1><div class="vol">${e(c.vol)}</div></div></header>${c.dcard?dcPage():briefHtml()}</div>`;$('#main').scrollTop=st.keepScroll?sc:0;st.keepScroll=false;document.title='AXAILES Briefing';return}
+ if(c.prep){const sc=$('#main').scrollTop;$('#nav').innerHTML=navHtml();$('#main').innerHTML=`<div class="wrap"><header class="chead"><div><div class="kick">Prep Vol 1 · chronologie</div><h1>${e(c.title)}</h1><div class="vol">${e(c.vol)}</div></div></header>${prepHtml()}</div>`;$('#main').scrollTop=st.keepScroll?sc:0;st.keepScroll=false;document.title='AXAILES Briefing';return}
+ if(c.flow||c.tour){const sc=$('#main').scrollTop;$('#nav').innerHTML=navHtml();const tg=`<div class="actog">${['pm','p2'].map(k=>`<button class="actab" data-ac="${k}" aria-pressed="${(st.a||'pm')===k}"><i></i>${AC[k].name}</button>`).join('')}</div>`;$('#main').innerHTML=`<div class="wrap"><header class="chead"><div><div class="kick">${c.flow?'Après le socle de connaissances':'Cours'}</div><h1>${e(c.title)}</h1><div class="vol">${e(c.vol)}</div></div>${tg}</header>${c.flow?flowHtml():tourHtml()}</div>`;$('#main').scrollTop=st.keepScroll?sc:0;st.keepScroll=false;document.title='AXAILES Briefing';return}
  if(c.home){$('#nav').innerHTML=navHtml();$('#main').innerHTML=`<div class="wrap">${wxBanner()}<header class="chead"><div><div class="homelogo">${axailesLogo('var(--ink)','#E2312F')}</div><h1>Briefings FI</h1><div class="vol">Instructeurs et élèves pilotes</div></div></header>${accueilHtml()}</div>`;$('#main').scrollTop=0;document.title='AXAILES Briefing';return}
  if(c.solo){$('#nav').innerHTML=navHtml();$('#main').innerHTML=`<div class="wrap"><header class="chead"><div><div class="kick">Avant le briefing 01</div><h1>${e(c.title)}</h1><div class="vol">${e(c.vol)}</div></div></header>${socleHtml()}</div>`;$('#main').scrollTop=0;document.title='AXAILES Briefing';return}
  $('#nav').innerHTML=navHtml();
@@ -6767,7 +6984,7 @@ function LX(fr,en){return (typeof I18N!=='undefined'&&I18N.lang==='en')?en:fr}
 try{I18N.lang=localStorage.getItem('mfi_lang')==='en'?'en':'fr'}catch(_){}
 const I18N_EN={
 /* navigation */
-'Accueil':'Home','Connaissances':'Knowledge','Avant le vol':'Before the flight','Cours':'Lessons','Outils':'Tools','Clair / sombre':'Light / dark',
+'Accueil':'Home','Connaissances':'Knowledge','Avant le vol':'Before the flight','Prep Vol':'Flight prep','Cours':'Lessons','Outils':'Tools','Clair / sombre':'Light / dark',
 'Briefings FI':'FI Briefings','BRIEFINGS FI':'FI BRIEFINGS','Instructeurs et élèves pilotes':'Instructors and student pilots',
 'Socle de connaissances à maîtriser':'Core knowledge to master','Socle de connaissances':'Core knowledge','FLOW : sol et vol':'FLOW: ground and flight',
 'Tour avion : visite pré-vol':'Walk-around: pre-flight inspection','Visite pré-vol':'Pre-flight inspection','Préparation du vol':'Flight preparation','Briefing du vol':'Flight briefing',
