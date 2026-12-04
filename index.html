@@ -1076,6 +1076,13 @@ body.role-eleve .instbanner{display:none}
 </style>
 <style>.axwrap:not(.axtool) .axst{top:calc(8px + var(--axoff,0px))}.axwrap:not(.axtool) .axrail{top:calc(48px + var(--axoff,0px))}.axwrap:not(.axtool) .axpops.axbar{top:calc(48px + var(--axoff,0px))}</style>
 <style>/* Plein écran ADS-B sur téléphone / iPad : le bandeau de l'application (logo, Menu) ne recouvre plus le haut de la carte, la bande d'état et le rail restent visibles */@media(max-width:900px){body:has(.axwrap.axtool) .side{display:none!important}}</style>
+<style>
+/* bandeau ADS-B transparent : on voit la carte, texte lisible grâce à un contour sombre */
+.axst{background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;pointer-events:none;color:#fff;
+ text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000,0 0 6px rgba(0,0,0,.8);font-weight:700}
+.axst .axpill small,.axst .axage{color:#E6EAF0}
+.axst .axok{color:#5CF29A}.axst .axam{color:#FFC04D}.axst .axerr{color:#FF8A80}.axst .axnote{color:#fff}
+</style>
 <script src="config.js"></script><script>
 /* ===== Avions Mermoz Académy : valeurs AFM (EASA) + valeurs calculées ===== */
 const AC = {
