@@ -1248,6 +1248,31 @@ body.menuopen .side .nav .ntool .nsub{display:block!important}
 .pvdt{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin-top:12px}.pvdt .pvf{flex:0 1 240px}.pvdt .pvloc{padding-bottom:12px}
 @media(max-width:820px){.pvbar .pvgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.pvbar .pvgrid{grid-template-columns:1fr}.pvdt .pvf{flex:1 1 140px}}</style>
+<style>.cmsvg{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:#e9eef3}
+.cmimp{margin-top:10px;padding:12px;border:1px dashed var(--line);border-radius:12px;display:flex;flex-direction:column;gap:6px;font:500 13px var(--f-b)}.cmimp span{color:var(--muted,#667085)}.cmbtn{align-self:flex-start;cursor:pointer}
+.cmlk{border:0;background:none;color:var(--sky);font:600 12px var(--f-b);text-decoration:underline;cursor:pointer;padding:0}</style>
+<style>.chwrap [data-cfts]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;cursor:context-menu}
+.chmenu{position:fixed;z-index:9999;min-width:210px;background:var(--panel,#fff);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,.22);padding:6px;display:flex;flex-direction:column;font:600 14px var(--f-b)}
+.chmenu .chmh{padding:6px 10px;font:700 12px var(--f-b);color:var(--muted,#667085)}.chmenu .chmro{padding:4px 10px 8px;font:500 13px var(--f-b);max-width:240px}
+.chmenu button{border:0;background:none;text-align:left;padding:10px;border-radius:8px;font:600 14px var(--f-b);color:var(--ink);cursor:pointer;min-height:44px}.chmenu button:hover,.chmenu button:focus{background:rgba(47,125,225,.1);outline:none}
+.chmenu .chmdel{color:#B42318}.chb.ched{outline:2px solid var(--sky)}.chedn{margin:0;font:600 13px var(--f-b);color:var(--sky)}.chrow2{display:flex;gap:8px;flex-wrap:wrap}</style>
+<style>/* Boîte à idées : mêmes couleurs et logos que le menu (Connaissances vert, Cours bleu, Prep Vol jaune, Outils rouge) */
+.chpg [data-chg="soc"],.chpsub.g-soc,.chpsel.g-soc{--gc:#1E8E5A;--gt:rgba(30,142,90,.12)}
+.chpg [data-chg="les"],.chpsub.g-les,.chpsel.g-les{--gc:#2F7DE1;--gt:rgba(47,125,225,.12)}
+.chpg [data-chg="pre"],.chpsub.g-pre,.chpsel.g-pre{--gc:#C97C0E;--gt:rgba(217,139,26,.14)}
+.chpg [data-chg="out"],.chpsub.g-out,.chpsel.g-out{--gc:#D0312D;--gt:rgba(226,49,47,.11)}
+.chpg [data-chg="gen"],.chpsub.g-gen,.chpsel.g-gen{--gc:#344054;--gt:rgba(52,64,84,.09)}
+.chpg button{min-height:60px;font-size:15px;border-color:var(--line)}
+.chpg .chgic{width:42px;height:42px;padding:9px;border-radius:12px;background:var(--gt);stroke:var(--gc);stroke-width:2}
+.chpg button[aria-pressed=true]{border:2px solid var(--gc);background:var(--gt);color:var(--ink)}
+.chpg button[aria-pressed=true] .chgic{background:var(--gc);stroke:#fff}
+.chpsub{background:var(--gt)!important;border-left:4px solid var(--gc)}
+.chpsub button{border-color:color-mix(in srgb,var(--gc) 35%,transparent)}
+.chpsub button:hover{background:var(--gt)}
+.chpsub button[aria-pressed=true]{background:var(--gc)!important;border-color:var(--gc)!important;color:#fff}
+.chpsel b{color:var(--gc)}
+@media(max-width:420px){.chpg .chgic{width:36px;height:36px;padding:7px}}</style>
+<style>.chpg{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.chpg button{padding:8px 10px;gap:9px}.chpg button span{min-width:0;overflow-wrap:anywhere}.chpg .chgic{width:38px;height:38px;padding:8px}</style>
 <script src="config.js"></script><script>
 /* ===== Photos chargées à part (images.js) =====
    Les photos pèsent ~12 Mo : elles ne sont plus dans index.html mais dans images.js, chargé en arrière-plan.
@@ -5622,6 +5647,100 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
  else if(b.dataset.wbreset){const a=(st.wb&&st.wb.a)||st.a||'p2',s=wbLoad();delete s[a];wbSave(s);rr()}
  else if(b.dataset.wbfull){const [a,v]=wbRead(),D=WBD[a];v.fl=String(D.fuel.tank);v.fr=String(D.fuel.tank);const s=wbLoad();s[a]=v;wbSave(s);rr()}});
 
+/* ===== Fond de carte aéronautique SIA (usage personnel) =====
+   La carte n'est PAS dans le site (dépôt public) : Alexandre l'importe une fois par appareil,
+   elle reste dans le navigateur (IndexedDB) et n'est jamais envoyée sur GitHub.
+   Carte : SIA, carte aéronautique 1:250 000 « Marseille – Delta du Rhône », 2e édition 2026
+   (informations en vigueur au 26/11/2026), fond © IGN BD CARTO – reproduction interdite.
+   Image : page 3 du PDF rendue à 125 dpi (4971 × 3249 px). Calage Lambert 93 sur 7 terrains
+   (LFTW, LFMT, LFMV, LFMI, LFML, LFNH, LFMS), écart ≤ 350 m (moyenne ≈ 150 m). */
+const CMAP={id:'sia250-mrs',w:4971,h:3249,k:125/72,s:[0.011312559415108713,4.426855593919754e-05,-7429.520225125087,72204.62664562374],
+ n:'SIA 1:250 000 « Marseille – Delta du Rhône », 2e éd. 2026 (AIRAC 26/11/2026)',url:null,st:'',err:''};
+/* Lambert 93 (RGF93, GRS80) */
+const L93=(()=>{const a=6378137,e=0.0818191910428158,R=Math.PI/180,t=p=>Math.tan(Math.PI/4-p/2)/Math.pow((1-e*Math.sin(p))/(1+e*Math.sin(p)),e/2),m=p=>Math.cos(p)/Math.sqrt(1-e*e*Math.sin(p)**2);
+ const p1=44*R,p2=49*R,p0=46.5*R,l0=3*R,n=(Math.log(m(p1))-Math.log(m(p2)))/(Math.log(t(p1))-Math.log(t(p2))),F=m(p1)/(n*Math.pow(t(p1),n)),r0=a*F*Math.pow(t(p0),n);
+ return (la,lo)=>{const r=a*F*Math.pow(t(la*R),n),th=n*(lo*R-l0);return [700000+r*Math.sin(th),6600000+r0-r*Math.cos(th)]}})();
+function cmPx(ll){const [X,Y]=L93(ll[0],ll[1]),[a,b,c,d]=CMAP.s;return [(a*X-b*Y+c)*CMAP.k,(-(b*X+a*Y)+d)*CMAP.k]}
+/* stockage local (IndexedDB) */
+function cmDb(){return new Promise((ok,ko)=>{try{const r=indexedDB.open('axailes_cartes',1);r.onupgradeneeded=()=>r.result.createObjectStore('maps');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(x){ko(x)}})}
+async function cmGet(){const db=await cmDb();return new Promise((ok,ko)=>{const q=db.transaction('maps').objectStore('maps').get(CMAP.id);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ko(q.error)})}
+async function cmPut(b){const db=await cmDb();return new Promise((ok,ko)=>{const tx=db.transaction('maps','readwrite');b===null?tx.objectStore('maps').delete(CMAP.id):tx.objectStore('maps').put(b,CMAP.id);tx.oncomplete=()=>ok();tx.onerror=()=>ko(tx.error)})}
+function cmRe(){if(typeof st!=='undefined'&&(st.c==='c01'||st.c==='dcard')){st.keepScroll=true;render()}}
+async function cmInit(){if(typeof indexedDB==='undefined')return;try{const b=await cmGet();if(b){if(CMAP.url)URL.revokeObjectURL(CMAP.url);CMAP.url=URL.createObjectURL(b);CMAP.st='ok';cmRe()}}catch(x){CMAP.err=String(x&&x.message||x)}}
+function cmImport(file){CMAP.err='';CMAP.st='load';cmRe();const u=URL.createObjectURL(file),im=new Image();
+ im.onload=async()=>{if(Math.abs(im.naturalWidth-CMAP.w)>2||Math.abs(im.naturalHeight-CMAP.h)>2){URL.revokeObjectURL(u);CMAP.st='';CMAP.err=`Ce n’est pas la bonne image (${im.naturalWidth} × ${im.naturalHeight} px au lieu de ${CMAP.w} × ${CMAP.h}). Utilisez le fichier « carte_SIA_250k_Marseille.jpg » fourni.`;cmRe();return}
+  try{await cmPut(file);if(CMAP.url)URL.revokeObjectURL(CMAP.url);CMAP.url=u;CMAP.st='ok'}catch(x){CMAP.st='';CMAP.err='Enregistrement impossible sur cet appareil : '+(x&&x.message||x)}cmRe()};
+ im.onerror=()=>{URL.revokeObjectURL(u);CMAP.st='';CMAP.err='Image illisible.';cmRe()};im.src=u}
+async function cmForget(){try{await cmPut(null)}catch(_){}if(CMAP.url)URL.revokeObjectURL(CMAP.url);CMAP.url=null;CMAP.st='';cmRe()}
+/* Carte du trajet sur le fond SIA : renvoie le SVG, ou '' si la carte n'est pas importée ou si le trajet sort de la carte.
+   Couleurs : départ / arrivée bleu, en route vert, dégagement marron. */
+function cmRouteSvg(P,Z,xk){if(!CMAP.url||!P||!P.length)return '';
+ const pts=P.map(p=>({n:p.n,q:cmPx(p.ll)})),alt=xk&&typeof dctLL==='function'&&DCT[xk]?{n:xk,q:cmPx(dctLL(xk))}:null,all=pts.concat(alt?[alt]:[]);
+ if(all.some(p=>p.q[0]<0||p.q[1]<0||p.q[0]>CMAP.w||p.q[1]>CMAP.h))return '';
+ let x0=Math.min(...all.map(p=>p.q[0])),x1=Math.max(...all.map(p=>p.q[0])),y0=Math.min(...all.map(p=>p.q[1])),y1=Math.max(...all.map(p=>p.q[1]));
+ let w=Math.max(700,(x1-x0)*1.3+160),h=Math.max(450,(y1-y0)*1.3+160);const R=1.5;if(w/h<R)w=h*R;else h=w/R;
+ w=Math.min(w,CMAP.w);h=Math.min(h,CMAP.h);let cx=(x0+x1)/2-w/2,cy=(y0+y1)/2-h/2;cx=Math.max(0,Math.min(CMAP.w-w,cx));cy=Math.max(0,Math.min(CMAP.h-h,cy));
+ const u=w/640,f=v=>v.toFixed(1),last=pts.length-1,col=i=>i===0||i===last?'#1B3F7A':'#2E7D4F';
+ let g=`<image href="${CMAP.url}" x="0" y="0" width="${CMAP.w}" height="${CMAP.h}" preserveAspectRatio="none"/>`;
+ (Z||[]).forEach(z=>(z.p||[]).forEach(r=>{g+=`<polygon points="${r.map(q=>{const p=cmPx(q);return f(p[0])+','+f(p[1])}).join(' ')}" fill="rgba(208,49,45,.16)" stroke="#D0312D" stroke-width="${f(1.8*u)}"/>`}));
+ const line=(a,b,c,dash)=>`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="#fff" stroke-width="${f(6*u)}" stroke-linecap="round" opacity=".9"/><line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="${c}" stroke-width="${f(3.2*u)}" stroke-linecap="round"${dash?` stroke-dasharray="${f(8*u)} ${f(6*u)}"`:''}/>`;
+ for(let i=0;i<last;i++)g+=line(pts[i].q,pts[i+1].q,'#1B3F7A',false);
+ if(alt)g+=line(pts[last].q,alt.q,'#7A4A21',true);
+ const mk=(p,c)=>`<circle cx="${f(p.q[0])}" cy="${f(p.q[1])}" r="${f(7*u)}" fill="${c}" stroke="#fff" stroke-width="${f(2.6*u)}"/>`;
+ const lb=(p,c)=>{const fs=13*u,tw=p.n.length*fs*.66+10*u;return `<rect x="${f(p.q[0]+10*u)}" y="${f(p.q[1]-24*u)}" width="${f(tw)}" height="${f(fs+8*u)}" rx="${f(4*u)}" fill="${c}"/><text x="${f(p.q[0]+15*u)}" y="${f(p.q[1]-11*u)}" font-size="${f(fs)}" font-weight="800" fill="#fff" font-family="Inter,system-ui,sans-serif">${e(p.n)}</text>`};
+ const seen={};pts.forEach((p,i)=>{if(seen[p.n])return;seen[p.n]=1;g+=mk(p,col(i))});if(alt)g+=mk(alt,'#7A4A21');
+ const seen2={};pts.forEach((p,i)=>{if(seen2[p.n])return;seen2[p.n]=1;g+=lb(p,col(i))});if(alt)g+=lb(alt,'#7A4A21');
+ return `<svg class="cmsvg" viewBox="${f(cx)} ${f(cy)} ${f(w)} ${f(h)}" role="img" aria-label="Trajet sur la carte SIA au 1:250 000">${g}</svg>`}
+/* Encadré d'import / légende sous la carte */
+function cmPanel(on){if(on)return `<p class="src cmsrc">Fond : ${e(CMAP.n)} · © IGN BD CARTO, SIA 2026 · copie personnelle, non diffusée · calage ±350 m : la carte papier fait foi. <button type="button" class="cmlk" data-cmx="forget">Retirer la carte de cet appareil</button></p>`;
+ return `<div class="cmimp"><b>Fond de carte aéronautique (usage personnel)</b><span>Importez une fois sur chaque appareil le fichier <i>carte_SIA_250k_Marseille.jpg</i>. Il reste dans ce navigateur, il n’est jamais envoyé sur le site.</span>
+ <label class="pvbtn cmbtn">${CMAP.st==='load'?'Import…':'Importer la carte SIA'}<input type="file" accept="image/jpeg,image/*" data-cmf="1" hidden></label>${CMAP.err?`<p class="cherr">${e(CMAP.err)}</p>`:''}</div>`}
+if(typeof document!=='undefined'&&document.addEventListener&&typeof process==='undefined'){
+ document.addEventListener('change',ev=>{const t=ev.target;if(t&&t.dataset&&t.dataset.cmf&&t.files&&t.files[0])cmImport(t.files[0])});
+ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-cmx="forget"]');if(b){ev.preventDefault();cmForget()}});
+ setTimeout(cmInit,300)}
+
+/* ===== Fond de carte pour tous : carte IGN ouverte + espaces aériens eAIP =====
+   Fond : IGN, SCAN Régional® (1:250 000) puis Plan IGN v2 en secours — Licence Ouverte Etalab 2.0
+   (toutes les données publiques IGN depuis 2021, sauf SCAN 25, SCAN 100 et SCAN OACI).
+   Espaces : eAIP France, AIRAC 26/11/2026 (CTR, TMA, zones R / D / P de la base de l'application).
+   Échelle choisie selon la longueur du trajet : niveau 11 (≈ 1:250 000) si le trajet tient, sinon 10 puis 9 (≈ 1:500 000 et moins). */
+const TMLAY=[['GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN-REGIONAL','image/jpeg'],['SCANREG_PYR-JPEG_WLD_WM','image/jpeg'],['GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2','image/png']];
+let TMOK=0;
+function tmUrl(i,z,x,y){const L=TMLAY[i];return `https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=${L[0]}&STYLE=normal&TILEMATRIXSET=PM&FORMAT=${encodeURIComponent(L[1])}&TILEMATRIX=${z}&TILEROW=${y}&TILECOL=${x}`}
+function tmErr(im){const i=+im.getAttribute('data-l')||0;if(i+1>=TMLAY.length)return;const n=i+1;im.setAttribute('data-l',n);im.setAttribute('href',tmUrl(n,+im.dataset.z,+im.dataset.x,+im.dataset.y));}
+function tmMerc(ll,z){const s=256*Math.pow(2,z),la=Math.max(-85,Math.min(85,ll[0]))*Math.PI/180;return [(ll[1]+180)/360*s,(1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2*s]}
+function tmRouteSvg(P,Z,xk){if(!P||!P.length)return '';
+ const alt=xk&&typeof dctLL==='function'&&DCT[xk]?{n:xk,ll:dctLL(xk)}:null,all=P.concat(alt?[alt]:[]);
+ let z=11;const fit=zz=>{const q=all.map(p=>tmMerc(p.ll,zz)),xs=q.map(a=>a[0]),ys=q.map(a=>a[1]);return [Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)]};
+ while(z>8){const [dx,dy]=fit(z);if(dx*1.3+120<=900&&dy*1.3+120<=600)break;z--}
+ const M=ll=>tmMerc(ll,z),q=all.map(p=>M(p.ll));let x0=Math.min(...q.map(a=>a[0])),x1=Math.max(...q.map(a=>a[0])),y0=Math.min(...q.map(a=>a[1])),y1=Math.max(...q.map(a=>a[1]));
+ let w=Math.max(560,(x1-x0)*1.3+120),h=Math.max(373,(y1-y0)*1.3+120);const R=1.5;if(w/h<R)w=h*R;else h=w/R;const cx=(x0+x1)/2-w/2,cy=(y0+y1)/2-h/2,u=w/640,f=v=>v.toFixed(1);
+ let g='';const t0=Math.floor(cx/256),t1=Math.floor((cx+w)/256),r0=Math.floor(cy/256),r1=Math.floor((cy+h)/256);
+ for(let tx=t0;tx<=t1;tx++)for(let ty=r0;ty<=r1;ty++)g+=`<image href="${tmUrl(TMOK,z,tx,ty)}" data-l="${TMOK}" data-z="${z}" data-x="${tx}" data-y="${ty}" x="${tx*256}" y="${ty*256}" width="256.6" height="256.6" preserveAspectRatio="none" onerror="tmErr(this)"/>`;
+ g+=`<rect x="${f(cx)}" y="${f(cy)}" width="${f(w)}" height="${f(h)}" fill="#fff" opacity=".18"/>`;
+ const inb=r=>r.some(p=>{const m=M(p);return m[0]>cx-w&&m[0]<cx+2*w&&m[1]>cy-h&&m[1]<cy+2*h});
+ const on=new Set((Z||[]).map(z=>z.n));
+ (typeof AX!=='undefined'&&AX.zs?AX.zs:[]).forEach(zz=>(zz.p||[]).forEach(r=>{if(!inb(r))return;const pts=r.map(p=>{const m=M(p);return f(m[0])+','+f(m[1])}).join(' ');
+  const ctr=zz.k===36,tma=zz.k===7||zz.k===26,hit=on.has(zz.n);
+  if(ctr)g+=`<polygon points="${pts}" fill="rgba(31,95,168,.07)" stroke="rgba(31,95,168,.35)" stroke-width="${f(7*u)}" stroke-linejoin="round"/><polygon points="${pts}" fill="none" stroke="#1F5FA8" stroke-width="${f(1.8*u)}" stroke-linejoin="round"/>`;
+  else if(tma)g+=`<polygon points="${pts}" fill="none" stroke="#2E6FC4" stroke-width="${f(1.3*u)}" stroke-linejoin="round" opacity=".85"/>`;
+  else if((zz.lo||0)<=11500)g+=`<polygon points="${pts}" fill="none" stroke="#BE1E5A" stroke-width="${f(1.5*u)}" stroke-dasharray="${f(5*u)} ${f(3*u)}" stroke-linejoin="round"/>`;
+  if(hit)g+=`<polygon points="${pts}" fill="rgba(208,49,45,.14)" stroke="#D0312D" stroke-width="${f(2.4*u)}" stroke-linejoin="round"/>`}));
+ /* terrains de la base (piste revêtue ≥ 1000 m) : symbole aérodrome */
+ const rt=new Set(all.map(p=>p.n));if(typeof DCT!=='undefined')Object.keys(DCT).forEach(k=>{const m=M(dctLL(k));if(rt.has(k))return;if(m[0]<cx||m[0]>cx+w||m[1]<cy||m[1]>cy+h)return;
+  g+=`<circle cx="${f(m[0])}" cy="${f(m[1])}" r="${f(5.5*u)}" fill="#fff" stroke="#1F5FA8" stroke-width="${f(1.8*u)}"/><text x="${f(m[0])}" y="${f(m[1]+15*u)}" text-anchor="middle" font-size="${f(9*u)}" font-weight="700" fill="#1F5FA8" font-family="Inter,system-ui,sans-serif" paint-order="stroke" stroke="#fff" stroke-width="${f(2.4*u)}">${k}</text>`});
+ const last=P.length-1,col=i=>i===0||i===last?'#1B3F7A':'#2E7D4F',pq=P.map(p=>({n:p.n,q:M(p.ll)})),aq=alt?{n:alt.n,q:M(alt.ll)}:null;
+ const line=(a,b,c,d)=>`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="#fff" stroke-width="${f(6*u)}" stroke-linecap="round" opacity=".9"/><line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="${c}" stroke-width="${f(3.2*u)}" stroke-linecap="round"${d?` stroke-dasharray="${f(8*u)} ${f(6*u)}"`:''}/>`;
+ for(let i=0;i<last;i++)g+=line(pq[i].q,pq[i+1].q,'#1B3F7A');if(aq)g+=line(pq[last].q,aq.q,'#7A4A21',1);
+ const mk=(p,c)=>`<circle cx="${f(p.q[0])}" cy="${f(p.q[1])}" r="${f(7*u)}" fill="${c}" stroke="#fff" stroke-width="${f(2.6*u)}"/>`;
+ const lb=(p,c)=>{const fs=13*u,tw=p.n.length*fs*.66+10*u;return `<rect x="${f(p.q[0]+10*u)}" y="${f(p.q[1]-24*u)}" width="${f(tw)}" height="${f(fs+8*u)}" rx="${f(4*u)}" fill="${c}"/><text x="${f(p.q[0]+15*u)}" y="${f(p.q[1]-11*u)}" font-size="${f(fs)}" font-weight="800" fill="#fff" font-family="Inter,system-ui,sans-serif">${e(p.n)}</text>`};
+ const s1={};pq.forEach((p,i)=>{if(!s1[p.n]){s1[p.n]=1;g+=mk(p,col(i))}});if(aq)g+=mk(aq,'#7A4A21');
+ const s2={};pq.forEach((p,i)=>{if(!s2[p.n]){s2[p.n]=1;g+=lb(p,col(i))}});if(aq)g+=lb(aq,'#7A4A21');
+ const sc=z>=11?'≈ 1:250 000':z===10?'≈ 1:500 000':'≈ 1:1 000 000';
+ return `<svg class="cmsvg" viewBox="${f(cx)} ${f(cy)} ${f(w)} ${f(h)}" role="img" aria-label="Trajet sur carte IGN avec espaces aériens">${g}</svg>
+ <p class="src cmsrc">Échelle ${sc} · fond © IGN (SCAN Régional® / Plan IGN, Licence Ouverte Etalab 2.0) · espaces : eAIP AIRAC ${typeof AX_AIRAC!=='undefined'?AX_AIRAC:''} (CTR bleu épais, TMA bleu fin, zones R / D / P magenta) · ne remplace pas la carte VFR.${CMAP.err?` <span class="cherr">${e(CMAP.err)}</span>`:''}${CMAP.url?'':` <label class="cmlk">Carte SIA personnelle<input type="file" accept="image/jpeg,image/*" data-cmf="1" hidden></label>`}</p>`}
+
 /* ===== Préparation du vol : page à 5 onglets (Météo, NOTAM + Zones, Route, Masse et centrage, Performances).
    Une seule saisie : le trajet, la date et l'heure sont ceux de la Data card (dcv), le carburant vient de carb.js, la masse de wb.js.
    Sources : CPTM P-Mentor Ed.3 p.42, 116-118, 139, 147 (marge ×1,30 ; ASDR = roulage + 3 s × Vr + arrêt ; carburant) ;
@@ -5748,7 +5867,8 @@ function pvMeteo(){const p=pvS(),v=dcv(),mine=pvCodes().filter((k,i,a)=>a.indexO
 function pvInPoly(pt,r){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[0]>pt[0])!==(b[0]>pt[0])&&pt[1]<(b[1]-a[1])*(pt[0]-a[0])/(b[0]-a[0])+a[1])c=!c}return c}
 function pvZones(){if(typeof AX==='undefined'||!AX.zs)return [];const P=pvPts().map(x=>x.ll),S=[];for(let i=0;i<P.length-1;i++){const d=pvNM(P[i],P[i+1]),n=Math.max(1,Math.ceil(d/2));for(let t=0;t<=n;t++)S.push([P[i][0]+(P[i+1][0]-P[i][0])*t/n,P[i][1]+(P[i+1][1]-P[i][1])*t/n])}
  return AX.zs.filter(z=>z.p&&z.p.some(r=>S.some(s=>pvInPoly(s,r)||r.some(q=>pvNM(s,q)<2))))}
-function pvMap(Z){const P=pvPts(),a=P.map(x=>x.ll);let la0=90,la1=-90,lo0=180,lo1=-180;a.forEach(q=>{la0=Math.min(la0,q[0]);la1=Math.max(la1,q[0]);lo0=Math.min(lo0,q[1]);lo1=Math.max(lo1,q[1])});
+function pvMap(Z){const P=pvPts(),a=P.map(x=>x.ll);if(typeof cmRouteSvg==='function'){const cs=cmRouteSvg(P,(Z||[]).filter(z=>z&&z.p),dcv().x);if(cs)return cs+cmPanel(true);const ts=tmRouteSvg(P,(Z||[]).filter(z=>z&&z.p),dcv().x);if(ts)return ts;return pvMapSvg(Z,P,a)}return pvMapSvg(Z,P,a)}
+function pvMapSvg(Z,P,a){let la0=90,la1=-90,lo0=180,lo1=-180;a.forEach(q=>{la0=Math.min(la0,q[0]);la1=Math.max(la1,q[0]);lo0=Math.min(lo0,q[1]);lo1=Math.max(lo1,q[1])});
  const pad=.25;la0-=pad;la1+=pad;lo0-=pad;lo1+=pad;const c=Math.cos(pvRad((la0+la1)/2)),W=560,H=Math.max(220,Math.min(380,W*(la1-la0)/((lo1-lo0)*c))),X=q=>(q[1]-lo0)/(lo1-lo0)*W,Y=q=>H-(q[0]-la0)/(la1-la0)*H;
  let g=`<rect width="${W}" height="${H}" rx="12" fill="var(--panel)" stroke="var(--line)"/>`;
  (typeof AX!=='undefined'&&AX.zs?AX.zs:[]).forEach(z=>{const on=Z.indexOf(z)>=0;(z.p||[]).forEach(r=>{g+=`<polygon points="${r.map(q=>X(q).toFixed(1)+','+Y(q).toFixed(1)).join(' ')}" fill="${on?'rgba(208,49,45,.18)':'rgba(120,130,150,.07)'}" stroke="${on?'#D0312D':'#9AA6BA'}" stroke-width="${on?1.6:.8}"/>`})});
@@ -7119,16 +7239,18 @@ function chAvGroups(L){const G=CHT_TY.map(t=>({k:t[0],t:t[1],L:[]}));const O={k:
 
 function chFleet(){const F=CHT.fuel;let L=(F.fleet||[]).map(f=>f.immat);if(!L.length&&typeof MZ_FLEET!=='undefined')L=MZ_FLEET.map(f=>f.immat);
  (F.list||[]).forEach(x=>{if(L.indexOf(x.immat)<0)L.push(x.immat)});return L}
+function chCan(x){const F=CHT.fuel;return !!x&&(F.admin||chMine(x.email,F.me))}
+function chTs(x){return x?` data-cfts="${x.ts}" title="${chCan(x)?'Clic droit ou appui long : modifier / supprimer':'Message de '+chA(x.nom)+' (lecture seule)'}"`:''}
 function chFuelBoard(){const F=CHT.fuel,ord=['pm','p2','p26','da','ot'],L=chFleet().slice().sort((a,b)=>ord.indexOf(chTypeOf(a))-ord.indexOf(chTypeOf(b))),M=F.list||[];
  const rows=L.map(im=>{const T=M.filter(x=>x.immat===im);const R=T.filter(x=>x.k==='retour').pop(),S=T.filter(x=>x.k==='souhait');
   if(!T.length)return '';
-  return `<tr data-chf="${chA(im)}" class="${im===F.sel?'on':''}"><th>${e(im)}<small>${e((CHT_TY.find(t=>t[0]===chTypeOf(im))||[0,''])[1])}</small></th><td>${R?`<b>${R.l} L</b>${R.t?' vers '+e(R.t):''}<small>${e(R.nom)} · ${e(R.h)}</small>`:'<span class="muted">—</span>'}</td><td>${S.length?S.map(s=>`<div><b>${s.l} L</b>${s.t?' pour '+e(s.t):''}<small>${e(s.nom)}</small></div>`).join(''):'<span class="muted">—</span>'}</td><td class="n">${T.length}</td></tr>`}).join('');
+  return `<tr data-chf="${chA(im)}" class="${im===F.sel?'on':''}"><th>${e(im)}<small>${e((CHT_TY.find(t=>t[0]===chTypeOf(im))||[0,''])[1])}</small></th><td${chTs(R)}>${R?`<b>${R.l} L</b>${R.t?' vers '+e(R.t):''}<small>${e(R.nom)} · ${e(R.h)}</small>`:'<span class="muted">—</span>'}</td><td>${S.length?S.map(s=>`<div${chTs(s)}><b>${s.l} L</b>${s.t?' pour '+e(s.t):''}<small>${e(s.nom)}</small></div>`).join(''):'<span class="muted">—</span>'}</td><td class="n">${T.length}</td></tr>`}).join('');
  return rows?`<table class="chtab"><thead><tr><th>Avion</th><th>Retour annoncé</th><th>Carburant souhaité</th><th>Msg</th></tr></thead><tbody>${rows}</tbody></table>`:'<p class="muted">Aucun message aujourd’hui. Choisissez un avion ci-dessous pour annoncer votre carburant.</p>'}
 function chFuelThread(){const F=CHT.fuel;if(!F.sel)return '<p class="muted">Choisissez un avion pour ouvrir son fil du jour.</p>';
  const T=(F.list||[]).filter(x=>x.immat===F.sel);
  if(!T.length)return `<p class="muted">Pas encore de message pour ${e(F.sel)} aujourd’hui.</p>`;
  return T.map(x=>{const k=CH_K[x.k]||CH_K.texte,me=chMine(x.email,F.me);
-  return `<div class="chb${me?' me':''}"><div class="chbh"><b>${e(x.nom)}</b><span>${e(x.h)}</span></div>${x.k!=='texte'?`<div class="chtag" style="--c:${k[2]}">${k[1]} ${x.k==='retour'?'Retour avec':'Souhaite'} <b>${x.l} L</b>${x.t?(x.k==='retour'?' vers ':' pour ')+e(x.t):''}</div>`:''}${x.m?`<p>${e(x.m)}</p>`:''}</div>`}).join('')}
+  return `<div class="chb${me?' me':''}${F.edit===x.ts?' ched':''}"${chTs(x)}><div class="chbh"><b>${e(x.nom)}</b><span>${e(x.h)}</span></div>${x.k!=='texte'?`<div class="chtag" style="--c:${k[2]}">${k[1]} ${x.k==='retour'?'Retour avec':'Souhaite'} <b>${x.l} L</b>${x.t?(x.k==='retour'?' vers ':' pour ')+e(x.t):''}</div>`:''}${x.m?`<p>${e(x.m)}</p>`:''}</div>`}).join('')}
 function chFuelPage(){const F=CHT.fuel;if(F.list==null&&!F.load)chFuelLoad();
  const L=chFleet();
  return `<div class="chwrap">
@@ -7143,12 +7265,12 @@ function chFuelPage(){const F=CHT.fuel;if(F.list==null&&!F.load)chFuelLoad();
    ${F.k!=='texte'?`<div class="chrow"><label>Litres<input id="chf-l" type="number" inputmode="decimal" min="0" max="400" step="1" value="${chA(F.l)}" placeholder="ex. 60"></label><label>${F.k==='retour'?'Heure de retour (locale)':'Pour le décollage de (locale)'}<input id="chf-t" type="time" value="${chA(F.t)}"></label></div>`:''}
    <label class="chfull">${F.k==='texte'?'Message':'Précision (facultatif)'}<input id="chf-m" type="text" maxlength="300" value="${chA(F.m)}" placeholder="${F.k==='texte'?'ex. Qui prend F-HEDU après moi ?':'ex. plein complet souhaité, nav vers LFMV'}"></label>
    ${F.err?`<p class="cherr">${e(F.err)}</p>`:''}
-   <button class="pri" data-chx="fsend" ${F.busy?'disabled':''}>${F.busy?'Envoi…':'Envoyer'}</button></div></div>`:''}
+   ${F.edit?`<p class="chedn">Modification du message de ${e(((F.list||[]).find(x=>x.ts===F.edit)||{}).h||'')}</p>`:''}<div class="chrow2"><button class="pri" data-chx="fsend" ${F.busy?'disabled':''}>${F.busy?'Envoi…':F.edit?'Enregistrer la modification':'Envoyer'}</button>${F.edit?'<button class="pvbtn" data-chx="fcancel">Annuler</button>':''}</div></div></div>`:''}
  </div>`}
 function chFuelSave(){const F=CHT.fuel,g=id=>{const x=document.getElementById(id);return x?x.value:null};const l=g('chf-l'),t=g('chf-t'),m=g('chf-m');if(l!=null)F.l=l;if(t!=null)F.t=t;if(m!=null)F.m=m}
 function chFuelPaint(){const b=document.getElementById('chf-board'),t=document.getElementById('chf-thread');if(b)b.innerHTML=chFuelBoard();if(t){t.innerHTML=chFuelThread();t.scrollTop=t.scrollHeight}
  document.querySelectorAll('.chav [data-chf]').forEach(x=>{const im=x.dataset.chf,n=(CHT.fuel.list||[]).filter(y=>y.immat===im).length;x.innerHTML=e(im)+(n?` <i>${n}</i>`:'')})}
-function chFuelTake(j){const F=CHT.fuel;F.list=j.list||[];F.fleet=j.fleet||F.fleet;F.jour=j.jour||F.jour;F.me=j.me||F.me;chSeen('fuel')}
+function chFuelTake(j){const F=CHT.fuel;F.admin=!!j.admin;F.list=j.list||[];F.fleet=j.fleet||F.fleet;F.jour=j.jour||F.jour;F.me=j.me||F.me;chSeen('fuel')}
 async function chFuelLoad(quiet){const F=CHT.fuel;F.load=true;try{chFuelTake(await chApi({action:'fuel_list'}));F.demo=false}catch(x){if(chDemoErr(x.message)){F.demo=true;F.list=F.list||[]}else if(!quiet)F.err='Lecture impossible : '+x.message}
  F.load=false;if(st.c==='fuel'){if(quiet)chFuelPaint();else{const sc=$('#main').scrollTop;render();$('#main').scrollTop=sc}}}
 async function chFuelSend(){const F=CHT.fuel;chFuelSave();F.err='';
@@ -7156,7 +7278,8 @@ async function chFuelSend(){const F=CHT.fuel;chFuelSave();F.err='';
  if(F.k==='texte'&&!F.m.trim()){F.err='Écrivez votre message.';chRe();return}
  const data={immat:F.sel,k:F.k,l:F.k==='texte'?'':+F.l,t:F.k==='texte'?'':F.t,m:F.m.trim()};
  if(F.demo){const n=new Date();F.list.push(Object.assign({h:chHm(n),nom:'Vous (démo)',email:'demo',ts:+n},data));F.me='demo';F.l='';F.t='';F.m='';chRe();return}
- F.busy=true;chRe();try{chFuelTake(await chApi({action:'fuel_post',data}));F.l='';F.t='';F.m=''}catch(x){F.err=chDemoErr(x.message)?'Serveur pas encore à jour.':'Envoi impossible : '+x.message}
+ if(F.edit&&F.demo){const x=F.list.find(y=>y.ts===F.edit);if(x)Object.assign(x,data);F.edit=0;F.l='';F.t='';F.m='';chRe();return}
+ F.busy=true;chRe();try{chFuelTake(await chApi(F.edit?{action:'fuel_edit',ts:F.edit,data}:{action:'fuel_post',data}));F.l='';F.t='';F.m='';F.edit=0}catch(x){F.err=chDemoErr(x.message)?'Serveur pas encore à jour.':'Envoi impossible : '+x.message}
  F.busy=false;chRe()}
 
 /* ---------------- Boîte à idées ---------------- */
@@ -7168,8 +7291,8 @@ function chPageTxt(N){const g=chGroups().find(x=>x.k===N.g);if(!g)return N.g==='
 function chFromSel(){const k=CHT.fromId||'';for(const g of chGroups())for(const it of g.items)if(chItKey(it)===k)return {g:g.k,i:k};return {g:'',i:''}}
 function chPagePick(N){const G=chGroups(),g=G.find(x=>x.k===N.g);
  return `<div class="chpg" role="group" aria-label="Page concernée">${G.map(x=>`<button data-chg="${x.k}" aria-pressed="${N.g===x.k}">${nI(x.ic,'chgic')}<span>${e(x.t)}</span></button>`).join('')}<button data-chg="gen" aria-pressed="${N.g==='gen'}">${nI('home','chgic')}<span>Tout le site</span></button></div>
- ${g?`<div class="chpsub" role="group" aria-label="${chA(g.t)} : rubrique">${g.items.map(it=>`<button data-chpi="${chA(chItKey(it))}" aria-pressed="${N.i===chItKey(it)}">${e(chItLab(it))}</button>`).join('')}</div>`:''}
- <p class="chpsel">${N.g?'Sélection : <b>'+e(chPageTxt(N))+'</b>'+(g&&!N.i?' <span class="muted">(choisissez une rubrique, facultatif)</span>':''):'<span class="muted">Touchez une rubrique du menu.</span>'}</p>`}
+ ${g?`<div class="chpsub g-${g.k}" role="group" aria-label="${chA(g.t)} : rubrique">${g.items.map(it=>`<button data-chpi="${chA(chItKey(it))}" aria-pressed="${N.i===chItKey(it)}">${e(chItLab(it))}</button>`).join('')}</div>`:''}
+ <p class="chpsel g-${N.g||'gen'}">${N.g?'Sélection : <b>'+e(chPageTxt(N))+'</b>'+(g&&!N.i?' <span class="muted">(choisissez une rubrique, facultatif)</span>':''):'<span class="muted">Touchez une rubrique du menu.</span>'}</p>`}
 
 function chIdeeList(){const I=CHT.idee,L=(I.list||[]).filter(x=>I.filt==='all'||x.statut==='Nouvelle'||x.statut==='En cours');
  if(I.list==null)return '<p class="muted">Chargement…</p>';
@@ -7237,12 +7360,32 @@ if(typeof document!=='undefined'&&document.addEventListener&&typeof window!=='un
   if(b=T.closest('[data-chi]')){chIdeeOpen(b.dataset.chi);return}
   if(b=T.closest('[data-chs]')){chIdeeStatus(b.dataset.chs);return}
   if(b=T.closest('[data-chx]')){const x=b.dataset.chx;
-   if(x==='fref'){F.err='';chFuelLoad();return}if(x==='fsend'){chFuelSend();return}
+   if(x==='fref'){F.err='';chFuelLoad();return}if(x==='fcancel'){F.edit=0;F.l='';F.t='';F.m='';F.err='';chRe();return}if(x==='fsend'){chFuelSend();return}
    if(x==='inw'){I.nw=Object.assign({type:CH_TYPES[0],titre:'',m:''},chFromSel());I.err='';I.open=null;chRe();chSubScroll();return}
    if(x==='iback'){chIdeeSave();I.nw=null;I.open=null;I.err='';chRe();chIdeeLoad(true);return}
    if(x==='inew'){chIdeeNew();return}if(x==='isend'){chIdeeSend();return}if(x==='iref'){chIdeeLoad();return}}});
  document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target&&ev.target.id==='chf-m'){ev.preventDefault();chFuelSend()}});
 }
+
+/* Menu « modifier / supprimer » d'un message fuel : clic droit (ordinateur) ou appui long (iPhone, iPad). */
+function chMenuClose(){const m=document.getElementById('chmenu');if(m)m.remove()}
+function chMenuOpen(ts,x,y){chMenuClose();const F=CHT.fuel,m=(F.list||[]).find(z=>String(z.ts)===String(ts));if(!m)return;
+ const d=document.createElement('div');d.id='chmenu';d.className='chmenu';d.setAttribute('role','menu');
+ d.innerHTML=chCan(m)?`<div class="chmh">${e(m.nom)} · ${e(m.h)}</div><button role="menuitem" data-cm="edit">✏️ Modifier</button><button role="menuitem" data-cm="del" class="chmdel">🗑 Supprimer</button>`
+  :`<div class="chmh">Message de ${e(m.nom)}</div><div class="chmro">Lecture seule : seul son auteur ou l’administrateur peut le modifier.</div>`;
+ document.body.appendChild(d);const r=d.getBoundingClientRect();d.style.left=Math.max(8,Math.min(x,innerWidth-r.width-8))+'px';d.style.top=Math.max(8,Math.min(y,innerHeight-r.height-8))+'px';d.dataset.ts=ts;d.dataset.t=Date.now();
+ const b=d.querySelector('button');if(b)b.focus()}
+async function chMenuAct(a,ts){const F=CHT.fuel,m=(F.list||[]).find(z=>String(z.ts)===String(ts));if(!m)return chMenuClose();
+ if(a==='edit'){chMenuClose();F.sel=m.immat;F.edit=m.ts;F.k=m.k;F.l=m.l==null?'':String(m.l);F.t=m.t||'';F.m=m.m||'';F.err='';chRe();setTimeout(()=>{const c=document.querySelector('.chcomp');if(c)c.scrollIntoView({block:'center',behavior:'smooth'})},50);return}
+ if(a==='del'){const d=document.getElementById('chmenu');if(d&&!d.dataset.sure){d.dataset.sure=1;const b=d.querySelector('[data-cm="del"]');b.textContent='Confirmer la suppression';b.focus();return}
+  chMenuClose();if(F.demo){F.list=F.list.filter(z=>z!==m);chRe();return}
+  try{chFuelTake(await chApi({action:'fuel_del',ts:m.ts}));if(F.edit===m.ts)F.edit=0}catch(x){F.err='Suppression impossible : '+x.message}chRe()}}
+if(typeof document!=='undefined'&&document.addEventListener&&typeof process==='undefined'){
+ document.addEventListener('contextmenu',ev=>{const t=ev.target.closest&&ev.target.closest('.chwrap [data-cfts]');if(!t)return;ev.preventDefault();chMenuOpen(t.dataset.cfts,ev.clientX,ev.clientY)});
+ let lp=null;document.addEventListener('touchstart',ev=>{const t=ev.target.closest&&ev.target.closest('.chwrap [data-cfts]');if(!t)return;const p=ev.touches[0];clearTimeout(lp);lp=setTimeout(()=>{lp=null;chMenuOpen(t.dataset.cfts,p.clientX,p.clientY)},550)},{passive:true});
+ ['touchend','touchmove','touchcancel'].forEach(k=>document.addEventListener(k,()=>{clearTimeout(lp);lp=null},{passive:true}));
+ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('#chmenu [data-cm]');if(b){ev.preventDefault();chMenuAct(b.dataset.cm,b.closest('#chmenu').dataset.ts);return}if(!(ev.target.closest&&ev.target.closest('#chmenu')))chMenuClose()},true);
+ document.addEventListener('keydown',ev=>{if(ev.key==='Escape')chMenuClose()});addEventListener('scroll',()=>{const m=document.getElementById('chmenu');if(m&&Date.now()-(+m.dataset.t||0)>400)chMenuClose()},true)}
 
 /* ===== Équipe et accès (administrateur) =====
    Invitations par e-mail (lien + code), type d'accès, droits par onglet, vue « qui a accès à quoi ».
