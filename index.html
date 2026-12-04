@@ -1371,7 +1371,7 @@ body.hmpage .mark{background:#D5DFEC!important;border-top-color:rgba(16,24,40,.0
 .hmtc small{font:700 13px var(--f-b);letter-spacing:.1em;color:#E2312F;min-width:26px}
 .hmtc i{font-style:normal;color:#E2312F}
 .hmtc .hmsw{margin-left:auto;align-self:center}
-.hmtb span{color:#F2F6FC!important}.hmtb span:nth-of-type(2){color:#9CC7F7!important}.hmtc i{margin-left:-.14em}.hmtc em:nth-child(2) i{margin-left:-.02em}.hmtc em{gap:0!important}.hmtc small{margin-right:18px}.hmtc i{margin-left:-.1em!important}</style>
+.hmtb span{color:#F2F6FC!important}.hmtb span:nth-of-type(2){color:#9CC7F7!important}.hmtc i{margin-left:-.14em}.hmtc em:nth-child(2) i{margin-left:-.02em}.hmtc em{gap:0!important}.hmtc small{margin-right:18px}.hmtc i{margin-left:-.1em!important}@media screen{html,body{overflow:hidden;overscroll-behavior:none}.main{overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}}</style>
 <script src="config.js"></script><script>
 /* ===== Photos chargées à part (images.js) =====
    Les photos pèsent ~12 Mo : elles ne sont plus dans index.html mais dans images.js, chargé en arrière-plan.
@@ -4771,7 +4771,7 @@ function dcnEnsure(now){if(typeof AX_WORKER==='undefined'||!AX_WORKER)return;con
  if(o&&o.k===key&&(o.loading||o.err||Date.now()-o.ts<600000))return;
  clearTimeout(dcnTm);dcnTm=setTimeout(dcnRun,now?0:700)}
 function dcnRefresh(){const a=document.activeElement;if(a&&(a.id==='dcq'||a.id==='dcp')){setTimeout(dcnRefresh,1500);return}
- if(document.getElementById('dcpage')||document.querySelector('.dcnt')){st.keepScroll=true;render()}}
+ if(document.getElementById('dcpage')||document.querySelector('.dcnt'))softRender()}
 async function dcnRun(){const v=dcv(),key=dcnKey(),locs=dcvNotamFields();
  if(v.nf&&v.nf.loading&&v.nf.k===key)return;
  v.nf={k:key,loading:true,ts:Date.now()};dcnRefresh();let res;
@@ -5853,7 +5853,7 @@ function cmPx(ll){const [X,Y]=L93(ll[0],ll[1]),[a,b,c,d]=CMAP.s;return [(a*X-b*Y
 function cmDb(){return new Promise((ok,ko)=>{try{const r=indexedDB.open('axailes_cartes',1);r.onupgradeneeded=()=>r.result.createObjectStore('maps');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(x){ko(x)}})}
 async function cmGet(){const db=await cmDb();return new Promise((ok,ko)=>{const q=db.transaction('maps').objectStore('maps').get(CMAP.id);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ko(q.error)})}
 async function cmPut(b){const db=await cmDb();return new Promise((ok,ko)=>{const tx=db.transaction('maps','readwrite');b===null?tx.objectStore('maps').delete(CMAP.id):tx.objectStore('maps').put(b,CMAP.id);tx.oncomplete=()=>ok();tx.onerror=()=>ko(tx.error)})}
-function cmRe(){if(typeof st!=='undefined'&&(st.c==='c01'||st.c==='dcard')){st.keepScroll=true;render()}}
+function cmRe(){if(typeof st!=='undefined'&&(st.c==='c01'||st.c==='dcard'))softRender()}
 async function cmInit(){if(typeof indexedDB==='undefined')return;try{const b=await cmGet();if(b){if(CMAP.url)URL.revokeObjectURL(CMAP.url);CMAP.url=URL.createObjectURL(b);CMAP.st='ok';cmRe()}}catch(x){CMAP.err=String(x&&x.message||x)}}
 function cmImport(file){CMAP.err='';CMAP.st='load';cmRe();const u=URL.createObjectURL(file),im=new Image();
  im.onload=async()=>{if(Math.abs(im.naturalWidth-CMAP.w)>2||Math.abs(im.naturalHeight-CMAP.h)>2){URL.revokeObjectURL(u);CMAP.st='';CMAP.err=`Ce n’est pas la bonne image (${im.naturalWidth} × ${im.naturalHeight} px au lieu de ${CMAP.w} × ${CMAP.h}). Utilisez le fichier « carte_SIA_250k_Marseille.jpg » fourni.`;cmRe();return}
@@ -5965,7 +5965,7 @@ function pvPts(){const p=pvS();if(p.wp&&p.wp.length>=2)return p.wp.map(w=>({n:w.
 function pvMet(k){return st.wxm&&st.wxm[k]&&st.wxm[k].mt}
 /* un essai par terrain et par minute au plus : sans réseau, la page ne se redessine plus en boucle */
 function pvEnsureMet(L){st.pvml=st.pvml||{};L.forEach(k=>{if(!k||pvMet(k)||(st.pvml[k]&&Date.now()-st.pvml[k]<60000)||typeof wxMetLoad!=='function')return;st.pvml[k]=Date.now();wxMetLoad(k).then(()=>{if(pvMet(k))pvPaint()}).catch(()=>{})})}
-function pvPaint(){const b=document.getElementById('pvbody');if(b&&(st.pt||0)<6)b.innerHTML=pvTab(PVT[Math.max(0,Math.min(5,st.pt||0))][0])}
+function pvPaint(){const go=()=>{const b=document.getElementById('pvbody');if(b&&(st.pt||0)<6)b.innerHTML=pvTab(PVT[Math.max(0,Math.min(5,st.pt||0))][0])};typeof axIdle==='function'?axIdle(go):go()}
 function pvWx(k){const m=pvMet(k);if(!m)return `<td colspan="4" class="muted">METAR en cours de chargement…</td>`;
  const vent=m.ws===0?'calme':(m.wd==null?'VRB '+m.ws+' kt':String(m.wd).padStart(3,'0')+'° / '+m.ws+' kt'+(m.wg?' G'+m.wg:'')),
   ce=m.ceil!=null?m.ceil+' ft':(m.nsc||m.cavok||!m.clouds.length?'—':m.clouds.map(c=>c.c+c.ft/100).join(' ')),
@@ -7885,6 +7885,10 @@ function nfootSync(){const f=document.getElementById&&document.getElementById('n
 const AXERR=[];
 function axLog(err,where){try{AXERR.push({t:new Date().toISOString(),where:where||'',msg:String(err&&err.message||err).slice(0,200)});if(AXERR.length>20)AXERR.shift();if(typeof console!=='undefined')console.warn('[AXAILES]',where||'',err)}catch(_){}}
 function axFail(err){axLog(err,'render');try{const m=document.getElementById('main');if(m)m.innerHTML='<div class="wrap"><div class="card"><h2>Cette page n’a pas pu s’afficher</h2><p>Un élément a bloqué l’affichage. Le reste de l’application n’est pas touché.</p><button class="pri" data-c="home">Retour à l’accueil</button> <button type="button" onclick="location.reload()">Recharger</button></div></div>'}catch(_){}}
+/* défilement : retenir le dernier geste ; un redessin en arrière-plan (NOTAM, carte, météo reçus) attend la fin du défilement, sinon l'élan de l'iPhone / iPad est coupé et la page saute */
+let AXSC=0;if(typeof document!=='undefined'&&document.addEventListener&&typeof process==='undefined'){const t=()=>{AXSC=Date.now()};document.addEventListener('scroll',t,{passive:true,capture:true});document.addEventListener('touchstart',t,{passive:true});document.addEventListener('touchmove',t,{passive:true});document.addEventListener('wheel',t,{passive:true})}
+function axIdle(fn){const w=900-(Date.now()-AXSC);if(w>0){setTimeout(()=>axIdle(fn),w+60);return}fn()}
+function softRender(){axIdle(()=>{st.keepScroll=true;render()})}
 function render(){try{document.body.classList.remove('hmpage','hm-a','hm-b','hm-c');if(stTimer){clearInterval(stTimer);stTimer=null}renderCore();nfootSync();injectBack();rvMount();if(typeof chBadgePaint==='function')chBadgePaint();if(typeof acDecorate==='function')acDecorate();if(typeof dcFit==='function')dcFit();if(typeof stallSet==='function'&&document.getElementById&&document.getElementById('sa-fig'))stallSet(4)}catch(err){axFail(err)}}
 if(typeof window!=='undefined'&&window.addEventListener){window.addEventListener('error',ev=>axLog(ev.error||ev.message,'js'));window.addEventListener('unhandledrejection',ev=>axLog(ev.reason,'promesse'))}
 function injectBack(){const b=st.back,w=document.querySelector('#main .wrap');if(!b||!w)return;if(st.c===b.c){st.back=null;return}const F=TPI[b.bf];w.insertAdjacentHTML('afterbegin',`<div class="backbar"><button data-back="1">← Retour au briefing${F?' · '+e(flShort(b.bf)):''}</button><span>Tu reviens exactement où tu étais.</span></div>`)}
