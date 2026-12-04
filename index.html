@@ -1354,7 +1354,24 @@ body.hmpage .mark{background:#D5DFEC!important;border-top-color:rgba(16,24,40,.0
 .fxphb .pvs-done{border-color:color-mix(in srgb,var(--pc) 45%,var(--line))}
 .fxphar{align-self:center;font:800 26px var(--f-d);color:var(--muted)}
 @media(max-width:700px){.fxphs{grid-template-columns:1fr}.fxphar{display:none}}
-.fxph,.fxphh,.fxphb{text-align:left}.fxphh span{align-items:flex-start}.fxphb button{justify-content:flex-start}@media(min-width:701px){.fxphb{flex-direction:column}}</style>
+.fxph,.fxphh,.fxphb{text-align:left}.fxphh span{align-items:flex-start}.fxphb button{justify-content:flex-start}@media(min-width:701px){.fxphb{flex-direction:column}}.hmhero h1.hmtag{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .28em;margin:10px 0 12px;font:800 clamp(34px,6.4vw,64px)/1 'Sora',var(--f-d);letter-spacing:.02em;text-transform:uppercase;color:#101828}.hmtag b{font-weight:800}.hmtag span{font:300 clamp(34px,6.4vw,64px)/1 'Jost',var(--f-b);letter-spacing:.12em;color:#1E3F7A}.hmtag i{font-style:normal;color:#E2312F;margin-left:-.26em;margin-right:.02em}.hmsw{width:clamp(40px,6vw,66px);height:auto;align-self:center;margin-left:.1em}@media(max-width:520px){.hmhero h1.hmtag{flex-direction:column;gap:2px;font-size:44px}.hmtag span{font-size:44px}.hmsw{display:none}}.hmtag em{font-style:normal;white-space:nowrap}.hmtag i{margin-left:.02em!important}.hmhero h1.hmtag{gap:0 .42em;font-size:clamp(30px,5.4vw,60px)}.hmtag span{font-size:clamp(30px,5.4vw,60px)}@media(max-width:520px){.hmhero h1.hmtag,.hmtag span{font-size:42px}}
+/* B · Cockpit : bandeau nuit, lettres blanches, séparateurs rouges, balisage de piste */
+.hmh-b{margin:6px 0 18px;padding:26px 26px 22px;border-radius:22px;background:radial-gradient(600px 300px at 90% 0%,rgba(74,157,240,.25),transparent 60%),linear-gradient(135deg,#0B1426,#16294B);box-shadow:0 18px 40px rgba(11,20,38,.28)}
+.hmh-b .hmk{color:#7DB8F7}.hmh-b p{color:#A9B7CC}
+.hmtb{display:flex;flex-wrap:wrap;align-items:center;gap:.2em .55em;margin:12px 0 14px;font:800 clamp(30px,5.6vw,58px)/1 'Sora',var(--f-d);letter-spacing:.06em;text-transform:uppercase;color:#F2F6FC}
+.hmtb span:nth-of-type(2){font:300 clamp(30px,5.6vw,58px)/1 'Jost',var(--f-b);letter-spacing:.16em;color:#9CC7F7}
+.hmtb i{width:.16em;height:.8em;background:#E2312F;border-radius:2px;transform:skewX(-14deg)}
+.hmrw{display:flex;gap:12px;margin:0 0 14px}.hmrw b{width:34px;height:4px;border-radius:2px;background:rgba(255,255,255,.55)}.hmrw b:nth-child(-n+2){background:#E2312F}
+@media(max-width:520px){.hmtb{flex-direction:column;align-items:flex-start}.hmtb i{width:42px;height:4px;transform:none}.hmrw b{width:22px}}
+/* C · Éditorial : grand empilement numéroté, filets fins */
+.hmh-c{padding-top:8px}
+.hmtc{display:flex;flex-direction:column;gap:0;margin:12px 0 14px;border-top:1px solid rgba(16,24,40,.18)}
+.hmtc em{display:flex;align-items:baseline;gap:18px;font-style:normal;padding:8px 0 6px;border-bottom:1px solid rgba(16,24,40,.18);font:300 clamp(34px,6.2vw,66px)/1.05 'Jost',var(--f-b);letter-spacing:.14em;text-transform:uppercase;color:#101828}
+.hmtc em:nth-child(2){font-weight:800;font-family:'Sora',var(--f-d);letter-spacing:.03em}
+.hmtc small{font:700 13px var(--f-b);letter-spacing:.1em;color:#E2312F;min-width:26px}
+.hmtc i{font-style:normal;color:#E2312F}
+.hmtc .hmsw{margin-left:auto;align-self:center}
+.hmtb span{color:#F2F6FC!important}.hmtb span:nth-of-type(2){color:#9CC7F7!important}.hmtc i{margin-left:-.14em}.hmtc em:nth-child(2) i{margin-left:-.02em}.hmtc em{gap:0!important}.hmtc small{margin-right:18px}.hmtc i{margin-left:-.1em!important}</style>
 <script src="config.js"></script><script>
 /* ===== Photos chargées à part (images.js) =====
    Les photos pèsent ~12 Mo : elles ne sont plus dans index.html mais dans images.js, chargé en arrière-plan.
@@ -6821,7 +6838,8 @@ function pageHtmlX(c,i){
    Titre, météo du jour (dépliée), puis les 4 pôles du menu (mêmes droits, mêmes couleurs).
    Ambiance retenue : « Tuiles » (fond gris-bleu, un pôle = une tuile pleine à sa couleur). */
 COURSES.unshift({id:'home',n:'',title:'Accueil',vol:'Briefings FI',home:true});
-const HOME_V='b'; /* ambiance retenue : B · Tuiles (04/12/2026) */
+const HOME_V='b';
+const HOME_TV='b'; /* titre retenu : B · Cockpit (04/12/2026) */ /* ambiance retenue : B · Tuiles (04/12/2026) */
 const HOME_POLES={
  soc:{c:'#2FB37A',r:'Le socle à savoir avant de voler.'},
  les:{c:'#4A9DF0',r:'Chaque leçon existe en deux formats.'},
@@ -6840,7 +6858,11 @@ function accueilHtml(){
    const brief=g.items.find(it=>it.c.id==='bfg');body=`<div class="hmsteps">${steps}</div>${brief?`<div class="hmbs">${btn('data-c="bfg"','brief',brief.c.title)}</div>`:''}`}
   else body=`<div class="hmbs">${g.items.map(it=>btn(`data-c="${it.c.id}"`,NPRE[it.c.id],it.c.title)).join('')}</div>`;
   return `<section class="hmp hmp-${g.k}" style="--pc:${P.c}"><header>${nI(g.ic,'hmpi')}<div><h3>${e(g.t)}</h3><p>${e(P.r)}</p></div></header><div class="hmpb">${body}</div></section>`};
- return `<header class="hmhero"><div class="hmk">AXAILES · Briefings FI</div><h1>Préparer. Briefer. Voler.</h1><p>Pour les instructeurs et les élèves pilotes : tout le briefing, au même endroit.</p></header>
+ const g=typeof axGeste==='function'?`<svg class="hmsw" viewBox="-6 -50 150 125" aria-hidden="true">${axGeste(0,0,1,'#E2312F',9)}</svg>`:'';
+ const hero=HOME_TV==='b'?`<header class="hmhero hmh-b"><div class="hmk">AXAILES · Briefings FI</div><h1 class="hmtb" aria-label="Préparer. Briefer. Voler."><span>Préparer</span><i></i><span>Briefer</span><i></i><span>Voler</span></h1><div class="hmrw" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div><p>Pour les instructeurs et les élèves pilotes : tout le briefing, au même endroit.</p></header>`
+  :HOME_TV==='c'?`<header class="hmhero hmh-c"><div class="hmk">AXAILES · Briefings FI</div><h1 class="hmtc" aria-label="Préparer. Briefer. Voler."><em><small>01</small>Préparer<i>.</i></em><em><small>02</small>Briefer<i>.</i></em><em><small>03</small>Voler<i>.</i>${g}</em></h1><p>Pour les instructeurs et les élèves pilotes : tout le briefing, au même endroit.</p></header>`
+  :`<header class="hmhero"><div class="hmk">AXAILES · Briefings FI</div><h1 class="hmtag" aria-label="Préparer. Briefer. Voler."><em><b>Préparer</b><i>.</i></em><em><span>Briefer</span><i>.</i></em><em><b>Voler</b><i>.</i></em>${g}</h1><p>Pour les instructeurs et les élèves pilotes : tout le briefing, au même endroit.</p></header>`;
+ return `${hero}
  ${typeof wxBanner==='function'?wxBanner():''}
  <div class="hmgrid">${G.map(pole).join('')}</div>
  <p class="hmsrc">Sources : CPTM P-Mentor Ed. 3, puis AFM et QRH de l’avion, Training Programme et OM ; ENAC en complément. <span class="vt syn">À confirmer</span> = absent des documents.</p>`}
