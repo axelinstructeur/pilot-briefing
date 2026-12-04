@@ -1122,6 +1122,11 @@ body.role-eleve .instbanner{display:none}
 </style>
 <style>.pvzl{margin-bottom:12px;border-bottom:1px solid var(--line)}.pvpc>.s{font-size:13px;color:var(--muted);line-height:1.35}.pvpc .pvrw+.s{font-size:12px}</style>
 <style>.pvcb{position:relative;min-width:0}.pvcb input{width:100%;box-sizing:border-box}.pvcl{position:absolute;z-index:50;left:0;right:0;top:100%;margin:2px 0 0;padding:4px;list-style:none;background:#fff;color:#14213d;border:1px solid #c9d2e3;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);max-height:280px;overflow:auto;min-width:220px}.pvcl[hidden]{display:none}.pvcl li{padding:10px 12px;border-radius:8px;cursor:pointer;font-size:14px}.pvcl li b{color:#1f5fbf;margin-right:6px}.pvcl li[aria-selected=true]{background:#dbe7fb}</style>
+<style>.pvgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:start;margin-top:10px}.pvenr{grid-column:span 1}.pvchip{display:inline-flex;align-items:center;gap:4px;background:#dbe7fb;color:#14213d;border-radius:999px;padding:4px 10px;font-weight:700;font-size:13px;margin:0 6px 6px 0}.pvchip .pvx{border:0;background:none;cursor:pointer;font-size:13px;padding:0 2px}.pvbar .pvsum{display:block;margin-top:10px}</style>
+<style>.card.pvbar{display:block!important}.pvbar .pvac{margin-bottom:6px}.pvbar .pvx{background:none;border:0;cursor:pointer;color:inherit;font-size:13px}.pvgrid{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}</style>
+<style>.pvh3{margin:18px 0 8px;font-size:18px}.pvenc2{margin:10px 0}.pvenc2 h4{margin:0 0 8px}.pvenc2 h4 small{font-weight:500;color:var(--muted);margin-left:6px}.pvhrs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.pvhc{flex:1 0 74px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;background:var(--panel2,rgba(120,130,150,.08));border:1px solid var(--line)}.pvhc.on{border-color:#1F5FA8;background:rgba(31,95,168,.12)}.pvws{font-weight:900;font-size:18px}.pvws i{font-size:11px;margin-left:2px;font-style:normal}.pvhc small{font-size:11px;color:var(--muted);text-align:center}.pvhc .pvxw{font-weight:700;color:var(--ink)}.pvcl2{display:flex;flex-direction:column;align-items:center}.pvcp svg{width:100%;height:auto}</style>
+<style>.pvdk{background:#0f1b30;padding:10px;border-radius:12px;margin-bottom:8px}</style>
+<style>.pvcp svg{margin-bottom:10px;display:block}</style>
 <script src="config.js"></script><script>
 /* ===== Avions Mermoz Académy : valeurs AFM (EASA) + valeurs calculées ===== */
 const AC = {
@@ -5551,11 +5556,72 @@ function pvChoose(w,k){const v=dcv(),p=pvS();if(!DCT[k])return;
  else if(w==='mon'){if(p.mon.indexOf(k)<0&&k!==dcDep()&&p.mon.length<DCR_MAX)p.mon.push(k)}
  else if(w==='x'){if(k!==dcDep()&&k!==dcRet())v.x=k}
  dcvSave();pvSave();st.keepScroll=true;render()}
+/* ---- météo : carte, coupe de la route, encarts terrains ±2 h ---- */
+function pvDay(){const v=dcv();const n=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'});return v.d||n}
+function pvWin(){const v=dcv(),m=pvMetrics(),dur=Math.max(30,m.nav||60);let t=v.t;if(!t){const nd=new Date().toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit'});t=nd}
+ const s=(+t.slice(0,2))*60+(+t.slice(3,5)),a=Math.max(0,Math.floor((s-120)/60)),b=Math.min(23,Math.ceil((s+dur+120)/60));return {d:pvDay(),a,b,s,dur,mid:Math.round((s+dur/2)/60)}}
+function pvHrs(j,W){const H=j&&j.hourly;if(!H)return [];const o=[];for(let h=W.a;h<=W.b;h++){const i=H.time.indexOf(W.d+'T'+String(h).padStart(2,'0')+':00');if(i>=0)o.push({h,i})}return o}
+function pvWxFetch(L,hourly,cb){st.pvwx=st.pvwx||{};const key=L.join(',')+'|'+hourly.length;const c=st.pvwx[key];if(c&&(c.j||Date.now()-c.t<60000))return c.j;if(c&&c.busy)return null;
+ if(typeof fetch!=='function'||typeof wxGet!=='function'||typeof process!=='undefined'){return null}
+ st.pvwx[key]={busy:1,t:Date.now()};
+ const u='https://api.open-meteo.com/v1/forecast?latitude='+L.map(k=>dctLL(k)[0].toFixed(3)).join(',')+'&longitude='+L.map(k=>dctLL(k)[1].toFixed(3)).join(',')+'&hourly='+hourly+'&wind_speed_unit=kn&timezone=Europe%2FParis&forecast_days=2';
+ wxGet(u,10000).then(j=>{st.pvwx[key]={j:Array.isArray(j)?j:[j],t:Date.now()};pvPaint()}).catch(()=>{st.pvwx[key]={err:1,t:Date.now()};pvPaint()});return null}
+function pvWxGet(L,hourly){st.pvwx=st.pvwx||{};const key=L.join(',')+'|'+hourly.length,c=st.pvwx[key];return c||{}}
+const PVH1='wind_speed_10m,wind_direction_10m,wind_gusts_10m,cloud_cover_low,visibility,temperature_2m';
+function pvEncs(){const v=dcv(),p=pvS(),D=dcDep(),R=dcRet(),G=[];
+ G.push([D===R?'Départ et retour':'Départ',[D]]);v.r.forEach(k=>G.push(['En route',[k]]));if(R!==D)G.push(['Arrivée',[R]]);if(v.x)G.push(['Dégagement',[v.x]]);return G}
+function pvEncOne(k,lab,j,W){let rw=DCT[k]&&DCT[k].rw&&DCT[k].rw[0]?DCT[k].rw[0][0].split('/').map(x=>parseInt(x,10)):null;if(rw&&rw.some(isNaN))rw=null;
+ if(!j)return `<div class="card pvenc2"><h4>${lab} · ${k} <small>${e(DCT[k].n)}</small></h4><p class="muted">Prévision en cours de chargement…</p></div>`;
+ const H=j.hourly,hs=pvHrs(j,W);if(!hs.length)return `<div class="card pvenc2"><h4>${lab} · ${k}</h4><p class="muted">Prévision non disponible pour cette date (aujourd’hui et demain seulement).</p></div>`;
+ const cols=hs.map(o=>{const i=o.i,d=Math.round(H.wind_direction_10m[i]),sp=Math.round(H.wind_speed_10m[i]),g=Math.round(H.wind_gusts_10m[i]),cc=H.cloud_cover_low[i],vis=H.visibility[i],t=Math.round(H.temperature_2m[i]);
+  const f=rw?wxF(d,sp,g,{rw}):null,inW=o.h*60+60>=W.s&&o.h*60<=W.s+W.dur;
+  return `<div class="pvhc${inW?' on':''}"><b>${String(o.h).padStart(2,'0')} h</b><span class="pvar">${wxArrow(d,wxWc(g),26)}</span><span class="pvws" style="color:${wxWc(g)}">${sp}${g>sp+4?'<i>R'+g+'</i>':''}</span><span class="pvcl2">${wxCloud(cc,24)}<small>${wxCl(cc)}</small></span><small>${wxKm(vis)}</small><small>${t}°</small>${f?`<small class="pvxw">P${f.r} · ${f.hw>=0?'face':'arr.'} ${Math.abs(Math.round(f.hw))} · trav. ${Math.abs(Math.round(f.xw))}</small>`:''}</div>`}).join('');
+ return `<div class="card pvenc2"><h4>${lab} · ${k} <small>${e(DCT[k].n)} · ${DCT[k].alt} ft</small></h4><div class="pvhrs">${cols}</div></div>`}
+function pvEncarts(){const W=pvWin(),G=pvEncs(),codes=G.map(g=>g[1][0]).filter((k,i,a)=>a.indexOf(k)===i);
+ pvWxFetch(codes,PVH1);const c=pvWxGet(codes,PVH1),idx=k=>codes.indexOf(k);
+ const body=G.map(g=>pvEncOne(g[1][0],g[0],c.j?c.j[idx(g[1][0])]:null,W)).join('');
+ return `<h3 class="pvh3">Terrains : départ, en route, arrivée, dégagement</h3><p class="src">Fenêtre : décollage −2 h à fin de vol +2 h, soit ${String(W.a).padStart(2,'0')} h → ${String(W.b).padStart(2,'0')} h locales. Colonnes surlignées : pendant le vol. Vent en kt (R = rafales), vent de face / travers calculés sur la piste principale.</p>${c.err?'<p class="pvlost">Prévision indisponible (connexion ou service). Consulter Aéroweb et le METAR/TAF.</p>':''}${body}`}
+const PVL=[1000,975,950,925,900,850,800,700];
+function pvPtsAlong(n){const P=pvPts().map(x=>x.ll);const seg=[];let tot=0;for(let i=0;i<P.length-1;i++){const d=pvNM(P[i],P[i+1]);seg.push(d);tot+=d}
+ if(tot<1)return [{ll:P[0],d:0}];const o=[];for(let q=0;q<n;q++){let t=tot*q/(n-1),i=0;while(i<seg.length-1&&t>seg[i]){t-=seg[i];i++}const f=seg[i]?Math.min(1,t/seg[i]):0;o.push({ll:[P[i][0]+(P[i+1][0]-P[i][0])*f,P[i][1]+(P[i+1][1]-P[i][1])*f],d:tot*q/(n-1)})}return o}
+function pvCoupe(){const W=pvWin(),pts=pvPtsAlong(6),tot=pvNM?pts[pts.length-1].d:0;
+ const hourly=PVL.map(L=>['temperature_'+L+'hPa','wind_speed_'+L+'hPa','wind_direction_'+L+'hPa','cloud_cover_'+L+'hPa','geopotential_height_'+L+'hPa'].join(',')).join(',')+',wind_gusts_10m,precipitation';
+ const codes=pts.map((q,i)=>'p'+i);const key='coupe|'+pts.map(q=>q.ll.map(x=>x.toFixed(2)).join(':')).join('/')+'|'+W.d;st.pvwx=st.pvwx||{};let c=st.pvwx[key];
+ if(!c&&typeof wxGet==='function'&&typeof process==='undefined'){st.pvwx[key]=c={busy:1,t:Date.now()};
+  const u='https://api.open-meteo.com/v1/forecast?latitude='+pts.map(q=>q.ll[0].toFixed(3)).join(',')+'&longitude='+pts.map(q=>q.ll[1].toFixed(3)).join(',')+'&hourly='+hourly+'&wind_speed_unit=kn&timezone=Europe%2FParis&forecast_days=2';
+  wxGet(u,12000).then(j=>{st.pvwx[key]={j:Array.isArray(j)?j:[j],t:Date.now()};pvPaint()}).catch(()=>{st.pvwx[key]={err:1,t:Date.now()};pvPaint()})}
+ const hd='<h3 class="pvh3">Coupe de la route : nuages et vents</h3>';
+ if(!c||c.busy)return hd+'<div class="card"><p class="muted">Coupe en cours de chargement…</p></div>';
+ if(c.err||!c.j)return hd+'<div class="card"><p class="pvlost">Coupe indisponible (connexion ou service). Consulter la TEMSI et les cartes de vent sur Aéroweb.</p></div>';
+ const J=c.j,i0=J[0].hourly.time.indexOf(W.d+'T'+String(Math.min(23,W.mid)).padStart(2,'0')+':00');if(i0<0)return hd+'<div class="card"><p class="muted">Prévision non disponible pour cette date (aujourd’hui et demain seulement).</p></div>';
+ const ftm=3.28084,WD=620,HT=260,L0=48,T0=14,AM=6000,X=d=>L0+24+(tot?d/tot:0)*(WD-L0-80),Y=a=>T0+HT-(Math.max(0,Math.min(AM,a))/AM)*HT;
+ const info=J.map(j=>{const H=j.hourly,el=(j.elevation||0)*ftm,lv=PVL.map(L=>({L,g:H['geopotential_height_'+L+'hPa'][i0]*ftm,ws:H['wind_speed_'+L+'hPa'][i0],wd:H['wind_direction_'+L+'hPa'][i0],cc:H['cloud_cover_'+L+'hPa'][i0],t:H['temperature_'+L+'hPa'][i0]})).filter(x=>x.g!=null&&x.ws!=null).sort((a,b)=>a.g-b.g);return {el,lv,pr:H.precipitation[i0]}});
+ const at=(o,h)=>{const l=o.lv;if(!l.length)return null;if(h<=l[0].g)return l[0];for(let k=1;k<l.length;k++)if(h<=l[k].g){const a=l[k-1],b=l[k],f=(h-a.g)/(b.g-a.g||1),ux=(1-f)*a.ws*Math.sin(pvRad(a.wd))+f*b.ws*Math.sin(pvRad(b.wd)),uy=(1-f)*a.ws*Math.cos(pvRad(a.wd))+f*b.ws*Math.cos(pvRad(b.wd));return {ws:Math.hypot(ux,uy),wd:(Math.atan2(ux,uy)*180/Math.PI+360)%360,cc:Math.max(a.cc,b.cc),t:a.t+f*(b.t-a.t)}}return l[l.length-1]};
+ let g=`<rect width="${WD}" height="${HT+T0+34}" rx="12" fill="var(--panel)" stroke="var(--line)"/>`;
+ [0,1000,2000,3000,4000,5000].forEach(a=>{g+=`<line x1="${L0}" x2="${WD-10}" y1="${Y(a)}" y2="${Y(a)}" stroke="var(--line)" stroke-dasharray="3 4"/><text x="6" y="${Y(a)+4}" font-size="11" fill="var(--muted)">${a?a+' ft':'0'}</text>`});
+ let low=null;const lay=[];
+ info.forEach((o,k)=>{const j=J[k];const ll=wxLayers({hourly:j.hourly,elevation:j.elevation});const arr=ll[j.hourly.time[i0]]||[];arr.forEach(y=>{const b=y.b+o.el,t=Math.max(y.t,y.b+300)+o.el;lay.push({k,b,t,c:y.c});if(y.c>=62&&(low==null||b<low.b))low={b,k}})});
+ lay.forEach(y=>{const x=X(pts[y.k].d),w=Math.max(34,(WD-L0)/pts.length*.7),yy=Y(Math.min(AM,y.t)),hh=Math.max(6,Y(y.b)-yy),op=Math.min(.85,.25+y.c/130);g+=`<rect x="${x-w/2}" y="${yy}" width="${w}" height="${hh}" rx="8" fill="#9fb0c8" fill-opacity="${op}" stroke="#7d8fab"/><text x="${x}" y="${yy+11}" text-anchor="middle" font-size="10" font-weight="800" fill="${y.c>=62?'#a8271f':'#33415c'}">${wxCl(y.c)}</text><text x="${x}" y="${yy+hh+11}" text-anchor="middle" font-size="9" fill="var(--muted)">${Math.round(y.b/100)}–${Math.round(y.t/100)}</text>`});
+ g+=`<polygon points="${L0},${Y(0)} ${info.map((o,k)=>X(pts[k].d)+','+Y(o.el)).join(' ')} ${WD-10},${Y(0)}" fill="#6b8f4e" fill-opacity=".8" stroke="#4d6e36"/>`.replace(/^/,'');
+ const dv=[2000,3000,4000];
+ info.forEach((o,k)=>dv.forEach(h=>{const w=at(o,h);if(!w)return;const x=X(pts[k].d),y=Y(h);g+=`<g transform="translate(${x},${y}) rotate(${Math.round(w.wd)+180})"><line x1="0" y1="0" x2="0" y2="-14" stroke="#1d2b44" stroke-width="2"/><polygon points="0,-18 -4,-11 4,-11" fill="#1d2b44"/></g><text x="${x+8}" y="${y+14}" font-size="10" font-weight="800" fill="var(--ink)">${Math.round(w.ws)}</text>`}));
+ const lbl=(k)=>{const d=Math.round(pts[k].d);return k===0?dcDep():k===pts.length-1?dcRet():d+' NM'};
+ pts.forEach((q,k)=>{g+=`<text x="${X(q.d)}" y="${T0+HT+16}" text-anchor="middle" font-size="11" font-weight="800" fill="var(--ink)">${lbl(k)}</text><text x="${X(q.d)}" y="${T0+HT+29}" text-anchor="middle" font-size="10" fill="var(--muted)">${Math.round(q.d)} NM</text>`});
+ const brg=(()=>{const P=pvPts().map(x=>x.ll);let far=P[0],md=0;P.forEach(q=>{const d=pvNM(P[0],q);if(d>md){md=d;far=q}});return md>1?pvBrg(P[0],far):null})();
+ const rows=dv.map(h=>{let sx=0,sy=0;info.forEach(o=>{const w=at(o,h);if(w){sx+=w.ws*Math.sin(pvRad(w.wd));sy+=w.ws*Math.cos(pvRad(w.wd))}});const n=info.length,ws=Math.hypot(sx,sy)/n,wd=(Math.atan2(sx,sy)*180/Math.PI+360)%360;const hw=brg==null?null:ws*Math.cos(pvRad(wd-brg));
+  return `<tr><th>${h} ft</th><td>${Math.round(wd)}° ${Math.round(ws)} kt</td><td>${hw==null?'—':(hw>=0?'face ':'arrière ')+Math.abs(Math.round(hw))+' kt'}</td><td>${hw==null?'—':(hw>=0?'arrière ':'face ')+Math.abs(Math.round(hw))+' kt'}</td></tr>`}).join('');
+ const frz=(()=>{const o=info[0];const l=o.lv.filter(x=>x.t!=null);for(let k=1;k<l.length;k++)if(l[k-1].t>=0&&l[k].t<0){return Math.round((l[k-1].g+(l[k].g-l[k-1].g)*l[k-1].t/(l[k-1].t-l[k].t))/100)*100}return null})();
+ const rain=info.some(o=>o.pr>=0.2);
+ return hd+`<div class="card pvcp"><svg viewBox="0 0 ${WD} ${HT+T0+34}" class="pvmap" role="img" aria-label="Coupe verticale de la route : nuages et vents">${g}</svg><p><b>Plafond le plus bas :</b> ${low?'BKN/OVC '+Math.round(low.b/100)*100+' ft (altitude) vers '+Math.round(pts[low.k].d)+' NM':'aucune couche BKN/OVC sous 6 000 ft'}</p><p>${rain?'Précipitations possibles sur la route.':'Pas de précipitations prévues sur la route.'}${frz?' · Isotherme 0 °C vers '+frz+' ft.':''}</p>
+ <table class="pvtab"><thead><tr><th>Vent moyen</th><th>Direction / force</th><th>Aller</th><th>Retour</th></tr></thead><tbody>${rows}</tbody></table>
+ <p class="src">Prévision du modèle (Open-Meteo) à ${String(W.mid).padStart(2,'0')} h locales sur 6 points de la route, à partir des niveaux de pression : nuages en altitude (base–sommet en centaines de ft), flèches de vent à 2 000, 3 000 et 4 000 ft (kt). Niveaux de pression espacés : couches approximatives. <span class="vt syn">À confirmer</span> à recouper avec la TEMSI et les cartes de vent d’Aéroweb ; le dossier météo officiel fait foi.</p></div>`}
 function pvMeteo(){const p=pvS(),v=dcv(),mine=pvCodes().filter((k,i,a)=>a.indexOf(k)===i),mon=[dcDep()].concat(p.mon);pvEnsureMet(mine.concat(mon,v.x?[v.x]:[]));
- return `<div class="pvg2"><div class="card pvenc"><h3>🧑‍✈️ Où mon moniteur veut aller</h3>${pvTer(mon,'mon')}${p.mon.length<DCR_MAX?pvPick('mon'):''}</div>
+ return `<h3 class="pvh3">Carte du trajet</h3><div class="pvg2"><div class="card">${pvMap([])}<p class="src">Trajet tracé entre les terrains choisis.</p></div><div class="card"><div class="pvdk">${typeof wxTemsi==='function'?wxTemsi():''}</div><p class="src">La TEMSI se lit sur Aéroweb (connexion requise) : il n’existe pas de lien direct vers l’image. Elle donne la situation générale.</p></div></div>
+ ${pvCoupe()}
+ ${pvEncarts()}
+ <h3 class="pvh3">METAR actuels et terrains du moniteur</h3><div class="pvg2"><div class="card pvenc"><h3>🧑‍✈️ Où mon moniteur veut aller</h3>${pvTer(mon,'mon')}${p.mon.length<DCR_MAX?pvPick('mon'):''}</div>
  <div class="card pvenc"><h3>🙋 Où je voudrais aller</h3>${pvTer(mine,'r')}${v.r.length<DCR_MAX?pvPick('r'):''}</div></div>
  <p class="src">METAR : Iowa Environmental Mesonet / aviationweather.gov (NOAA), non officiels : confirmer sur Aéroweb et SOFIA-Briefing. Les couleurs sont un repère rapide (visibilité, plafond, rafales), pas une décision. <span class="vt syn">À confirmer</span> seuils du repère (5 km, 1500 ft, 8 km, 2500 ft).</p>
- ${typeof wxBanner==='function'?wxBanner():''}
  <details class="pvlearn"><summary>Rappel du cours : lire la météo du large au précis</summary>${prepTab('meteo')}</details>`}
 /* ---- zones (jeu de données de la carte ADS-B, eAIP) ---- */
 function pvInPoly(pt,r){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[0]>pt[0])!==(b[0]>pt[0])&&pt[1]<(b[1]-a[1])*(pt[0]-a[0])/(b[0]-a[0])+a[1])c=!c}return c}
@@ -5671,12 +5737,16 @@ function pvPerf(){const p=pvS(),v=dcv(),L=[[dcDep(),dcDep()===dcRet()?'Départ e
 function pvTab(k){return k==='meteo'?pvMeteo():k==='notam'?pvNotam():k==='route'?pvRoute():k==='mb'?pvMb():pvPerf()}
 function prepHtml(){const p=pvS(),v=dcv();st.pt=Math.max(0,Math.min(5,+st.pt||0));const i=st.pt;
  const bar=`<div class="card pvbar"><div class="pvac" role="group" aria-label="Choisir l’avion">${['pm','p2'].map(k=>`<button data-pva="${k}" aria-pressed="${k===p.a}">${CFA[k].n}</button>`).join('')}</div>
-  <div class="pvf"><span>Départ</span>${pvCombo('dep',dcDep(),'Départ')}</div><div class="pvf"><span>Retour</span>${pvCombo('ret',dcRet(),'Retour')}</div>
-  <label class="pvf"><span>Date</span><input type="date" id="pvd" value="${v.d}"></label><label class="pvf"><span>Heure de décollage (UTC)</span><input type="time" id="pvt" value="${pvUtc()}"></label>${v.t?`<span class="pvloc">= ${v.t} heure locale</span>`:''}<span class="pvsum">${pvCodes().join(' → ')}${v.x?' · dgt '+v.x:''}</span></div>`;
+  <div class="pvgrid"><div class="pvf"><span>Départ</span>${pvCombo('dep',dcDep(),'Départ')}</div>
+  <div class="pvf pvenr"><span>En route (jusqu’à ${DCR_MAX})</span>${v.r.map(k=>`<span class="pvchip">${k} <button type="button" class="pvx" data-pvrm="r:${k}" aria-label="Retirer ${k}">✕</button></span>`).join('')}${v.r.length<DCR_MAX?pvCombo('r','','+ Ajouter : A, LFM, Avignon…'):''}</div>
+  <div class="pvf"><span>Retour</span>${pvCombo('ret',dcRet(),'Retour')}</div>
+  <div class="pvf"><span>Dégagement</span>${pvCombo('x',v.x,'Aucun')}${v.x?`<button type="button" class="pvx" data-pvrm="x:${v.x}">✕ aucun</button>`:''}</div>
+  <label class="pvf"><span>Date</span><input type="date" id="pvd" value="${v.d}"></label><label class="pvf"><span>Heure de décollage (UTC)</span><input type="time" id="pvt" value="${pvUtc()}"></label></div>
+  ${v.t?`<span class="pvloc">= ${v.t} heure locale</span> `:''}<span class="pvsum">${pvCodes().join(' → ')}${v.x?' · dégagement '+v.x:''}</span></div>`;
  const tabs=PVT.map((t,n)=>`<button role="tab" data-pt="${n}" aria-selected="${n===i}">${n+1} · ${e(t[1])}</button>`).join('')+`<button role="tab" data-pt="5" aria-selected="${i===5}" class="pvmore">Compléments</button>`;
  let body;if(i===5){const q=PVQ.some(x=>x[0]===st.pq)?st.pq:'dossier';body=`<div class="pvqs">${PVQ.map(x=>`<button data-pq="${x[0]}" aria-pressed="${x[0]===q}">${e(x[1])}</button>`).join('')}</div><section class="page partie2 prep">${prepTab(q)}</section>`}
  else body=`${pvEleve()?`<div class="pvhint">${i+1} · ${e(PVT[i][2])}</div>`:''}<div id="pvbody">${pvTab(PVT[i][0])}</div>`;
- return `${bar}<nav class="steps pvsteps" role="tablist" aria-label="Étapes de la préparation du vol">${tabs}</nav>${body}<div class="nav2"><button data-pt="${i-1}" ${i?'':'disabled'}>← Précédent</button><button class="pri" data-pt="${i+1}" ${i<4?'':'disabled'}>Suivant →</button></div>`}
+ return `<nav class="steps pvsteps" role="tablist" aria-label="Étapes de la préparation du vol">${tabs}</nav>${bar}${body}<div class="nav2"><button data-pt="${i-1}" ${i?'':'disabled'}>← Précédent</button><button class="pri" data-pt="${i+1}" ${i<4?'':'disabled'}>Suivant →</button></div>`}
 /* ---- résumé pour le briefing ---- */
 function pvBriefBox(){const p=pvS(),v=dcv();if(!v.r.length&&!p.wp&&!pvUtc())return '';const m=pvMetrics(),f=pvFuel(),r=pvWbRes(),V=pvVerdict(),t=r&&r.pts?r.pts[0]:null;
  const L=[`<b>Avion</b> : ${e(CFA[p.a].n)} · <b>Date</b> ${dcvDate()}${pvUtc()?' · décollage '+pvUtc()+' UTC':''}`,`<b>Route</b> : ${pvCodes().join(' → ')}${v.x?' · dégagement '+v.x:''} · ${pvR(m.nm,0)} NM · ${m.nav} min sans vent · ${p.alt} ft · ${p.tas} kt`,
