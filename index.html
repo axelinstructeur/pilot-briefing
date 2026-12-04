@@ -1273,6 +1273,16 @@ body.menuopen .side .nav .ntool .nsub{display:block!important}
 .chpsel b{color:var(--gc)}
 @media(max-width:420px){.chpg .chgic{width:36px;height:36px;padding:7px}}</style>
 <style>.chpg{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.chpg button{padding:8px 10px;gap:9px}.chpg button span{min-width:0;overflow-wrap:anywhere}.chpg .chgic{width:38px;height:38px;padding:8px}</style>
+<style>/* Signaler une panne : choix de l'avion par type, avec silhouettes */
+.pntys{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:6px 0 10px}
+.pnty{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 8px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);cursor:pointer;min-height:110px}
+.pnty .chsil{height:48px;max-width:150px;object-fit:contain}.pnty b{font:800 15px var(--f-b)}.pnty small{color:var(--muted,#667085);font:600 12px var(--f-b)}
+.pnty.on{border:2px solid var(--sky);background:rgba(47,125,225,.08)}
+.pnimms{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-radius:12px;background:rgba(47,125,225,.07);margin-bottom:10px}
+.pnimms button{font:700 14px var(--f-b);border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer;min-height:40px}
+.pnimms button[aria-pressed=true]{background:var(--sky);color:#fff;border-color:var(--sky)}.pnimms .pnimo{border-style:dashed}
+.pnhid{display:none!important}.pnimv{display:flex;align-items:center;min-height:44px;font:800 17px var(--f-b)}.pnhint{margin:0 0 10px}</style>
+<style>.cmlkp{margin:6px 0 0}.cmlkp .cmlk{font-size:13px}</style>
 <script src="config.js"></script><script>
 /* ===== Photos chargées à part (images.js) =====
    Les photos pèsent ~12 Mo : elles ne sont plus dans index.html mais dans images.js, chargé en arrière-plan.
@@ -5690,9 +5700,11 @@ function cmRouteSvg(P,Z,xk){if(!CMAP.url||!P||!P.length)return '';
  const lb=(p,c)=>{const fs=13*u,tw=p.n.length*fs*.66+10*u;return `<rect x="${f(p.q[0]+10*u)}" y="${f(p.q[1]-24*u)}" width="${f(tw)}" height="${f(fs+8*u)}" rx="${f(4*u)}" fill="${c}"/><text x="${f(p.q[0]+15*u)}" y="${f(p.q[1]-11*u)}" font-size="${f(fs)}" font-weight="800" fill="#fff" font-family="Inter,system-ui,sans-serif">${e(p.n)}</text>`};
  const seen={};pts.forEach((p,i)=>{if(seen[p.n])return;seen[p.n]=1;g+=mk(p,col(i))});if(alt)g+=mk(alt,'#7A4A21');
  const seen2={};pts.forEach((p,i)=>{if(seen2[p.n])return;seen2[p.n]=1;g+=lb(p,col(i))});if(alt)g+=lb(alt,'#7A4A21');
+ g+=`<text x="${f(cx+w-6*u)}" y="${f(cy+h-6*u)}" text-anchor="end" font-size="${f(8*u)}" fill="#344054" font-family="Inter,system-ui,sans-serif" paint-order="stroke" stroke="#fff" stroke-width="${f(2.4*u)}">SIA 1:250 000 · © IGN · copie personnelle</text>`;
  return `<svg class="cmsvg" viewBox="${f(cx)} ${f(cy)} ${f(w)} ${f(h)}" role="img" aria-label="Trajet sur la carte SIA au 1:250 000">${g}</svg>`}
 /* Encadré d'import / légende sous la carte */
-function cmPanel(on){if(on)return `<p class="src cmsrc">Fond : ${e(CMAP.n)} · © IGN BD CARTO, SIA 2026 · copie personnelle, non diffusée · calage ±350 m : la carte papier fait foi. <button type="button" class="cmlk" data-cmx="forget">Retirer la carte de cet appareil</button></p>`;
+function cmLink(){const er=CMAP.err;CMAP.err='';return `<p class="cmlkp"><label class="cmlk">Télécharger sa carte personnelle<input type="file" accept="image/jpeg,image/*" data-cmf="1" hidden></label>${er?` <span class="cherr">${e(er)}</span>`:''}</p>`}
+function cmPanel(on){if(on)return cmLink();
  return `<div class="cmimp"><b>Fond de carte aéronautique (usage personnel)</b><span>Importez une fois sur chaque appareil le fichier <i>carte_SIA_250k_Marseille.jpg</i>. Il reste dans ce navigateur, il n’est jamais envoyé sur le site.</span>
  <label class="pvbtn cmbtn">${CMAP.st==='load'?'Import…':'Importer la carte SIA'}<input type="file" accept="image/jpeg,image/*" data-cmf="1" hidden></label>${CMAP.err?`<p class="cherr">${e(CMAP.err)}</p>`:''}</div>`}
 if(typeof document!=='undefined'&&document.addEventListener&&typeof process==='undefined'){
@@ -5738,8 +5750,9 @@ function tmRouteSvg(P,Z,xk){if(!P||!P.length)return '';
  const s1={};pq.forEach((p,i)=>{if(!s1[p.n]){s1[p.n]=1;g+=mk(p,col(i))}});if(aq)g+=mk(aq,'#7A4A21');
  const s2={};pq.forEach((p,i)=>{if(!s2[p.n]){s2[p.n]=1;g+=lb(p,col(i))}});if(aq)g+=lb(aq,'#7A4A21');
  const sc=z>=11?'≈ 1:250 000':z===10?'≈ 1:500 000':'≈ 1:1 000 000';
+ g+=`<text x="${f(cx+w-6*u)}" y="${f(cy+h-6*u)}" text-anchor="end" font-size="${f(8*u)}" fill="#344054" font-family="Inter,system-ui,sans-serif" paint-order="stroke" stroke="#fff" stroke-width="${f(2.4*u)}">© IGN · eAIP ${typeof AX_AIRAC!=='undefined'?AX_AIRAC:''} · ${sc}</text>`;
  return `<svg class="cmsvg" viewBox="${f(cx)} ${f(cy)} ${f(w)} ${f(h)}" role="img" aria-label="Trajet sur carte IGN avec espaces aériens">${g}</svg>
- <p class="src cmsrc">Échelle ${sc} · fond © IGN (SCAN Régional® / Plan IGN, Licence Ouverte Etalab 2.0) · espaces : eAIP AIRAC ${typeof AX_AIRAC!=='undefined'?AX_AIRAC:''} (CTR bleu épais, TMA bleu fin, zones R / D / P magenta) · ne remplace pas la carte VFR.${CMAP.err?` <span class="cherr">${e(CMAP.err)}</span>`:''}${CMAP.url?'':` <label class="cmlk">Carte SIA personnelle<input type="file" accept="image/jpeg,image/*" data-cmf="1" hidden></label>`}</p>`}
+ ${cmLink()}`}
 
 /* ===== Préparation du vol : page à 5 onglets (Météo, NOTAM + Zones, Route, Masse et centrage, Performances).
    Une seule saisie : le trajet, la date et l'heure sont ceux de la Data card (dcv), le carburant vient de carb.js, la masse de wb.js.
@@ -5856,7 +5869,7 @@ function pvCoupe(){const W=pvWin(),pts=pvPtsAlong(6),tot=pvNM?pts[pts.length-1].
  <table class="pvtab"><thead><tr><th>Vent moyen</th><th>Direction / force</th><th>Aller</th><th>Retour</th></tr></thead><tbody>${rows}</tbody></table>
  <p class="src">Prévision du modèle (Open-Meteo) à ${String(W.mid).padStart(2,'0')} h locales sur 6 points de la route, à partir des niveaux de pression : nuages en altitude (base–sommet en centaines de ft), flèches de vent à 2 000, 3 000 et 4 000 ft (kt). Niveaux de pression espacés : couches approximatives. <span class="vt syn">À confirmer</span> à recouper avec la TEMSI et les cartes de vent d’Aéroweb ; le dossier météo officiel fait foi.</p></div>`}
 function pvMeteo(){const p=pvS(),v=dcv(),mine=pvCodes().filter((k,i,a)=>a.indexOf(k)===i),mon=[dcDep()].concat(p.mon);pvEnsureMet(mine.concat(mon,v.x?[v.x]:[]));
- return `<h3 class="pvh3">Carte du trajet</h3><div class="pvg2"><div class="card">${pvMap([])}<p class="src">Trajet tracé entre les terrains choisis.</p></div><div class="card"><div class="pvdk">${typeof wxTemsi==='function'?wxTemsi():''}</div><p class="src">La TEMSI se lit sur Aéroweb (connexion requise) : il n’existe pas de lien direct vers l’image. Elle donne la situation générale.</p></div></div>
+ return `<h3 class="pvh3">Carte du trajet</h3><div class="pvg2"><div class="card">${pvMap([])}</div><div class="card"><div class="pvdk">${typeof wxTemsi==='function'?wxTemsi():''}</div><p class="src">La TEMSI se lit sur Aéroweb (connexion requise) : il n’existe pas de lien direct vers l’image. Elle donne la situation générale.</p></div></div>
  ${pvCoupe()}
  ${pvEncarts()}
  <h3 class="pvh3">METAR actuels et terrains du moniteur</h3><div class="pvg2"><div class="card pvenc"><h3>🧑‍✈️ Où mon moniteur veut aller</h3>${pvTer(mon,'mon')}${p.mon.length<DCR_MAX?pvPick('mon'):''}</div>
@@ -5883,7 +5896,7 @@ function pvVerdict(){const v=dcv(),T=dcnText();if(!T)return {k:'na',t:'Non véri
 function pvNotam(){if(typeof dcnEnsure==='function'&&typeof document!=='undefined'&&document.getElementById)dcnEnsure(0);const V=pvVerdict(),Z=pvZones(),lib={na:'#5B6B85',ko:'#D0312D',am:'#C98A1B',ok:'#1F7A4D'};
  const zl=Z.length?`<ul class="pvzl">${Z.map(z=>`<li><b>${e(z.n)}</b> <span>${e(z.lt||'SFC')} → ${e(z.ht||'?')} · ${e(z.h||'horaires : voir NOTAM')}</span><small>${e(z.a||'')}</small></li>`).join('')}</ul>`:'<p class="muted">Aucune zone de la base de l’application sur la route.</p>';
  return `<div class="card pvver" style="border-color:${lib[V.k]}"><div class="pvvt" style="color:${lib[V.k]}">➜ ${e(V.t)}</div><div class="s">${e(V.s)}</div></div>
- <div class="pvg2"><div class="card"><h3>Zones sur ma route</h3>${pvMap(Z)}<p class="src">Zones rouges : celles que la route touche ou frôle (à moins de 2 NM). Source : eAIP, AIRAC ${typeof AX_AIRAC!=='undefined'?AX_AIRAC:'?'} (SIA, Licence Ouverte Etalab 2.0).</p></div>
+ <div class="pvg2"><div class="card"><h3>Zones sur ma route</h3>${pvMap(Z)}</div>
  <div class="card"><h3>Zones à vérifier</h3>${zl}<p class="src"><span class="vt syn">À confirmer</span> L’application ne reçoit pas l’activité des zones AZBA, R, D ni les SUP AIP : elle n’affiche donc pas d’état « active ». Vérifier sur SOFIA-Briefing (SUP AIP) et sur le site du SIA (cartes AZBA).</p><div class="plinks">${prepLink('sofia')}${prepLink('sia')}</div></div></div>
  <div class="card pvnotam"><h3>NOTAM des terrains du trajet</h3>${dcnForm()}</div>
  <p class="src pvdisc">NOTAM et météo : créneau du vol ±2 h.</p>
@@ -7138,7 +7151,12 @@ const PN_SYS=[['moteur','Moteur','<path d="M4 9h3l2-2h6l2 2h3v7h-3l-2 2H9l-2-2H4
 const PN_GRAV=[['rouge','Avion arrêté','Je ne repars pas avec cet avion.'],['ambre','À vérifier','Avant le prochain vol.'],['bleu','Pour information','Rien d’urgent, à noter.']];
 const PN_PHASE=['Visite pré-vol','Mise en route / roulage','Décollage','En vol','Atterrissage','Après le vol'];
 const PN_BASES=['Tours','Nîmes','Orly-Rungis'];
-const PN_TYPES=['P-Mentor','P-2010','CAP 10B','Autre'];
+const PN_TYPES=['P-Mentor','P-2010','P2006T','DA42','CAP 10B','Autre'];
+/* Choix de l'avion en cartes illustrées, par type (même idée que le Chat fuel) */
+const PN_TG=[['pm','P-Mentor',/mentor/i,'P-Mentor'],['p2','P2010',/2010/,'P-2010'],['p26','P2006T',/2006/,'P2006T'],['da','DA42',/da\s*-?\s*42|diamond/i,'DA42'],['cap','CAP 10',/cap\s*10/i,'CAP 10B']];
+function pnTg(t){const g=PN_TG.find(x=>x[2].test(String(t||'')));return g?g[0]:'ot'}
+function pnTyNorm(t){const g=PN_TG.find(x=>x[2].test(String(t||'')));return g?g[3]:(PN_TYPES.includes(t)?t:'Autre')}
+function pnSil(k){if(typeof chSilOf==='function')return chSilOf(k==='cap'?'ot':k);return ''}
 let PN={sys:'',grav:'',phase:'',rep:'',photos:[],fleet:null,list:null,sending:false,done:null,err:''};
 const pnIc=(d,c)=>`<svg class="${c||'pnic'}" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 function pnCanSee(){return typeof authCan==='function'?authCan('panne'):window.MFI_ROLE!=='eleve'}
@@ -7159,9 +7177,11 @@ function pnPage(){
  return `<div class="pnwrap">
  ${PN.demo?`<div class="pnwarn"><span class="vt syn">Mode démonstration</span> Le script Google n’a pas encore l’outil « Pannes » : le formulaire fonctionne, mais rien n’est envoyé.</div>`:''}
  <div class="pncrm top">Cet outil prévient la mécanique. Il ne remplace pas l’inscription au <b>compte rendu matériel</b> de l’avion par le commandant de bord.</div>
- <section class="pnstep"><h4><i>1</i>Quel avion ?</h4><div class="pnrow">
-  <label class="pnf"><span>Immatriculation</span><select id="pn-immsel">${opt}</select>${other?`<input id="pn-immat" placeholder="F-XXXX" autocomplete="off" value="${e(inFl?'':cur)}" style="margin-top:6px">`:`<input id="pn-immat" type="hidden" value="${e(cur)}">`}</label>
-  <label class="pnf"><span>Type${fx&&fx.type!=='Autre'?` <small class="pnauto">${LX('· rempli d’après la flotte','· filled from the fleet list')}</small>`:''}</span><select id="pn-type">${PN_TYPES.map(t=>`<option value="${t}"${(PN.type||(st.a==='pm'?'P-Mentor':'P-2010'))===t?' selected':''}>${t==='Autre'?LX('Autre','Other'):t}</option>`).join('')}</select></label>
+ <section class="pnstep"><h4><i>1</i>Quel avion ?</h4>${(()=>{const tg=PN.tg||(cur&&inFl?pnTg((fl.find(f=>f.immat===cur)||{}).type):'');const G=PN_TG.map(g=>({k:g[0],t:g[1],L:fl.filter(f=>pnTg(f.type)===g[0])}));
+  return `<div class="pntys">${G.map(g=>`<button type="button" class="pnty${tg===g.k?' on':''}" data-pntg="${g.k}" aria-pressed="${tg===g.k}">${pnSil(g.k)}<b>${g.t}</b><small>${g.L.length} avion${g.L.length>1?'s':''}</small></button>`).join('')}</div>
+  ${tg?`<div class="pnimms">${(G.find(g=>g.k===tg)||{L:[]}).L.map(f=>`<button type="button" data-pnim="${e(f.immat)}" aria-pressed="${f.immat===cur&&!other}">${e(f.immat)}</button>`).join('')||'<span class="muted">Aucun avion de ce type dans la flotte.</span>'}<button type="button" class="pnimo" data-pnim="*" aria-pressed="${!!other}">${LX('Autre immatriculation…','Other registration…')}</button></div>`:`<p class="muted pnhint">Touchez le type d’avion, puis son immatriculation.</p>`}`})()}<div class="pnrow">
+  <label class="pnf"><span>Immatriculation</span><select id="pn-immsel" class="pnhid">${opt}</select>${!other?`<b class="pnimv">${cur?e(cur):'—'}</b>`:''}${other?`<input id="pn-immat" placeholder="F-XXXX" autocomplete="off" value="${e(inFl?'':cur)}" style="margin-top:6px">`:`<input id="pn-immat" type="hidden" value="${e(cur)}">`}</label>
+  <label class="pnf"><span>Type${fx&&fx.type!=='Autre'?` <small class="pnauto">${LX('· rempli d’après la flotte','· filled from the fleet list')}</small>`:''}</span><select id="pn-type">${PN_TYPES.map(t=>`<option value="${t}"${pnTyNorm(PN.type||(st.a==='pm'?'P-Mentor':'P-2010'))===t?' selected':''}>${t==='Autre'?LX('Autre','Other'):t}</option>`).join('')}</select></label>
   <label class="pnf"><span>Base</span><select id="pn-base">${PN_BASES.map(b=>`<option${(PN.base||pnBase()||'Nîmes')===b?' selected':''}>${b}</option>`).join('')}</select></label></div></section>
  <section class="pnstep"><h4><i>2</i>Qu’est-ce qui est touché ?</h4><div class="pnsys">${PN_SYS.map(s=>`<button data-pnsys="${s[0]}" aria-pressed="${PN.sys===s[0]}">${pnIc(s[2])}<span>${s[1]}</span></button>`).join('')}</div></section>
  <section class="pnstep"><h4><i>3</i>Gravité</h4><div class="pngrav">${PN_GRAV.map(g=>`<button class="g-${g[0]}" data-pngrav="${g[0]}" aria-pressed="${PN.grav===g[0]}"><b>${g[1]}</b><span>${g[2]}</span></button>`).join('')}</div></section>
@@ -7202,10 +7222,15 @@ if(typeof document!=='undefined'&&document.addEventListener){
   else if(b.dataset.pndel!=null)PN.photos.splice(+b.dataset.pndel,1);else if(b.dataset.pn==='send'){pnSend();return}else if(b.dataset.pn==='new'){PN.done=null}
   const sc=$('#main').scrollTop;render();$('#main').scrollTop=sc});
  document.addEventListener('change',ev=>{if(ev.target.id!=='pn-immsel')return;pnSave();const v=ev.target.value;
-  if(v==='*'){PN.other=true;PN.immat=''}else{PN.other=false;PN.immat=v;const f=typeof mzFind==='function'?mzFind(v,PN.fleet):null;if(f){if(f.type)PN.type=f.type;if(f.base&&PN_BASES.includes(f.base))PN.base=f.base}}
+  if(v==='*'){PN.other=true;PN.immat=''}else{PN.other=false;PN.immat=v;const f=typeof mzFind==='function'?mzFind(v,PN.fleet):null;if(f){if(f.type)PN.type=pnTyNorm(f.type);if(f.base&&PN_BASES.includes(f.base))PN.base=f.base}}
   const sc=$('#main').scrollTop;render();$('#main').scrollTop=sc;if(v==='*'){const i=document.getElementById('pn-immat');i&&i.focus()}});
  document.addEventListener('change',async ev=>{if(ev.target.id!=='pn-file')return;pnSave();const fs=[...ev.target.files].slice(0,4-PN.photos.length);for(const f of fs){const d=await pnShrink(f);if(d)PN.photos.push(d)}const sc=$('#main').scrollTop;render();$('#main').scrollTop=sc});
 }
+
+document.addEventListener('click',ev=>{const T=ev.target.closest&&ev.target.closest('[data-pntg],[data-pnim]');if(!T||!T.closest('.pnwrap'))return;ev.preventDefault();if(typeof pnSave==='function')pnSave();
+ if(T.dataset.pntg){PN.tg=PN.tg===T.dataset.pntg?'':T.dataset.pntg;const g=PN_TG.find(x=>x[0]===PN.tg);if(g)PN.type=g[3]}
+ else{const v=T.dataset.pnim;if(v==='*'){PN.other=true;PN.immat=''}else{PN.other=false;PN.immat=v;const f=typeof mzFind==='function'?mzFind(v,PN.fleet):null;if(f){if(f.type)PN.type=pnTyNorm(f.type);if(f.base&&PN_BASES.includes(f.base))PN.base=f.base}}}
+ const sc=$('#main').scrollTop;render();$('#main').scrollTop=sc;if(T.dataset.pnim==='*'){const i=document.getElementById('pn-immat');i&&i.focus()}});
 
 /* ===== Outils : Chat fuel et Boîte à idées =====
    Serveur : Code.gs, actions fuel_list / fuel_post, idee_list / idee_get / idee_new / idee_msg / idee_status, notif.
