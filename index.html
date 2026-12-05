@@ -1431,8 +1431,13 @@ html.dark .qtsil,[data-theme=dark] .qtsil{filter:drop-shadow(0 0 1px rgba(255,25
 @media (prefers-reduced-motion: reduce){.qvgo{animation:none}}
 .qvl{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-direction:column;gap:10px}.qvl>li{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}.qvh{display:flex;flex-direction:column}.qvh small{color:var(--muted);font-size:12px}.qvl ul{margin:6px 0 8px;padding-left:18px;font-size:13.5px}.qvl ul em{color:var(--ok);font-style:normal;font-weight:700}.qvl .pri{padding:8px 14px}
 .tb.qvflash{outline:3px solid #2F7DE1;outline-offset:3px;transition:outline-color .4s}
+#qvbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:9000;display:flex;align-items:center;gap:10px;background:#101828;color:#fff;border-radius:16px;padding:8px 8px 8px 8px;box-shadow:0 10px 30px rgba(16,24,40,.35);width:min(680px,calc(100% - 20px))}
+#qvbar span{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}#qvbar span b{font:800 14px var(--f-b)}#qvbar span small{font-size:12px;color:#B9C4D6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#qvbar button{border:0;border-radius:12px;padding:11px 14px;font:700 14px var(--f-b);cursor:pointer;background:#25324A;color:#fff;min-height:44px;white-space:nowrap}#qvbar button.go{background:#2A72D4}#qvbar button.x{background:transparent;color:#B9C4D6;padding:8px 10px}
+@media(max-width:480px){#qvbar{gap:6px;padding:6px}#qvbar button{padding:10px}#qvbar span small{display:none}}
+@media print{#qvbar{display:none}}
 </style>
-<script src="config.js"></script><script>window.AX_BUILD="05/12/2026 · 13 h 51";</script><script>
+<script src="config.js"></script><script>window.AX_BUILD="05/12/2026 · 14 h 04";</script><script>
 /* ===== Mémoire de l'appareil (revue de code, 8A) =====
    Toutes les clés commencent par « axailes. ». Numéro de version : axailes.v. Au premier lancement de cette version,
    les anciennes clés (mfi…, axl_…, axwxo) sont recopiées sous leur nouveau nom puis effacées : rien n'est perdu.
@@ -3473,8 +3478,16 @@ function qvFind(t,i){const q=QZ[t].q[i],th=QZ[t].t,R0=qvRule(q[0],th);if(R0)retu
 function qvList(){const G=[];QT.ids.forEach(([t,i],k)=>{const q=QZ[t].q[i];if(QT.ans[k]===q[2])return;const f=qvFind(t,i),key=(f.c||'p'+f.p)+'|'+(f.id||'')+'|'+(f.sa||'');let g=G.find(x=>x.key===key);if(!g){g={key,f,q:[]};G.push(g)}g.q.push([q[0],q[1][q[2]]])});return G.sort((a,b)=>b.q.length-a.q.length)}
 function qvHtml(){const G=qvList();if(!G.length)return '';
  return `<div class="qvbox"><button type="button" class="qvgo${QT.rev?' open':''}" data-qtx="rev" aria-expanded="${!!QT.rev}">📚 Je te propose de réviser ces cours <span>${G.length} passage${G.length>1?'s':''} pour ${G.reduce((a,g)=>a+g.q.length,0)} question${G.reduce((a,g)=>a+g.q.length,0)>1?'s':''} ratée${G.reduce((a,g)=>a+g.q.length,0)>1?'s':''}</span></button>
- ${QT.rev?`<ol class="qvl">${G.map((g,n)=>`<li><div class="qvh"><b>${e(g.f.t)}</b><small>${e(g.f.lab)}${g.f.sa?' · '+({pm:'P-Mentor',p2:'P2010',p6:'P2006T'})[g.f.sa]:''} · ${g.q.length} question${g.q.length>1?'s':''}</small></div><ul>${g.q.map(x=>`<li>${e(x[0])} <em>→ ${e(x[1])}</em></li>`).join('')}</ul><button type="button" class="pri" data-qv="${n}">Ouvrir ›</button></li>`).join('')}</ol><p class="qtwk">Choix fait par l’application à partir des mots de la question : si le passage ne convient pas, le thème reste le bon point de départ.</p>`:''}</div>`}
-function qvOpen(n){const g=qvList()[n];if(!g)return;const f=g.f;
+ ${QT.rev?`<ol class="qvl">${G.map((g,n)=>`<li><div class="qvh"><b>${e(g.f.t)}</b><small>${e(g.f.lab)}${g.f.sa?' · '+({pm:'P-Mentor',p2:'P2010',p6:'P2006T'})[g.f.sa]:''} · ${g.q.length} question${g.q.length>1?'s':''}</small></div><ul>${g.q.map(x=>`<li>${e(x[0])} <em>→ ${e(x[1])}</em></li>`).join('')}</ul><button type="button" class="pri" data-qv="${n}">${QV.seen[n]?'✓ Revu · rouvrir ›':'Ouvrir ›'}</button></li>`).join('')}</ol><p class="qtwk">Choix fait par l’application à partir des mots de la question : si le passage ne convient pas, le thème reste le bon point de départ.</p>`:''}</div>`}
+/* barre de navigation de la révision : retour au quiz, passage suivant */
+const QV={n:-1,seen:{}};
+function qvBar(){let d=document.getElementById('qvbar');const G=QT.done?qvList():[];if(QV.n<0||!G.length){if(d)d.remove();return}
+ if(!d){d=document.createElement('div');d.id='qvbar';d.setAttribute('role','navigation');d.setAttribute('aria-label','Révision du quiz');document.body.appendChild(d)}
+ const n=QV.n,last=n>=G.length-1;
+ d.innerHTML=`<button type="button" data-qvb="back">← Retour au quiz</button><span><b>Passage ${n+1} / ${G.length}</b><small>${e(G[n].f.t)}</small></span>${last?`<button type="button" data-qvb="back" class="go">✓ Terminé</button>`:`<button type="button" data-qvb="next" class="go">Suivant ›</button>`}<button type="button" data-qvb="x" class="x" aria-label="Fermer la barre">✕</button>`}
+function qvBack(){QV.n=-1;qvBar();st.c='c00';st.p=6;st.qt='T';QT.rev=true;render();setTimeout(()=>{const x=document.querySelector('.qvbox'),m=document.getElementById('main');if(x&&m)m.scrollTop+=x.getBoundingClientRect().top-m.getBoundingClientRect().top-70},60)}
+if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-qvb]');if(!b)return;const a=b.dataset.qvb;if(a==='back')qvBack();else if(a==='next')qvOpen(QV.n+1);else{QV.n=-1;qvBar()}});
+function qvOpen(n){const g=qvList()[n];if(!g)return;const f=g.f;QV.n=n;QV.seen[n]=1;setTimeout(qvBar,0);
  if(f.c){st.c=f.c;st.p=0;render();const m=document.getElementById('main');if(m)m.scrollTop=0;return}
  st.c='c00';st.p=f.p;if(f.sa)st.sa=f.sa;render();setTimeout(()=>{const el=f.id&&document.getElementById(f.id),m=document.getElementById('main');if(el){el.scrollIntoView({block:'start',behavior:'smooth'});el.classList.add('qvflash');setTimeout(()=>el.classList.remove('qvflash'),2600)}else if(m)m.scrollTop=0},80)}
 function qtPick(){return `<div class="qtpick"><p><b>Sur quel avion volez-vous ?</b> Les questions « avion » du test viendront de celui-ci ; les autres matières sont communes.</p><div class="qtpk">${['pm','p2'].map(a=>`<button type="button" data-qtac="${a}" class="${QT.ac===a?'on':''}" aria-pressed="${QT.ac===a}">${qtSil(a)}<b>${QT_AC[a]}</b></button>`).join('')}</div></div>`}
@@ -3524,7 +3537,7 @@ document.addEventListener('click',ev=>{
  if(b.dataset.qta){const [k,j]=b.dataset.qta.split(':').map(Number);if(QT.done)return;QT.ans[k]=j;const box=b.closest('.qz');box.querySelectorAll('.qo button').forEach((x,m)=>{x.className=m===j?'sel':'';x.setAttribute('aria-pressed',m===j)});const n=document.getElementById('qtn');if(n)n.textContent=Object.keys(QT.ans).length+' / '+QT.ids.length;return}
  if(b.dataset.qv!==undefined){qvOpen(+b.dataset.qv);return}
  if(b.dataset.qtx==='rev'){QT.rev=!QT.rev;const bx=b.closest('.qvbox');if(bx)bx.outerHTML=qvHtml();return}
- if(b.dataset.qtx){const x=b.dataset.qtx;if(x==='end'){qtFinish();return}QT.rev=false;if(x==='same'){QT.ans={};QT.done=false}else qtNew();render();const m=document.getElementById('main'),f=document.querySelector('.qzt');if(m&&f)m.scrollTop=Math.max(0,f.getBoundingClientRect().top-m.getBoundingClientRect().top+m.scrollTop-80);return}
+ if(b.dataset.qtx){const x=b.dataset.qtx;if(x==='end'){qtFinish();return}QT.rev=false;QV.seen={};QV.n=-1;qvBar();if(x==='same'){QT.ans={};QT.done=false}else qtNew();render();const m=document.getElementById('main'),f=document.querySelector('.qzt');if(m&&f)m.scrollTop=Math.max(0,f.getBoundingClientRect().top-m.getBoundingClientRect().top+m.scrollTop-80);return}
  if(b.dataset.qr!==undefined){const t=+b.dataset.qr;QZ[t].q.forEach((q,i)=>delete QS[t+'-'+i]);render();return}
  if(b.dataset.qz){const [t,i,j]=b.dataset.qz.split(':').map(Number);QS[t+'-'+i]=j;const box=b.closest('.qz'),q=QZ[t].q[i];
   box.querySelectorAll('.qo button').forEach((x,k)=>{x.disabled=true;x.className=k===q[2]?'good':k===j?'bad':'dim'});
