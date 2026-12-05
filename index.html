@@ -1423,8 +1423,11 @@ body.hmpage .mark{background:#D5DFEC!important;border-top-color:rgba(16,24,40,.0
 .qhreset{border:1px solid var(--must);color:var(--must);background:transparent;border-radius:12px;padding:12px;font:700 14px var(--f-b);cursor:pointer;flex:1 1 220px}.qhempty{background:var(--panel);border:1px dashed var(--line);border-radius:14px;padding:18px;text-align:center}
 button.lnk{background:none;border:0;padding:0;color:#2F7DE1;font:700 14px var(--f-b);cursor:pointer;text-decoration:underline}
 @media(max-width:600px){.qhrow{grid-template-columns:1fr 44px 18px;grid-template-areas:"m b t" "bar bar bar" "go go go"}.qhrow .qhm{grid-area:m}.qhrow i{grid-area:bar}.qhrow b{grid-area:b}.qhrow .qhtr{grid-area:t}.qhrow .qhgo{grid-area:go}.qhrow{border-bottom:1px solid var(--line);padding-bottom:8px}}
+.qtpick{margin:8px 0 12px}.qtpick p{margin:0 0 8px;font-size:14.5px}.qtpk{display:flex;gap:12px;flex-wrap:wrap}.qtpk button{display:flex;align-items:center;gap:12px;min-height:72px;padding:8px 20px 8px 12px;border:2px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);cursor:pointer;font:700 16px var(--f-b);flex:1 1 220px}.qtpk button.on{border-color:#2F7DE1;background:linear-gradient(160deg,#EAF2FD,#F6FAFF);color:#14223a}.qtsil{height:44px;width:auto;max-width:130px;object-fit:contain}
+.qttabw{display:inline-flex!important;align-items:center;gap:10px}.qttabac{display:inline-flex;align-items:center;gap:6px;padding-left:10px;border-left:1px solid rgba(255,255,255,.35);font-weight:700}.qttabac .qtsil{height:22px;max-width:62px}
+html.dark .qtsil,[data-theme=dark] .qtsil{filter:drop-shadow(0 0 1px rgba(255,255,255,.7))}
 </style>
-<script src="config.js"></script><script>window.AX_BUILD="05/12/2026 · 12 h 23";</script><script>
+<script src="config.js"></script><script>window.AX_BUILD="05/12/2026 · 13 h 17";</script><script>
 /* ===== Mémoire de l'appareil (revue de code, 8A) =====
    Toutes les clés commencent par « axailes. ». Numéro de version : axailes.v. Au premier lancement de cette version,
    les anciennes clés (mfi…, axl_…, axwxo) sont recopiées sous leur nouveau nom puis effacées : rien n'est perdu.
@@ -3382,12 +3385,16 @@ const QZ=[
 const QS={};
 function qzScore(t){let ok=0,n=0;QZ[t].q.forEach((q,i)=>{const c=QS[t+'-'+i];if(c!==undefined){n++;if(c===q[2])ok++}});return [ok,n,QZ[t].q.length]}
 /* ---- Test général : 20 questions tirées dans toutes les matières, note sur 20, réussi à 15/20 (75 %) ---- */
-const QT_QUOTA=[['Connaissances VFR',3,'Réglementation VFR'],['P-Mentor',2,'Avions'],['P2010',2,'Avions'],['Terrains',3,'Terrains'],['Minima et règles de l’école',3,'Minima de l’école'],['Météo et vent',4,'Météo'],['Radio et signaux',3,'Radio']];
-const QT={ids:null,ans:{},done:false};
+const QT_QUOTA=[['Connaissances VFR',3,'Réglementation VFR'],['P-Mentor',4,'Avion P-Mentor','pm'],['P2010',4,'Avion P2010','p2'],['Terrains',3,'Terrains'],['Minima et règles de l’école',3,'Minima de l’école'],['Météo et vent',4,'Météo'],['Radio et signaux',3,'Radio']];
+const QT_AC={pm:'P-Mentor',p2:'P2010'};
+const QT={ids:null,ans:{},done:false,ac:(()=>{try{const v=localStorage.getItem('axailes.quiz.avion');return v==='pm'||v==='p2'?v:null}catch(_){return null}})()};
+function qtSetAc(a){if(a!=='pm'&&a!=='p2')return;const ch=QT.ac!==a;if(ch&&QT.ids&&!QT.done&&Object.keys(QT.ans).length&&!confirm('Changer d’avion lance un nouveau test. Continuer ?'))return false;QT.ac=a;try{localStorage.setItem('axailes.quiz.avion',a)}catch(_){}if(ch||!QT.ids)qtNew();return true}
+const qtSil=a=>typeof SIL!=='undefined'&&SIL[a+'_side']?`<img src="${SIL[a+'_side'].u}" alt="" class="qtsil">`:'';
 const qtMat=t=>{const z=QZ[t]&&QZ[t].t,r=QT_QUOTA.find(x=>x[0]===z);return r?r[2]:z};
 function qtMix(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function qtNew(){const out=[];QT_QUOTA.forEach(([nm,n])=>{const t=QZ.findIndex(z=>z.t===nm);if(t<0)return;qtMix(QZ[t].q.map((q,i)=>i)).slice(0,n).forEach(i=>out.push([t,i]))});
- while(out.length<20){const t=Math.floor(Math.random()*QZ.length),i=Math.floor(Math.random()*QZ[t].q.length);if(!out.some(x=>x[0]===t&&x[1]===i))out.push([t,i])}
+function qtNew(){const out=[];QT_QUOTA.forEach(([nm,n,mt,ac])=>{if(ac&&ac!==QT.ac)return;const t=QZ.findIndex(z=>z.t===nm);if(t<0)return;qtMix(QZ[t].q.map((q,i)=>i)).slice(0,n).forEach(i=>out.push([t,i]))});
+ const okT=t=>{const r=QT_QUOTA.find(x=>x[0]===QZ[t].t);return r?(!r[3]||r[3]===QT.ac):false};
+ while(out.length<20){const t=Math.floor(Math.random()*QZ.length);if(!okT(t))continue;const i=Math.floor(Math.random()*QZ[t].q.length);if(!out.some(x=>x[0]===t&&x[1]===i))out.push([t,i])}
  QT.ids=qtMix(out).slice(0,20);QT.ans={};QT.done=false}
 function qtHist(){try{return JSON.parse(localStorage.getItem('axailes.quiz')||'[]')}catch(_){return []}}
 function qtSave(r){try{const a=typeof authGet==='function'&&authGet();if(a&&a.email)r.em=String(a.email).toLowerCase();r.sent=false;const h=qtHist();h.unshift(r);localStorage.setItem('axailes.quiz',JSON.stringify(h.slice(0,50)))}catch(_){}if(qhLogged())qhSync(false)}
@@ -3396,7 +3403,7 @@ const QH={list:null,load:false,err:'',srv:false,old:false,nom:'',me:''};
 const qhLogged=()=>!!(typeof window!=='undefined'&&window.MFI_API&&typeof authGet==='function'&&authGet()&&authGet().token);
 async function qhApi(b){const j=await authCall(Object.assign({token:authGet().token},b),25000);if(!j.ok)throw new Error(j.error||'Refusé');return j}
 async function qhSync(paint){if(!qhLogged()){QH.srv=false;QH.list=null;if(paint)qhPaint();return}QH.load=true;const me=String(authGet().email||'').toLowerCase();
- try{const H=qtHist(),un=H.filter(h=>!h.sent&&(!h.em||h.em===me));const j=await qhApi(un.length?{action:'quiz_save',items:un.map(h=>({d:h.d,ok:h.ok,tot:h.tot,par:h.par}))}:{action:'quiz_stats'});
+ try{const H=qtHist(),un=H.filter(h=>!h.sent&&(!h.em||h.em===me));const j=await qhApi(un.length?{action:'quiz_save',items:un.map(h=>({d:h.d,ok:h.ok,tot:h.tot,par:h.par,ac:h.ac||''}))}:{action:'quiz_stats'});
   un.forEach(h=>{h.sent=true;h.em=me});try{localStorage.setItem('axailes.quiz',JSON.stringify(H))}catch(_){}
   QH.list=j.list||[];QH.srv=true;QH.nom=j.nom||'';QH.me=me;QH.err='';QH.old=false}
  catch(x){const m=String(x&&x.message||x);if(/inconnue/i.test(m))QH.old=true;else QH.err=m;QH.srv=false}
@@ -3405,7 +3412,7 @@ function qhPaint(){const r=document.getElementById('qhroot');if(r)r.outerHTML=qh
 async function qhReset(){if(!confirm('Remettre à zéro tous vos résultats de test ?\n\nL’historique et les statistiques par thème seront effacés. Cette action est définitive.'))return;
  if(qhLogged()){try{const j=await qhApi({action:'quiz_reset'});QH.list=j.list||[];QH.srv=true}catch(x){QH.err='Remise à zéro impossible : '+(x&&x.message||x);qhPaint();return}}
  try{const me=QH.me,H=qtHist().filter(h=>me&&h.em&&h.em!==me);localStorage.setItem('axailes.quiz',JSON.stringify(H))}catch(_){}qhPaint()}
-const QH_GO={'Réglementation VFR':['Connaissances VFR',0],'Avions':['P-Mentor',1],'Terrains':['Terrains',2],'Minima de l’école':['Minima et règles de l’école',3],'Météo':['Météo et vent',null],'Radio':['Radio et signaux',null]};
+const QH_GO={'Réglementation VFR':['Connaissances VFR',0],'Avions':['P-Mentor',1],'Avion P-Mentor':['P-Mentor',1],'Avion P2010':['P2010',1],'Terrains':['Terrains',2],'Minima de l’école':['Minima et règles de l’école',3],'Météo':['Météo et vent',null],'Radio':['Radio et signaux',null]};
 function qhHtml(){const logged=qhLogged();if(logged&&QH.list==null&&!QH.load&&!QH.err&&!QH.old)setTimeout(()=>qhSync(true),0);
  const me=QH.me,L=QH.srv&&QH.list?QH.list:qtHist().filter(h=>!logged||!h.em||!me||h.em===me),f1=x=>String(Math.round(x*10)/10).replace('.',',');
  const src=QH.srv?`Compte <b>${e(QH.nom||QH.me)}</b> : vos résultats sont enregistrés sur votre compte, visibles par vous seul, sur tous vos appareils.`:logged&&QH.load?'Chargement de vos résultats…':logged&&QH.old?'Résultats de cet appareil. <span class="vt syn">Mise à jour du script Google nécessaire</span> pour les garder sur votre compte.':logged&&QH.err?`Résultats de cet appareil (compte injoignable : ${e(QH.err)}).`:window.MFI_API?'Résultats de cet appareil. Connectez-vous pour les retrouver sur tous vos appareils.':'Résultats de cet appareil.';
@@ -3424,7 +3431,7 @@ function qhHtml(){const logged=qhLogged();if(logged&&QH.list==null&&!QH.load&&!Q
  const rows=Object.entries(agg).filter(([m,g])=>g.c).sort((x,y)=>x[1].a/x[1].c-y[1].a/y[1].c).map(([m,g])=>{const p=g.a/g.c,tr=g.rc&&g.oc?(g.ra/g.rc-g.oa/g.oc):0,go=QH_GO[m],qi=go?QZ.findIndex(z=>z.t===go[0]):-1;
   return `<div class="qhrow"><span class="qhm">${e(m)}<small>${g.c} question${g.c>1?'s':''}</small></span><i><u style="width:${Math.round(p*100)}%" class="${p>=.75?'ok':p>=.5?'mid':'ko'}"></u></i><b>${Math.round(p*100)} %</b><span class="qhtr ${tr>.05?'up':tr<-.05?'dn':''}" title="3 derniers tests comparés aux précédents">${tr>.05?'↗':tr<-.05?'↘':'→'}</span><span class="qhgo">${qi>=0?`<button data-qt="${qi}">S’entraîner</button>`:''}${go&&go[1]!=null?`<button data-qhc="${go[1]}">Le cours</button>`:''}</span></div>`}).join('');
  const weak=Object.entries(agg).filter(([m,g])=>g.c&&g.a/g.c<.75).sort((x,y)=>x[1].a/x[1].c-y[1].a/y[1].c).map(x=>x[0]);
- const list=L.slice(0,20).map(h=>`<li><span>${qtDay(h.d)}</span><b>${f1(h.ok/h.tot*20)}/20</b><em class="${h.ok/h.tot>=.75?'ok':'ko'}">${h.ok/h.tot>=.75?'Réussi':'À revoir'}</em></li>`).join('');
+ const list=L.slice(0,20).map(h=>`<li><span>${qtDay(h.d)}${h.ac?' · '+QT_AC[h.ac]:''}</span><b>${f1(h.ok/h.tot*20)}/20</b><em class="${h.ok/h.tot>=.75?'ok':'ko'}">${h.ok/h.tot>=.75?'Réussi':'À revoir'}</em></li>`).join('');
  return `<div id="qhroot"><p class="theointro">${src}</p>${tiles}<h3 class="qhh">Évolution des notes</h3>${chart}
  <h3 class="qhh">Par thème <small>toutes questions confondues, du plus faible au plus fort</small></h3>${weak.length?`<p class="qhwk">À travailler en priorité : <b>${weak.slice(0,3).map(e).join(', ')}</b>.</p>`:'<p class="qhwk">Tous les thèmes sont au-dessus de 75 %. Bravo !</p>'}<div class="qhrows">${rows}</div>
  <h3 class="qhh">Derniers tests</h3><ul class="qhlist">${list}</ul>
@@ -3436,21 +3443,22 @@ if(typeof document!=='undefined'&&document.addEventListener){document.addEventLi
  document.addEventListener('pointerout',ev=>{if(ev.pointerType!=='mouse')return;const sv=ev.target.closest&&ev.target.closest('svg.qhcz');if(!sv||(ev.relatedTarget&&sv.contains(ev.relatedTarget)))return;sv.querySelectorAll('.qhl,.qhd').forEach(x=>x.setAttribute('visibility','hidden'));const tp=sv.parentNode.querySelector('.qhtip');if(tp)tp.hidden=true})}
 function qtRes(){const par={};let ok=0;QT.ids.forEach(([t,i],k)=>{const m=qtMat(t),g=QT.ans[k]===QZ[t].q[i][2];par[m]=par[m]||[0,0];par[m][1]++;if(g){par[m][0]++;ok++}});return {ok,tot:QT.ids.length,par}}
 function qtFinish(){const n=QT.ids.length-Object.keys(QT.ans).length;if(n&&!confirm(n+' question'+(n>1?'s':'')+' sans réponse : elle'+(n>1?'s':'')+' compte'+(n>1?'nt':'')+' comme fausse'+(n>1?'s':'')+'. Terminer quand même ?'))return;
- QT.done=true;const r=qtRes();qtSave({d:Date.now(),ok:r.ok,tot:r.tot,par:r.par});render();setTimeout(()=>{const x=document.getElementById('qtres');if(x)x.scrollIntoView({block:'start',behavior:'smooth'})},60)}
+ QT.done=true;const r=qtRes();qtSave({d:Date.now(),ok:r.ok,tot:r.tot,par:r.par,ac:QT.ac});render();setTimeout(()=>{const x=document.getElementById('qtres');if(x)x.scrollIntoView({block:'start',behavior:'smooth'})},60)}
 function qtDay(ms){const d=new Date(ms);return d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}
-function qtHtml(){if(!QT.ids)qtNew();const H=qtHist(),na=Object.keys(QT.ans).length,N=QT.ids.length;
- const last=H.length?`<div class="qtlast"><b>Derniers résultats</b>${H.slice(0,5).map(h=>`<span class="${h.ok/h.tot>=.75?'ok':'ko'}">${h.ok}/${h.tot} · ${qtDay(h.d)}</span>`).join('')}</div>`:'';
+function qtPick(){return `<div class="qtpick"><p><b>Sur quel avion volez-vous ?</b> Les questions « avion » du test viendront de celui-ci ; les autres matières sont communes.</p><div class="qtpk">${['pm','p2'].map(a=>`<button type="button" data-qtac="${a}" class="${QT.ac===a?'on':''}" aria-pressed="${QT.ac===a}">${qtSil(a)}<b>${QT_AC[a]}</b></button>`).join('')}</div></div>`}
+function qtHtml(){if(!QT.ac)return `<p class="theointro">Test général : 20 questions tirées au hasard dans toutes les matières, avec 4 questions sur votre avion. Réussi à partir de 15/20 (75 %).</p>`+qtPick();if(!QT.ids)qtNew();const H=qtHist(),na=Object.keys(QT.ans).length,N=QT.ids.length;
+ const last=H.length?`<div class="qtlast"><b>Derniers résultats</b>${H.slice(0,5).map(h=>`<span class="${h.ok/h.tot>=.75?'ok':'ko'}">${h.ok}/${h.tot}${h.ac?' · '+QT_AC[h.ac]:''} · ${qtDay(h.d)}</span>`).join('')}</div>`:'';
  let res='';if(QT.done){const r=qtRes(),n20=Math.round(r.ok/r.tot*20*10)/10,ok=r.ok/r.tot>=.75;
   res=`<div class="qtres ${ok?'ok':'ko'}" id="qtres"><div class="qtnote"><b>${String(n20).replace('.',',')}<small>/20</small></b><span>${ok?'✓ Réussi, bravo !':'À revoir : réussi à partir de 15/20'}</span></div>
   <div class="qtpar">${Object.entries(r.par).map(([m,[a,b]])=>`<div><span>${e(m)}</span><i><u style="width:${Math.round(a/b*100)}%" class="${a/b>=.75?'ok':a/b>=.5?'mid':'ko'}"></u></i><b>${a}/${b}</b></div>`).join('')}</div>
   <p class="qtwk">${(()=>{const w=Object.entries(r.par).filter(([m,[a,b]])=>a/b<.75).sort((x,y)=>x[1][0]/x[1][1]-y[1][0]/y[1][1]).map(x=>x[0]);return w.length?'À travailler en priorité : <b>'+w.slice(0,3).map(e).join(', ')+'</b>. La correction de chaque question est en dessous.':'Toutes les matières sont au-dessus de 75 %. La correction est en dessous.'})()}</p>
   <div class="qtbtns"><button class="pri" data-qtx="same">↻ Recommencer le même test</button><button class="pri alt" data-qtx="new">✦ Nouveau test</button></div><p class="qtwk"><button class="lnk" data-qt="R">📊 Voir mes résultats par thème</button></p></div>`}
  const qs=QT.ids.map(([t,i],k)=>{const q=QZ[t].q[i],c=QT.ans[k];return `<div class="qz" data-qk="${k}"><div class="qh"><span class="qn">${k+1}</span><span>${e(q[0])}<small class="qtm">${e(qtMat(t))}</small></span></div><div class="qo">${q[1].map((o,j)=>`<button data-qta="${k}:${j}" class="${QT.done?(j===q[2]?'good':j===c?'bad':'dim'):c===j?'sel':''}" ${QT.done?'disabled':''} aria-pressed="${c===j}">${e(o)}</button>`).join('')}</div>${QT.done?`<p class="qe">${c===undefined?'Sans réponse. ':c===q[2]?'Juste. ':'Pas tout à fait. '}${e(q[3])}</p>`:''}</div>`}).join('');
- return `<p class="theointro">20 questions tirées au hasard dans toutes les matières (réglementation, avions, terrains, minima, météo, radio). Répondez à tout, puis touchez <b>Terminer le test</b> : la note et la correction s’affichent. Réussi à partir de 15/20 (75 %). ${qhLogged()?'Vos résultats sont enregistrés sur votre compte (onglet Mes résultats).':'Vos résultats restent sur cet appareil.'}</p>${last}${res}
+ return qtPick()+`<p class="theointro">20 questions tirées au hasard dans toutes les matières (réglementation, terrains, minima, météo, radio) dont <b>4 sur le ${QT_AC[QT.ac]}</b>. Répondez à tout, puis touchez <b>Terminer le test</b> : la note et la correction s’affichent. Réussi à partir de 15/20 (75 %). ${qhLogged()?'Vos résultats sont enregistrés sur votre compte (onglet Mes résultats).':'Vos résultats restent sur cet appareil.'}</p>${last}${res}
  ${QT.done?'':`<div class="qzbar"><b id="qtn">${na} / ${N}</b><span>questions répondues</span><button class="reset" data-qtx="new">Nouveau tirage</button></div>`}${qs}
  ${QT.done?`<div class="qtbtns"><button class="pri" data-qtx="same">↻ Recommencer le même test</button><button class="pri alt" data-qtx="new">✦ Nouveau test</button></div>`:`<button class="pri qtgo" data-qtx="end">✓ Terminer le test</button>`}`}
 function qzHtml(){
- const tabs=`<div class="steps qzt" role="tablist" style="margin:10px 0"><button role="tab" data-qt="T" aria-selected="${st.qt===undefined||st.qt==='T'}">★ Test général · 20</button><button role="tab" data-qt="R" aria-selected="${st.qt==='R'}">📊 Mes résultats</button>${QZ.map((z,i)=>`<button role="tab" data-qt="${i}" aria-selected="${i===st.qt}">${e(z.t)} · ${z.q.length}</button>`).join('')}</div>`;
+ const tabs=`<div class="steps qzt" role="tablist" style="margin:10px 0"><button role="tab" class="qttabw" data-qt="T" aria-selected="${st.qt===undefined||st.qt==='T'}">★ Test général · 20${QT.ac?`<span class="qttabac">${qtSil(QT.ac)}${QT_AC[QT.ac]}</span>`:''}</button><button role="tab" data-qt="R" aria-selected="${st.qt==='R'}">📊 Mes résultats</button>${QZ.map((z,i)=>`<button role="tab" data-qt="${i}" aria-selected="${i===st.qt}">${e(z.t)} · ${z.q.length}</button>`).join('')}</div>`;
  if(st.qt===undefined||st.qt==='T')return tabs+qtHtml();
  if(st.qt==='R')return tabs+qhHtml();
  const t=st.qt||0,Z=QZ[t],[ok,n,tot]=qzScore(t);
@@ -3479,6 +3487,7 @@ document.addEventListener('click',ev=>{
  if(b.dataset.sa){st.sa=b.dataset.sa;render();return}
  if(b.dataset.qt!==undefined){const v=b.dataset.qt;st.qt=v==='T'||v==='R'?v:+v;if(v==='R'&&qhLogged())QH.list=null;render();return}
  if(b.dataset.qhx==='reset'){qhReset();return}
+ if(b.dataset.qtac){if(qtSetAc(b.dataset.qtac)!==false){st.qt='T';render()}return}
  if(b.dataset.qhc!==undefined){st.p=+b.dataset.qhc;render();const m=document.getElementById('main');if(m)m.scrollTop=0;return}
  if(b.dataset.qta){const [k,j]=b.dataset.qta.split(':').map(Number);if(QT.done)return;QT.ans[k]=j;const box=b.closest('.qz');box.querySelectorAll('.qo button').forEach((x,m)=>{x.className=m===j?'sel':'';x.setAttribute('aria-pressed',m===j)});const n=document.getElementById('qtn');if(n)n.textContent=Object.keys(QT.ans).length+' / '+QT.ids.length;return}
  if(b.dataset.qtx){const x=b.dataset.qtx;if(x==='end'){qtFinish();return}if(x==='same'){QT.ans={};QT.done=false}else qtNew();render();const m=document.getElementById('main'),f=document.querySelector('.qzt');if(m&&f)m.scrollTop=Math.max(0,f.getBoundingClientRect().top-m.getBoundingClientRect().top+m.scrollTop-80);return}
