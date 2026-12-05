@@ -1399,6 +1399,9 @@ body.hmpage .mark{background:#D5DFEC!important;border-top-color:rgba(16,24,40,.0
 @media(pointer:coarse){.rtwk button{width:40px;height:40px}}</style>
 <style>.rtnode{padding-bottom:2px}.rtnode:not(:last-child):before{content:"";position:absolute;left:27px;top:30px;bottom:-2px;width:4px;background:repeating-linear-gradient(to bottom,#2F7DE1 0 8px,transparent 8px 13px);border-radius:2px}.rttot b{font-size:22px;white-space:nowrap}.rttot .pvstt b{font-size:26px}.rttot small{font-size:11.5px}.rttot{margin:4px 0 14px}</style>
 <style>.rtwk{max-width:100%;flex-wrap:wrap}@media(max-width:480px){.rtwk span{flex-basis:100%;padding-left:2px}.rtwk{border-radius:14px}.rtdot{min-width:52px}.rtlegl{width:52px}.rtnode:not(:last-child):before{left:24px}}</style>
+<style>.hmhero .hmlead{font-size:clamp(17px,2.2vw,22px);color:#C9D6EE;margin-top:14px}.hmhero .hmlead b{color:#fff;font-weight:700}.hmcom{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.12)}.hmcomk{font-size:14px;font-weight:700;color:#8FB4F2;letter-spacing:.02em}.hmcomp{display:flex;flex-wrap:wrap;gap:6px}.hmcomp i{font-style:normal;font-size:13px;font-weight:700;color:#EAF0FA;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:4px 11px}</style>
+<style>.rvsig{font-size:13px;color:var(--muted);font-style:italic;margin-top:4px}</style>
+<style>.hmhero .hx-t{font:700 clamp(19px,2.4vw,25px)/1.25 var(--f-d,Inter);color:#fff;margin-top:16px}.hmhero .hx-s{font-size:15.5px;color:#AFC0DD;margin-top:6px}.hmhero .hx-line{display:flex;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12);font-size:14.5px;color:#C9D6EE}.hmhero .hx-line b{color:#fff}</style>
 <script src="config.js"></script><script>
 /* ===== Mémoire de l'appareil (revue de code, 8A) =====
    Toutes les clés commencent par « axailes. ». Numéro de version : axailes.v. Au premier lancement de cette version,
@@ -7016,7 +7019,7 @@ function accueilHtml(){
    const brief=g.items.find(it=>it.c.id==='bfg');body=`<div class="hmsteps">${steps}</div>${brief?`<div class="hmbs">${btn('data-c="bfg"','brief',brief.c.title)}</div>`:''}`}
   else body=`<div class="hmbs">${g.items.map(it=>btn(`data-c="${it.c.id}"`,NPRE[it.c.id],it.c.title)).join('')}</div>`;
   return `<section class="hmp hmp-${g.k}" style="--pc:${P.c}"><header>${nI(g.ic,'hmpi')}<div><h3>${e(g.t)}</h3><p>${e(P.r)}</p></div></header><div class="hmpb">${body}</div></section>`};
- const hero=`<header class="hmhero hmh-b"><div class="hmk">AXAILES · Briefings FI</div><h1 class="hmtb" aria-label="Préparer. Briefer. Voler."><span>Préparer</span><i></i><span>Briefer</span><i></i><span>Voler</span></h1><div class="hmrw" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div><p>Pour les instructeurs et les élèves pilotes : tout le briefing, au même endroit.</p></header>`;
+ const hero=`<header class="hmhero hmh-b"><h1 class="hmtb" aria-label="Préparer. Briefer. Voler."><span>Préparer</span><i></i><span>Briefer</span><i></i><span>Voler</span></h1><div class="hmrw" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div><div class="hx-t">Toutes les sources de l’école.<br>Une seule application.</div><div class="hx-s">Chaque valeur renvoie à son document, sa section, sa page.</div><div class="hx-line"><span aria-hidden="true">💬</span><span>Un fil commun entre <b>pilotes</b>, <b>instructeurs</b> et <b>mécaniciens</b>.</span></div></header>`;
  return `${hero}
  ${typeof wxBanner==='function'?wxBanner():''}
  <div class="hmgrid">${G.map(pole).join('')}</div>
@@ -7069,8 +7072,10 @@ function rvSideHtml(){if(!RV_ON)return '';const mine=RV.me?COURSES.filter(x=>rvI
 
 /* ---------- avertissement d'ouverture ---------- */
 function rvDiscHtml(){return `<div class="rvov" id="rvov" role="dialog" aria-modal="true" aria-labelledby="rvovt"><div class="rvdlg"><div class="rvk">Avant de commencer</div><h2 id="rvovt">Outil d’aide à la formation — pas un document officiel</h2>
- <p><b>Briefings FI</b> est une application d’aide pour les instructeurs et les élèves pilotes. Elle <b>ne remplace en aucun cas la lecture</b> du CPTM (P-Mentor Ed. 3, P2010), de l’AFM et du QRH de l’avion, du Training Programme, de l’OM et des autres documents officiels de l’ATO Mermoz Academy.</p>
- <ul><li>En cas de doute ou de différence, <b>seuls les documents officiels font foi</b>.</li><li>Les valeurs et schémas sont tirés en priorité du CPTM ; la source (document, section, page) est indiquée. Une pastille <span class="vt syn">À confirmer</span> signale une information non vérifiée.</li><li>Elle peut contenir des erreurs : en cas de doute, reportez-vous au document officiel cité.</li><li>Aucun contenu de cette application n’est une autorisation de vol ni une instruction opérationnelle.</li></ul>
+ <p>Je construis cette application <b>pendant ma formation d’instructeur (FI) chez Mermoz Academy</b>, pour ancrer ce que j’apprends au stage. Je la partage pour qu’elle serve au plus grand nombre : pour l’instant, c’est simplement <b>une aide pour les élèves et les instructeurs</b>.</p>
+ <p>Elle <b>ne remplace en aucun cas la lecture approfondie du CPTM</b> (P-Mentor Ed. 3, P2010), ni l’AFM, le QRH, le Training Programme et l’OM.</p>
+ <ul><li>En cas de doute ou de différence, <b>seuls les documents officiels font foi</b>.</li><li>Chaque valeur cite sa source (document, section, page). Une pastille <span class="vt syn">À confirmer</span> signale une information non vérifiée.</li><li>Rien ici n’est une autorisation de vol ni une instruction opérationnelle.</li></ul>
+ <p class="rvsig">Alexandre Rougé, FI stagiaire</p>
  <button class="pri" data-rv="ok" id="rvok">J’ai compris</button></div></div>`}
 function rvDisc(force){try{if(!force&&sessionStorage.getItem('axailes.ok')==='1')return;if(document.getElementById('rvov'))return;document.body.insertAdjacentHTML('beforeend',rvDiscHtml());const b=document.getElementById('rvok');b&&b.focus()}catch(_){}}
 
