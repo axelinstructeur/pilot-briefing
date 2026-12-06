@@ -1450,7 +1450,7 @@ html.dark .qtsil,[data-theme=dark] .qtsil{filter:drop-shadow(0 0 1px rgba(255,25
 @media(max-width:560px){.tmrbs{grid-template-columns:1fr}}
 @media print{.tmr{display:none}}
 </style>
-<script src="config.js"></script><script>window.AX_BUILD="06/12/2026 · 22 h 06";</script><script>
+<script src="config.js"></script><script>window.AX_BUILD="06/12/2026 · 22 h 09";</script><script>
 /* ===== Mémoire de l'appareil (revue de code, 8A) =====
    Toutes les clés commencent par « axailes. ». Numéro de version : axailes.v. Au premier lancement de cette version,
    les anciennes clés (mfi…, axl_…, axwxo) sont recopiées sous leur nouveau nom puis effacées : rien n'est perdu.
@@ -6265,11 +6265,16 @@ function pvChoose(w,k){const v=dcv(),p=pvS();if(!DCT[k]&&!(w==='r'&&vptGet(k)))r
 function pvDay(){const v=dcv();const n=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'});return v.d||n}
 function pvWin(){const v=dcv(),m=pvMetrics(),dur=Math.max(30,m.nav||60);let t=v.t;if(!t){const nd=new Date().toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit'});t=nd}
  const s=(+t.slice(0,2))*60+(+t.slice(3,5)),a=Math.max(0,Math.floor((s-120)/60)),b=Math.min(23,Math.ceil((s+dur+120)/60));return {d:pvDay(),a,b,s,dur,mid:Math.round((s+dur/2)/60)}}
+/* Modèle météo : on demande d'abord AROME / ARPEGE de Météo-France (Open-Meteo, models=meteofrance_seamless, sans compte).
+   Si la réponse est vide ou en erreur, on reprend le modèle standard d'Open-Meteo. */
+function pvOmOk(j){const a=Array.isArray(j)?j:[j],H=a[0]&&a[0].hourly;if(!H)return false;let n=0,ok=0;for(const k in H){if(k==='time')continue;const A=H[k]||[];for(let i=0;i<Math.min(24,A.length);i++){n++;if(A[i]!=null)ok++}}return n>0&&ok/n>.6}
+function pvOm(u,ms){return wxGet(u+'&models=meteofrance_seamless',ms).then(j=>{if(!pvOmOk(j))throw 0;return {j:Array.isArray(j)?j:[j],mod:'mf'}}).catch(()=>wxGet(u,ms).then(j=>({j:Array.isArray(j)?j:[j],mod:'std'})))}
+function pvModLab(c){return c&&c.mod==='mf'?'Prévision AROME / ARPEGE de Météo-France (lue via Open-Meteo)':'Prévision du modèle standard (Open-Meteo)'}
 function pvWxFetch(L,hourly,cb){st.pvwx=st.pvwx||{};const key=L.join(',')+'|'+hourly.length;const c=st.pvwx[key];if(c&&(c.j||Date.now()-c.t<60000))return c.j;if(c&&c.busy)return null;
  if(typeof fetch!=='function'||typeof wxGet!=='function'||typeof process!=='undefined'){return null}
  st.pvwx[key]={busy:1,t:Date.now()};
  const u='https://api.open-meteo.com/v1/forecast?latitude='+L.map(k=>dctLL(k)[0].toFixed(3)).join(',')+'&longitude='+L.map(k=>dctLL(k)[1].toFixed(3)).join(',')+'&hourly='+hourly+'&wind_speed_unit=kn&timezone=Europe%2FParis&forecast_days=2';
- wxGet(u,10000).then(j=>{st.pvwx[key]={j:Array.isArray(j)?j:[j],t:Date.now()};pvPaint()}).catch(()=>{st.pvwx[key]={err:1,t:Date.now()};pvPaint()});return null}
+ pvOm(u,10000).then(r=>{st.pvwx[key]={j:r.j,mod:r.mod,t:Date.now()};pvPaint()}).catch(()=>{st.pvwx[key]={err:1,t:Date.now()};pvPaint()});return null}
 function pvWxGet(L,hourly){st.pvwx=st.pvwx||{};const key=L.join(',')+'|'+hourly.length,c=st.pvwx[key];return c||{}}
 const PVH1='wind_speed_10m,wind_direction_10m,wind_gusts_10m,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,visibility,temperature_2m,'+WXL.map(L=>'cloud_cover_'+L+'hPa,geopotential_height_'+L+'hPa').join(',');
 function pvEncs(){const v=dcv(),D=dcDep(),R=dcRet(),G=[];
@@ -6309,12 +6314,12 @@ function pvCoupe(){const W=pvWin(),R=pvCoupePts(),pts=R.pts,tot=R.tot,v=dcv();
  const key='coupe|'+pts.map(q=>q.ll.map(x=>x.toFixed(2)).join(':')).join('/')+'|'+W.d;st.pvwx=st.pvwx||{};let c=st.pvwx[key];
  if(!c&&typeof wxGet==='function'&&typeof process==='undefined'){st.pvwx[key]=c={busy:1,t:Date.now()};
   const u='https://api.open-meteo.com/v1/forecast?latitude='+pts.map(q=>q.ll[0].toFixed(3)).join(',')+'&longitude='+pts.map(q=>q.ll[1].toFixed(3)).join(',')+'&hourly='+hourly+'&wind_speed_unit=kn&timezone=Europe%2FParis&forecast_days=2';
-  wxGet(u,12000).then(j=>{st.pvwx[key]={j:Array.isArray(j)?j:[j],t:Date.now()};pvPaint()}).catch(()=>{st.pvwx[key]={err:1,t:Date.now()};pvPaint()})}
+  pvOm(u,12000).then(r=>{st.pvwx[key]={j:r.j,mod:r.mod,t:Date.now()};pvPaint()}).catch(()=>{st.pvwx[key]={err:1,t:Date.now()};pvPaint()})}
  const hd='<h3 class="pvh3">Coupe de la route : nuages et vents</h3>';
  if(!c||c.busy)return hd+'<div class="card"><p class="muted">Coupe en cours de chargement…</p></div>';
  if(c.err||!c.j||c.j.length!==pts.length)return hd+'<div class="card"><p class="pvko">Coupe indisponible (connexion ou service). Consulter la TEMSI et les cartes de vent sur Aéroweb.</p></div>';
  const J=c.j,i0=J[0].hourly.time.indexOf(W.d+'T'+String(Math.min(23,W.mid)).padStart(2,'0')+':00');if(i0<0)return hd+'<div class="card"><p class="muted">Prévision non disponible pour cette date (aujourd’hui et demain seulement).</p></div>';
- return hd+pvCoupeSvg(R,J,i0,W,v)}
+ return hd+pvCoupeSvg(R,J,i0,W,v,c)}
 /* Type de nuage estimé à partir du modèle (règle simple de l'application, non officielle) */
 const PVCT={Cu:'cumulus',TCU:'cumulus bourgeonnant',Cb:'cumulonimbus',Sc:'stratocumulus',St:'stratus',Ns:'nimbostratus',Ac:'alto-cumulus',As:'alto-stratus',Ci:'cirrus',Cs:'cirrostratus'};
 function pvCType(y,o){const th=y.t-y.b,bA=y.b-o.mel;
@@ -6331,7 +6336,7 @@ function pvCLayers(o){const l=o.lv.filter(x=>x.cc!=null&&x.g>o.mel+100),out=[];l
  l.forEach((x,i)=>{if(x.cc>=12){if(cur){cur.t=x.g;cur.c=Math.max(cur.c,x.cc);cur.n=i}else{cur={b:x.g,t:x.g,c:x.cc,i0:i,n:i};out.push(cur)}}else cur=null});
  out.forEach(y=>{const p=l[y.i0-1],q=l[y.n+1];y.b=p?y.b-(y.b-p.g)/2:Math.max(o.mel+200,y.b-300);y.t=q?y.t+(q.g-y.t)/2:y.t+800;y.b=Math.round(y.b/100)*100;y.t=Math.max(y.b+300,Math.round(y.t/100)*100);y.ty=pvCType(y,o)});
  return out}
-function pvCoupeSvg(R,J,i0,W,v){const pts=R.pts,tot=R.tot,ftm=3.28084,WD=680,HT=250,BH=62,L0=52,XR=WD-10,AM=6000,dv=[2000,3000,4000];
+function pvCoupeSvg(R,J,i0,W,v,c){const pts=R.pts,tot=R.tot,ftm=3.28084,WD=680,HT=250,BH=62,L0=52,XR=WD-10,AM=6000,dv=[2000,3000,4000];
  const X=d=>L0+26+(tot?d/tot:0)*(XR-L0-52);const wl=R.wps.map(w=>({w:w,x:X(w.d),row:0}));wl.forEach((q,i)=>{if(i&&Math.abs(q.x-wl[i-1].x)<44&&wl[i-1].row===0)q.row=1});
  const rows=wl.some(q=>q.row)?2:1,TB=4+rows*18,CB=TB+4,T0=CB+BH,Y0=T0+HT,HH=Y0+40;
  const Y=a=>Y0-(Math.max(0,Math.min(AM,a))/AM)*HT;
@@ -6443,7 +6448,7 @@ function pvCoupeSvg(R,J,i0,W,v){const pts=R.pts,tot=R.tot,ftm=3.28084,WD=680,HT=
  <div class="pvcleg"><span>FEW 1–2/8 · SCT 3–4/8 · BKN 5–7/8 · OVC 8/8</span><span>[020-050] base et sommet en centaines de ft</span><span><b style="color:#E07A1F">^</b> turbulence (<b style="color:#C0392B">^^</b> modérée à forte)</span><span><b style="color:#1F4F9E">◡</b> givrage</span><span><b style="color:#2F6FD0">- -</b> 0 °C <b style="color:#2F6FD0">··</b> −10 °C</span><span>barbules : vent en kt (plume 10, demi 5, fanion 50)</span></div>
  <div class="pvtabw"><table class="pvtab pvtleg"><thead><tr><th>Branche</th><th>Distance</th><th>Route vraie</th>${dv.map(h=>`<th>${h} ft</th>`).join('')}</tr></thead><tbody>${r2}<tr class="pvttot"><th>Total</th><td>${pvR(tot,0)} NM</td><td colspan="4"></td></tr></tbody></table></div>
  <table class="pvtab"><thead><tr><th>Vent moyen sur la route</th><th>Direction / force</th></tr></thead><tbody>${r1}</tbody></table>
- <p class="src">Prévision du modèle (Open-Meteo) à ${String(W.mid).padStart(2,'0')} h locales sur ${pts.length} points : un sur chaque point de passage, les autres environ tous les ${Math.round(Math.max(15,tot/14))} NM. Base et sommet en altitude (centaines de ft), à mi-chemin entre les niveaux de pression du modèle : couches approximatives. <b>Type de nuage, turbulence et givrage : estimation de l’application</b> (couverture, épaisseur, énergie convective CAPE, code temps, cisaillement du vent entre niveaux : ^ dès 6 kt/1000 ft, ^^ dès 9 ; givrage = nuage entre 0 et −15 °C), pas une prévision officielle. <span class="vt syn">À confirmer</span> à recouper avec la TEMSI, le TAF et les cartes de vent d’Aéroweb ; le dossier météo officiel fait foi.</p></div>`}
+ <p class="src">${pvModLab(c)} à ${String(W.mid).padStart(2,'0')} h locales sur ${pts.length} points : un sur chaque point de passage, les autres environ tous les ${Math.round(Math.max(15,tot/14))} NM. Base et sommet en altitude (centaines de ft), à mi-chemin entre les niveaux de pression du modèle : couches approximatives. <b>Type de nuage, turbulence et givrage : estimation de l’application</b> (couverture, épaisseur, énergie convective CAPE, code temps, cisaillement du vent entre niveaux : ^ dès 6 kt/1000 ft, ^^ dès 9 ; givrage = nuage entre 0 et −15 °C), pas une prévision officielle. <span class="vt syn">À confirmer</span> à recouper avec la TEMSI, le TAF et les cartes de vent d’Aéroweb ; le dossier météo officiel fait foi.</p></div>`}
 /* curseur de la coupe : suit le doigt horizontalement */
 function pvCzMove(sv,ev,keep){let D;try{D=JSON.parse(sv.dataset.pvcx)}catch(_){return}if(!D||!D.length)return;const r=sv.getBoundingClientRect(),vb=sv.viewBox.baseVal,sx=(ev.clientX-r.left)*vb.width/r.width;
  let b=D[0];D.forEach(q=>{if(Math.abs(q.x-sx)<Math.abs(b.x-sx))b=q});const l=sv.querySelector('.pvczl'),c=sv.querySelector('.pvczd'),tp=sv.parentNode.querySelector('.pvctip');
