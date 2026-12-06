@@ -1436,8 +1436,21 @@ html.dark .qtsil,[data-theme=dark] .qtsil{filter:drop-shadow(0 0 1px rgba(255,25
 #qvbar button{border:0;border-radius:12px;padding:11px 14px;font:700 14px var(--f-b);cursor:pointer;background:#25324A;color:#fff;min-height:44px;white-space:nowrap}#qvbar button.go{background:#2A72D4}#qvbar button.x{background:transparent;color:#B9C4D6;padding:8px 10px}
 @media(max-width:480px){#qvbar{gap:6px;padding:6px}#qvbar button{padding:10px}#qvbar span small{display:none}}
 @media print{#qvbar{display:none}}
+.tmr{margin-top:12px;border:1.5px solid #B9D2F5;background:#F2F7FE;border-radius:12px;padding:12px 14px}
+.tmrh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.tmrh b{font-size:16px}
+.tmr p{font-size:12px;color:#475467;margin:8px 0 0;line-height:1.45}
+.tmrbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tmrb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1.5px solid #C9D6EA;background:#fff;border-radius:10px;padding:9px 10px;min-height:44px;cursor:pointer;font:inherit;color:#101828}
+.tmrb em{font-style:normal;font-size:12px;font-weight:700;color:#2A72D4}.tmrb b{font-size:14px}.tmrb small{font-size:12px;color:#667085}
+.tmrb.on{border-color:#2A72D4;background:#2A72D4;color:#fff}.tmrb.on em,.tmrb.on small{color:#fff}
+.tmrk{display:flex;gap:8px;margin-top:8px}.tmrk input{flex:1;min-width:0;border:1.5px solid #C9D6EA;border-radius:8px;padding:9px 10px;font:inherit}
+.tmrk button{border:0;background:#2A72D4;color:#fff;font-weight:700;border-radius:8px;padding:9px 14px;cursor:pointer}
+.tmrl{border:0;background:none;color:#2A72D4;text-decoration:underline;cursor:pointer;font:inherit;padding:0}
+.tmimg img{max-width:100%;height:auto;background:#fff}
+@media(max-width:560px){.tmrbs{grid-template-columns:1fr}}
+@media print{.tmr{display:none}}
 </style>
-<script src="config.js"></script><script>window.AX_BUILD="05/12/2026 · 14 h 04";</script><script>
+<script src="config.js"></script><script>window.AX_BUILD="06/12/2026 · 22 h 00";</script><script>
 /* ===== Mémoire de l'appareil (revue de code, 8A) =====
    Toutes les clés commencent par « axailes. ». Numéro de version : axailes.v. Au premier lancement de cette version,
    les anciennes clés (mfi…, axl_…, axwxo) sont recopiées sous leur nouveau nom puis effacées : rien n'est perdu.
@@ -4123,6 +4136,27 @@ document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.clos
  if(t.dataset.tms){const v=(document.getElementById('tmurl').value||'').trim();try{localStorage.setItem('axailes.tmurl',v)}catch(x){}wxTmOpen(t.dataset.tms)}});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){const o=document.getElementById('tmov');if(o)o.remove()}});
 
+/* TEMSI par le relais personnel « axailes-temsi » (Cloudflare) : ADMINISTRATEUR SEULEMENT. Le relais se connecte à Aéroweb avec le compte
+   personnel d'Alexandre (essai, usage personnel ; pour l'école : code officiel du serveur de données Aéroweb). La clé du relais est tapée
+   une fois et gardée sur l'appareil (axailes.tmkey), jamais dans le code. Une carte toutes les 3 h UTC. */
+const TMR_URL='https://axailes-temsi.axelinstructeur.workers.dev/temsi';
+function tmrKey(){try{return localStorage.getItem('axailes.tmkey')||''}catch(x){return''}}
+function tmrSlot(n){const d=new Date();const h=Math.round((d.getUTCHours()+d.getUTCMinutes()/60)/3)*3+3*(n||0);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),h)}
+function tmrLab(t){const d=new Date(t),p=n=>String(n).padStart(2,'0'),loc=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});return{utc:`${p(d.getUTCDate())}/${p(d.getUTCMonth()+1)} · ${p(d.getUTCHours())} UTC`,loc:loc+' locale',code:d.getUTCFullYear()+p(d.getUTCMonth()+1)+p(d.getUTCDate())+p(d.getUTCHours())+'0000'}}
+function wxTmRelay(){if(typeof authIsAdmin!=='function'||!authIsAdmin())return'';
+ if(!tmrKey())return `<div class="tmr"><div class="tmrh"><b>TEMSI France en direct</b><span class="vt syn">Essai · administrateur</span></div><p>Tapez une fois la clé du relais (celle que vous avez inventée dans Cloudflare). Elle reste sur cet appareil.</p><div class="tmrk"><input type="password" id="tmrkey" placeholder="Clé du relais" autocomplete="off"><button type="button" data-tmrsave="1">Enregistrer</button></div></div>`;
+ const B=[[-1,'Précédente'],[0,'Du moment'],[1,'Suivante']].map(([n,l])=>{const L=tmrLab(tmrSlot(n));return `<button type="button" class="tmrb${n===0?' on':''}" data-tmr="${tmrSlot(n)}"><em>${l}</em><b>${L.utc}</b><small>${L.loc}</small></button>`}).join('');
+ return `<div class="tmr"><div class="tmrh"><b>TEMSI France en direct</b><span class="vt syn">Essai · administrateur</span></div><div class="tmrbs">${B}</div><p>Carte Météo-France lue sur Aéroweb avec votre compte personnel, par votre relais. Visible par vous seul. <button type="button" class="tmrl" data-tmrforget="1">Oublier la clé</button></p></div>`}
+function tmrOpen(t){t=+t;const L=tmrLab(t),src=TMR_URL+'?k='+encodeURIComponent(tmrKey())+'&date='+L.code;
+ let o=document.getElementById('tmov');if(o)o.remove();o=document.createElement('div');o.id='tmov';o.className='tmov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+ o.innerHTML=`<div class="tmbox"><div class="tmbar"><b>TEMSI France · valable ${L.utc} (${L.loc})</b><span><button type="button" data-tmr="${t-108e5}">‹ 3 h avant</button><button type="button" data-tmr="${t+108e5}">3 h après ›</button><button type="button" data-tmp="1">Imprimer</button><button type="button" data-tmx="1">Fermer</button></span></div><div class="tmimg"><p class="tmerr" id="tmrwait">Chargement de la carte…</p><img src="${e(src)}" alt="TEMSI France ${L.utc}" style="display:none" onload="this.style.display='';var w=document.getElementById('tmrwait');if(w)w.remove()" onerror="var w=document.getElementById('tmrwait');if(w)w.textContent='Carte indisponible pour cette heure (pas encore publiée, trop ancienne, relais ou clé incorrects).';this.remove()"></div></div>`;
+ document.body.appendChild(o)}
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-tmr],[data-tmrsave],[data-tmrforget]');if(!b)return;
+ if(b.dataset.tmr){tmrOpen(b.dataset.tmr);return}
+ if(b.dataset.tmrsave){const v=((document.getElementById('tmrkey')||{}).value||'').trim();if(!v)return;try{localStorage.setItem('axailes.tmkey',v)}catch(x){}}
+ if(b.dataset.tmrforget){try{localStorage.removeItem('axailes.tmkey')}catch(x){}}
+ if(typeof render==='function')render()});
+
 /* Logo AXAILES (version D) : insigne (cercle + geste de la signature) + AX gras / AILES fin. Tracés vectoriels, sans police requise. */
 const AXW={ax:"M0.16679687499999998 0.0H13.210312499999999L16.246015625 -7.84765625H33.893125L36.82875 0.0H50.23921874999999L33.059140625 -40.7421875H17.246796874999998ZM19.248359375 -15.53125 20.1490625 -17.91015625C21.88375 -22.44921875 23.485 -26.90625 25.186328124999996 -31.91015625C26.854296874999996 -26.90625 28.455546874999996 -22.44921875 30.090156249999996 -17.91015625L30.990859374999996 -15.53125ZM55.606171875 0.0H69.150078125L75.621796875 -7.84765625C77.12296875 -9.65234375 78.5240625 -11.4296875 79.92515625 -13.234375C81.32625 -11.4296875 82.72734375 -9.65234375 84.1284375 -7.84765625L90.366640625 0.0H104.2775L86.73046875 -21.109375L102.576171875 -40.7421875H89.365859375L84.52875 -34.58984375C82.99421875 -32.6484375 81.52640625000001 -30.6796875 80.05859375 -28.73828125C78.6575 -30.6796875 77.223046875 -32.6484375 75.721875 -34.58984375L70.951484375 -40.7421875H57.374218750000004L73.486796875 -20.8359375Z",ai:"M0.6671874999999999 0.0H5.404218749999999L10.775078124999999 -12.0859375H32.525390625L37.829531249999995 0.0H42.633281249999996L24.318984374999996 -40.7421875H19.081562499999997ZM12.242890625 -15.421875 17.346874999999997 -26.87890625C18.581171875 -29.6953125 19.882187499999997 -32.7578125 21.716953124999996 -37.296875C23.518359375 -32.7578125 24.819374999999997 -29.6953125 26.053671875 -26.87890625L31.057578124999996 -15.421875ZM57.9746875 -40.7421875H53.471171874999996V0.0H57.9746875ZM73.31609375000001 0.0H102.33875V-3.3359375H77.85296875V-40.7421875H73.31609375000001ZM114.310859375 0.0H145.868828125V-3.3359375H118.814375V-19.16796875H143.733828125V-22.50390625H118.814375V-37.40625H145.868828125V-40.7421875H114.310859375ZM173.72 0.62890625C184.06140625 0.62890625 191.00015625 -4.07421875 191.00015625 -10.91015625C191.00015625 -16.37890625 186.66343750000001 -19.76953125 177.356171875 -21.79296875L171.71843750000002 -23.05078125C164.546171875 -24.609375 161.5771875 -26.796875 161.5771875 -30.26953125C161.5771875 -34.75390625 166.481015625 -37.953125 173.31968750000001 -37.953125C180.358515625 -37.953125 184.962109375 -34.5625 185.362421875 -29.33984375H189.832578125C189.49898437500002 -36.640625 183.160703125 -41.37109375 173.453125 -41.37109375C163.7121875 -41.37109375 157.10703125 -36.8046875 157.10703125 -30.10546875C157.10703125 -24.85546875 161.17687500000002 -21.6015625 170.55085937500002 -19.578125L176.12187500000002 -18.34765625C183.594375 -16.70703125 186.46328125000002 -14.4921875 186.46328125000002 -10.7734375C186.46328125000002 -5.93359375 181.39265625000002 -2.76171875 173.72 -2.76171875C165.680390625 -2.76171875 160.80992187500001 -6.2890625 160.643125 -11.94921875H156.03953125C156.206328125 -4.29296875 163.04500000000002 0.62890625 173.72 0.62890625Z",axw:104.5,tot:303.2};
 function axGeste(x,y,s,c,wd){return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 70 C20 66 36 52 46 30 C58 4 64 -24 61 -42 C59 -55 49 -56 45 -44 C39 -26 40 14 50 38 C60 60 86 62 112 28" fill="none" stroke="${c}" stroke-width="${wd}" stroke-linecap="round" stroke-linejoin="round"/><path d="M132 6 L100 22 L115 42Z" fill="${c}" stroke="${c}" stroke-width="${wd*.5}" stroke-linejoin="round"/></g>`}
@@ -6422,7 +6456,7 @@ if(typeof document!=='undefined'&&document.addEventListener){
  document.addEventListener('pointerdown',ev=>{const z=ev.target&&ev.target.closest&&ev.target.closest('svg.pvcz');if(z)pvCzMove(z,ev)},{passive:true});
  document.addEventListener('pointerout',ev=>{const z=ev.target&&ev.target.closest&&ev.target.closest('svg.pvcz');if(!z||ev.pointerType!=='mouse')return;if(ev.relatedTarget&&z.contains(ev.relatedTarget))return;const t=z.parentNode.querySelector('.pvctip');if(t)t.hidden=true;z.querySelectorAll('.pvczl,.pvczd').forEach(n=>n.setAttribute('visibility','hidden'))});}
 function pvMeteo(){const p=pvS(),v=dcv(),mine=pvCodes().filter((k,i,a)=>a.indexOf(k)===i);pvEnsureMet(mine.filter(dcAd).concat(v.x?[v.x]:[]));
- return `<h3 class="pvh3">Carte du trajet</h3><div class="pvg2"><div class="card">${pvMap([])}</div><div class="card"><div class="pvdk">${typeof wxTemsi==='function'?wxTemsi():''}</div><p class="src">La TEMSI se lit sur Aéroweb (connexion requise) : il n’existe pas de lien direct vers l’image. Elle donne la situation générale.</p></div></div>
+ return `<h3 class="pvh3">Carte du trajet</h3><div class="pvg2"><div class="card">${pvMap([])}</div><div class="card"><div class="pvdk">${typeof wxTemsi==='function'?wxTemsi():''}</div>${typeof wxTmRelay==='function'?wxTmRelay():''}<p class="src">La TEMSI se lit sur Aéroweb (connexion requise) : il n’existe pas de lien direct vers l’image. Elle donne la situation générale.</p></div></div>
  ${pvCoupe()}
  ${pvEncarts()}
  <p class="src">METAR : Iowa Environmental Mesonet / aviationweather.gov (NOAA), non officiels : confirmer sur Aéroweb et SOFIA-Briefing. Les couleurs sont un repère rapide (visibilité, plafond, rafales), pas une décision. <span class="vt syn">À confirmer</span> seuils du repère (5 km, 1500 ft, 8 km, 2500 ft).</p>
