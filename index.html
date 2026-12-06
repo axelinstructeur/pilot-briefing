@@ -1450,7 +1450,7 @@ html.dark .qtsil,[data-theme=dark] .qtsil{filter:drop-shadow(0 0 1px rgba(255,25
 @media(max-width:560px){.tmrbs{grid-template-columns:1fr}}
 @media print{.tmr{display:none}}
 </style>
-<script src="config.js"></script><script>window.AX_BUILD="06/12/2026 · 22 h 00";</script><script>
+<script src="config.js"></script><script>window.AX_BUILD="06/12/2026 · 22 h 06";</script><script>
 /* ===== Mémoire de l'appareil (revue de code, 8A) =====
    Toutes les clés commencent par « axailes. ». Numéro de version : axailes.v. Au premier lancement de cette version,
    les anciennes clés (mfi…, axl_…, axwxo) sont recopiées sous leur nouveau nom puis effacées : rien n'est perdu.
@@ -4146,7 +4146,7 @@ function tmrLab(t){const d=new Date(t),p=n=>String(n).padStart(2,'0'),loc=d.toLo
 function wxTmRelay(){if(typeof authIsAdmin!=='function'||!authIsAdmin())return'';
  if(!tmrKey())return `<div class="tmr"><div class="tmrh"><b>TEMSI France en direct</b><span class="vt syn">Essai · administrateur</span></div><p>Tapez une fois la clé du relais (celle que vous avez inventée dans Cloudflare). Elle reste sur cet appareil.</p><div class="tmrk"><input type="password" id="tmrkey" placeholder="Clé du relais" autocomplete="off"><button type="button" data-tmrsave="1">Enregistrer</button></div></div>`;
  const B=[[-1,'Précédente'],[0,'Du moment'],[1,'Suivante']].map(([n,l])=>{const L=tmrLab(tmrSlot(n));return `<button type="button" class="tmrb${n===0?' on':''}" data-tmr="${tmrSlot(n)}"><em>${l}</em><b>${L.utc}</b><small>${L.loc}</small></button>`}).join('');
- return `<div class="tmr"><div class="tmrh"><b>TEMSI France en direct</b><span class="vt syn">Essai · administrateur</span></div><div class="tmrbs">${B}</div><p>Carte Météo-France lue sur Aéroweb avec votre compte personnel, par votre relais. Visible par vous seul. <button type="button" class="tmrl" data-tmrforget="1">Oublier la clé</button></p></div>`}
+ return `<div class="tmr"><div class="tmrh"><b>TEMSI France en direct</b><span class="vt syn">Essai · administrateur</span></div><div class="tmrbs">${B}</div><p><button type="button" class="tmrl" data-tmrforget="1">Oublier la clé</button></p></div>`}
 function tmrOpen(t){t=+t;const L=tmrLab(t),src=TMR_URL+'?k='+encodeURIComponent(tmrKey())+'&date='+L.code;
  let o=document.getElementById('tmov');if(o)o.remove();o=document.createElement('div');o.id='tmov';o.className='tmov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
  o.innerHTML=`<div class="tmbox"><div class="tmbar"><b>TEMSI France · valable ${L.utc} (${L.loc})</b><span><button type="button" data-tmr="${t-108e5}">‹ 3 h avant</button><button type="button" data-tmr="${t+108e5}">3 h après ›</button><button type="button" data-tmp="1">Imprimer</button><button type="button" data-tmx="1">Fermer</button></span></div><div class="tmimg"><p class="tmerr" id="tmrwait">Chargement de la carte…</p><img src="${e(src)}" alt="TEMSI France ${L.utc}" style="display:none" onload="this.style.display='';var w=document.getElementById('tmrwait');if(w)w.remove()" onerror="var w=document.getElementById('tmrwait');if(w)w.textContent='Carte indisponible pour cette heure (pas encore publiée, trop ancienne, relais ou clé incorrects).';this.remove()"></div></div>`;
@@ -6456,7 +6456,7 @@ if(typeof document!=='undefined'&&document.addEventListener){
  document.addEventListener('pointerdown',ev=>{const z=ev.target&&ev.target.closest&&ev.target.closest('svg.pvcz');if(z)pvCzMove(z,ev)},{passive:true});
  document.addEventListener('pointerout',ev=>{const z=ev.target&&ev.target.closest&&ev.target.closest('svg.pvcz');if(!z||ev.pointerType!=='mouse')return;if(ev.relatedTarget&&z.contains(ev.relatedTarget))return;const t=z.parentNode.querySelector('.pvctip');if(t)t.hidden=true;z.querySelectorAll('.pvczl,.pvczd').forEach(n=>n.setAttribute('visibility','hidden'))});}
 function pvMeteo(){const p=pvS(),v=dcv(),mine=pvCodes().filter((k,i,a)=>a.indexOf(k)===i);pvEnsureMet(mine.filter(dcAd).concat(v.x?[v.x]:[]));
- return `<h3 class="pvh3">Carte du trajet</h3><div class="pvg2"><div class="card">${pvMap([])}</div><div class="card"><div class="pvdk">${typeof wxTemsi==='function'?wxTemsi():''}</div>${typeof wxTmRelay==='function'?wxTmRelay():''}<p class="src">La TEMSI se lit sur Aéroweb (connexion requise) : il n’existe pas de lien direct vers l’image. Elle donne la situation générale.</p></div></div>
+ return `<h3 class="pvh3">Carte du trajet</h3><div class="pvg2"><div class="card">${pvMap([])}</div><div class="card"><div class="pvdk">${typeof wxTemsi==='function'?wxTemsi():''}</div>${typeof wxTmRelay==='function'?wxTmRelay():''}${typeof wxTmRelay==='function'&&wxTmRelay()?'':`<p class="src">La TEMSI se lit sur Aéroweb (connexion requise) : il n’existe pas de lien direct vers l’image. Elle donne la situation générale.</p>`}</div></div>
  ${pvCoupe()}
  ${pvEncarts()}
  <p class="src">METAR : Iowa Environmental Mesonet / aviationweather.gov (NOAA), non officiels : confirmer sur Aéroweb et SOFIA-Briefing. Les couleurs sont un repère rapide (visibilité, plafond, rafales), pas une décision. <span class="vt syn">À confirmer</span> seuils du repère (5 km, 1500 ft, 8 km, 2500 ft).</p>
