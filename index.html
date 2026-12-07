@@ -1493,7 +1493,7 @@ html.dark .qtsil,[data-theme=dark] .qtsil{filter:drop-shadow(0 0 1px rgba(255,25
 @media(max-width:560px){.tmrbs{grid-template-columns:1fr}}
 @media print{.tmr{display:none}}
 </style>
-<script src="config.js"></script><script>window.AX_BUILD="07/12/2026 · 11 h 40";</script><script>
+<script src="config.js"></script><script>window.AX_BUILD="07/12/2026 · 12 h 14";</script><script>
 /* ===== Mémoire de l'appareil (revue de code, 8A) =====
    Toutes les clés commencent par « axailes. ». Numéro de version : axailes.v. Au premier lancement de cette version,
    les anciennes clés (mfi…, axl_…, axwxo) sont recopiées sous leur nouveau nom puis effacées : rien n'est perdu.
@@ -5096,7 +5096,7 @@ LFHQ:'N · 4000 ft',
 LFCI:'N et S · 1600 ft'};
 
 /* ===== Résumé NOTAM de la data card =====
-   Entrée : le texte d'un PIB (bulletin d'information prévol) copié depuis SOFIA-Briefing (SIA / DSNA). Rien n'est lu en ligne : Alexandre colle le texte.
+   Entrée : le texte d'un PIB (bulletin d'information prévol) de SOFIA-Briefing (SIA / DSNA) : reçu par le relais (PIB « Aérodromes », depuis le 07/12/2026) ou collé à la main.
    Le tri ne garde que les NOTAM dont le champ A) cite un terrain du trajet (départ, en route, arrivée, dégagement), en vigueur pendant le créneau du vol.
    LOGIQUE DE CLASSEMENT (à valider par Alexandre ; les codes Q suivent la structure standard OACI « Q) FIR/QXXXX/… », absente des documents du projet) :
      NOUVELLE PHILOSOPHIE (décidée par Alexandre le 2026-12-03) : sur la feuille, seuls ROUGE et AMBRE sont affichés, avec la raison et l'heure du jour du vol (UTC), sans date.
@@ -5116,9 +5116,11 @@ function dcnParse(txt){const out=[];const t=String(txt||'').replace(/\r/g,'');
   const code=((q.split('/')[1])||'').trim().toUpperCase();
   const locs=g(/A\)\s*((?:[A-Z]{4}\s*)+)/).trim().split(/\s+/).filter(Boolean);
   const b=g(/B\)\s*(\d{10})/),cc=g(/C\)\s*(\d{10}|PERM)/);
-  const d=g(/D\)\s*([\s\S]*?)(?=\n?\s*E\)|$)/).replace(/\s+/g,' ').trim();
-  const e=g(/E\)\s*([\s\S]*?)(?=\n?\s*[FG]\)|$)/).replace(/\s+/g,' ').trim();
-  out.push({id,typ,code,locs,b,c:cc,d,e})});
+  /* D), E), F), G) pris en début de ligne d'abord (sinon un « D) » ou « F) » dans le texte, ex. « (CLSD) », coupait le message) ; EN) = texte anglais joint par le relais SOFIA */
+  const d=(g(/\n[ \t]*D\)\s*([\s\S]*?)(?=\n[ \t]*E\)|$)/)||g(/C\)\s*(?:\d{10}|PERM)(?:\s*EST)?[ \t]+D\)\s*([\s\S]*?)(?=\n?\s*E\)|$)/)).replace(/\s+/g,' ').trim();
+  const e=(g(/\n[ \t]*E\)\s*([\s\S]*?)(?=\n[ \t]*(?:[FG]|EN)\)|$)/)||g(/E\)\s*([\s\S]*?)(?=\n?\s*[FG]\)|$)/)).replace(/\s+/g,' ').trim();
+  const en=g(/\n[ \t]*EN\)\s*([\s\S]*?)(?=\n[ \t]*[FG]\)|$)/).replace(/\s+/g,' ').trim();
+  out.push({id,typ,code,locs,b,c:cc,d,e,en})});
  return out}
 /* Créneau du vol en ms UTC : de 2 h avant le décollage à 3 h après + 2 h (marge silencieuse) si l'heure est saisie, sinon toute la journée. */
 function dcnWin(d,t){if(!d)return null;if(t){const s=new Date(d+'T'+t).getTime();if(!isFinite(s))return null;return[s-2*3600000,s+5*3600000,true]}
@@ -5134,7 +5136,7 @@ function dcnTwy(e){const m=String(e||'').toUpperCase().match(/\b(?:TWYS?|TAXIWAY
 function dcnClass(n,fields,win,vfr){if(n.typ==='C')return null;
  const here=n.locs.filter(l=>fields.indexOf(l)>=0);if(!here.length)return null;
  if(win&&n.b){const s=dcnT(n.b),z=n.c&&n.c!=='PERM'?dcnT(n.c):Infinity;if(z<win[0]||s>win[1])return null}
- const s=n.code.slice(1,3),c=n.code.slice(3,5),E=(n.e+' '+n.d).toUpperCase(),s1=s.charAt(0);
+ const s=n.code.slice(1,3),c=n.code.slice(3,5),E=(n.e+' '+(n.en||'')+' '+n.d).toUpperCase(),s1=s.charAt(0);
  const out=/\b(CLSD|CLOSED|U\/S|UNSERVICEABLE|NOT AVBL|UNAVBL|NOT AVAILABLE|WITHDRAWN|OUT OF SERVICE|INOP)\b/.test(E),stOut=/^(LC|AS|AU|AW)$/.test(c);
  const R=(cat,why)=>({lvl:'R',cat,why,here}),A=(cat,why)=>({lvl:'A',cat,why,here}),J=(cat,why)=>({lvl:'J',cat,why,here}),I=(cat,why)=>({lvl:'I',cat,why,here});
  const recent=!win||!n.b||(win[0]-dcnT(n.b)<=14*864e5);
@@ -5156,6 +5158,8 @@ function dcnClass(n,fields,win,vfr){if(n.typ==='C')return null;
  if(s1==='O'||/\b(OBST|OBSTACLE|CRANE|MAST|TOWER CRANE|WIND TURBINE)\b/.test(E))return J('OB','Obstacle / grue');
  if(s1==='L'||/\b(LGT|LIGHT|LIGHTS|LIGHTING|PAPI|VASI|REIL|ALS)\b/.test(E))return J('LG',out||stOut?'Balisage lumineux hors service':'Balisage lumineux : changement');
  if(s1==='W'||/\b(PARACHUT|PJE|GLIDER|GLIDING|MODEL|UAS|DRONE|BALLOON|AEROBATIC|AIR DISPLAY|FIREWORK|BANNER)\b/.test(E)){const m=[[/PARACHUT|PJE/,'Parachutage'],[/GLIDER|GLIDING/,'Vol à voile'],[/MODEL/,'Aéromodélisme'],[/UAS|DRONE/,'Drones'],[/BALLOON/,'Ballons'],[/AEROBATIC/,'Voltige'],[/AIR DISPLAY/,'Meeting aérien'],[/FIREWORK/,'Feux d’artifice']].find(x=>x[0].test(E));return J('AC',m?m[1]:'Activité aérienne')}
+ /* contrôle non assuré / CTR désactivée : ambre (règle « contrôle / AFIS / ATIS indisponible ») avant le classement « espace aérien » */
+ if(/\b(CTL|ATC|ATS|TWR|AFIS)\b[^.]{0,40}\b(NOT PROVIDED|NOT AVBL|UNAVBL|NOT AVAILABLE|SUSPENDED)\b|\bCTR\b[^.]{0,40}\b(DEACTIVATED|DESACTIVEE?)\b/.test(E))return A('SV','Contrôle non assuré');
  if(s1==='R'||s1==='A'&&s!=='AA'||/\b(TSA|TRA|CTR|TMA|RESTRICTED|DANGER AREA|PROHIBITED)\b/.test(E))return J('AS','Espace aérien / zone réglementée');
  if(s==='HW'||/\bWIP\b|WORK IN PROGRESS|CONSTRUCTION|MAINT/.test(E))return J('WK','Travaux en cours');
  if(/\bBIRD|WILDLIFE|FAUNA/.test(E))return J('BD','Oiseaux / faune');
@@ -5372,8 +5376,10 @@ function dcForm(){const v=dcv(),full=dcrNad()>=DCR_MAX||v.r.length>=DCR_ALL;
  ${dcCorrBox()}
  ${dcnForm()}`}
 
-/* ===== NOTAM automatiques (passerelle Cloudflare « ?notam= ») =====
-   Source : FAA NOTAM Search (notams.aim.faa.gov), NON OFFICIELLE pour la France : tous les NOTAM européens n'y sont pas. Choix d'Alexandre (2026-12-03), malgré l'avertissement.
+/* ===== NOTAM automatiques (relais Cloudflare « axailes-temsi », route /notam) =====
+   Source depuis le 07/12/2026 : SOFIA-Briefing (DSNA), PIB « Aérodromes », consultation publique sans compte ; données publiques réutilisables sous Licence Ouverte 2.0
+   (CGU de SOFIA-Briefing : ne pas altérer, citer la source et la date). Limite écrite sur la page SOFIA : ce PIB ne montre pas certains NOTAM qui touchent la circulation d'aérodrome,
+   ni les NOTAM en route : le PIB « Trajet » reste à faire sur SOFIA-Briefing. Avant : FAA NOTAM Search (refuse les relais depuis le 07/12/2026).
    Le texte reçu passe par le même tri que le PIB collé (dcnotam.js). Un PIB collé reste possible (secours / complément). Ne remplace pas SOFIA-Briefing. */
 function dcnKey(){const v=dcv();return dcvNotamFields().join(',')+'|'+v.d+'|'+v.t}
 function dcnText(){const v=dcv(),o=v.nf;return [v.p||'',o&&o.txt?o.txt:''].filter(Boolean).join('\n\n')}
@@ -5387,17 +5393,21 @@ async function dcnRun(){const v=dcv(),key=dcnKey(),locs=dcvNotamFields();
  if(v.nf&&v.nf.loading&&v.nf.k===key)return;
  v.nf={k:key,loading:true,ts:Date.now()};dcnRefresh();let res;
  try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),25000);let r=null,j=null;const A=typeof authGet==='function'?authGet():null;
-  /* 1) relais Google (Code.gs, action notam) : la FAA refuse les relais Cloudflare depuis le 07/12/2026 */
-  if(window.MFI_API&&A&&A.token){try{const q=await fetch(window.MFI_API,{method:'POST',body:JSON.stringify({action:'notam',token:A.token,locs:locs.join(',')}),signal:ac.signal});const g=await q.json();if(g&&g.ok){r={ok:true,status:200};j=g}else if(g&&g.error&&/NOTAM|FAA/.test(g.error)){r={ok:false,status:502};j=g}}catch(_){}}
-  /* 2) relais Cloudflare (secours) */
-  if(!r||!r.ok){const j0=j;try{r=await fetch('https://axailes-temsi.axelinstructeur.workers.dev/notam?locs='+locs.join(','),{signal:ac.signal});j=await r.json().catch(()=>null)}catch(_){r=null}
-   if(!r||!r.ok||!j||j.error){try{const r2=await fetch(AX_WORKER+'?notam='+locs.join(','),{signal:ac.signal});const j2=await r2.json().catch(()=>null);if(r2.ok&&j2&&!j2.error){r=r2;j=j2}else if(!r){r=r2;j=j2}}catch(_){}}
-   if((!r||!r.ok)&&j0&&j0.error){r={ok:false,status:502};j=j0}}
+  /* 1) relais Cloudflare « axailes-temsi » : PIB Aérodromes de SOFIA-Briefing (DSNA), sans compte */
+  let e1=null;try{r=await fetch('https://axailes-temsi.axelinstructeur.workers.dev/notam?locs='+locs.join(','),{signal:ac.signal});j=await r.json().catch(()=>null);if(!r.ok||!j||j.error)e1=(j&&j.error)||('serveur '+r.status)}catch(_){r=null;e1='relais injoignable'}
+  /* 2) relais Google (Code.gs, action notam) en secours, puis ancien relais */
+  if(!r||!r.ok||!j||j.error){let ok=false;
+   if(window.MFI_API&&A&&A.token){try{const q=await fetch(window.MFI_API,{method:'POST',body:JSON.stringify({action:'notam',token:A.token,locs:locs.join(',')}),signal:ac.signal});const g=await q.json();if(g&&g.ok&&g.text!==undefined){r={ok:true,status:200};j=g;ok=true}}catch(_){}}
+   if(!ok){try{const r2=await fetch(AX_WORKER+'?notam='+locs.join(','),{signal:ac.signal});const j2=await r2.json().catch(()=>null);if(r2.ok&&j2&&!j2.error){r=r2;j=j2;ok=true}}catch(_){}}
+   if(!ok){r={ok:false,status:502};j={error:e1||'source indisponible'}}}
   if(!r)throw new Error('reseau');clearTimeout(to);
-  res=(!r.ok||!j||j.error)?{k:key,ts:Date.now(),err:(j&&j.error)||('serveur '+r.status)}:{k:key,ts:Date.now(),txt:j.text||'',loc:j.loc||{},src:j.src||''}}
+  res=(!r.ok||!j||j.error)?{k:key,ts:Date.now(),err:(j&&j.error)||('serveur '+r.status)}:{k:key,ts:Date.now(),txt:j.text||'',loc:j.loc||{},src:j.src||'',at:j.at||''}}
  catch(x){res={k:key,ts:Date.now(),err:x&&x.name==='AbortError'?'réponse trop lente':'réseau indisponible'}}
  if(dcnKey()!==key){v.nf=null;dcnEnsure(1);return}
  v.nf=res;dcnRefresh()}
+/* source des NOTAM reçus : SOFIA (officielle, PIB Aérodromes) ou ancienne source FAA */
+function dcnSof(){const o=dcv().nf;return !!(o&&/SOFIA/i.test(o.src||''))}
+function dcnSrcLab(){const o=dcv().nf;if(!o)return '';if(dcnSof()){const t=o.at?new Date(o.at).getTime():NaN;return 'SOFIA-Briefing (DSNA) · PIB Aérodromes produit à '+dcnHm(isFinite(t)?t:o.ts)}return 'Source FAA · reçus à '+dcnHm(o.ts)}
 function dcnHm(ts){const d=new Date(ts);return String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')+'Z'}
 /* NOTAM retenus pour la Data card : cochés dans l'onglet NOTAM (par défaut : rouges et ambres) */
 function dcnPickKey(x){return (x.id||x.e.slice(0,40))+'|'+x.ic}
@@ -5408,18 +5418,18 @@ function dcnLiG(L){const v=dcv(),role=k=>k===dcDep()||k===dcRet()?'b':v.x===k?'m
 function dcnLi(L,cut){return L.map(x=>`<li class="${x.lvl==='R'?'nr':x.lvl==='A'?'no':x.lvl==='J'?'nj':'nin'}${dcnPick(x)?' pk':''}"><label class="dcnck" title="Afficher ce NOTAM dans la Data card"><input type="checkbox" data-dcpick="${e(dcnPickKey(x))}" ${dcnPick(x)?'checked':''} aria-label="Data card : ${x.ic} ${e(x.id||'')}"></label><div class="dcnbody"><span class="nl">${x.lvl==='R'?'ROUGE':x.lvl==='A'?'AMBRE':x.lvl==='J'?'JAUNE':'INFO'}</span><b>${x.ic}</b> <span class="nwhy">${e(x.why||'')}</span> <span class="ni">${e(x.id||'')}</span> <span class="nt">${e(cut&&x.e.length>cut?x.e.slice(0,cut)+'…':x.e)}</span> <small>${dcnFmt(x.b)}${x.c?' → '+dcnFmt(x.c):''}</small>${x.h?` <small class="nhr">· ce jour : ${e(x.h)}</small>`:''}</div></li>`).join('')}
 function dcnCaption(ic){const v=dcv(),o=v.nf,p=!!v.p;
  if(o&&o.loading)return 'NOTAM : chargement en cours… · '+ic;
- if(o&&o.txt!==undefined&&!o.err)return `NOTAM · source FAA reçue à ${dcnHm(o.ts)}${p?' + PIB collé':''} · ${ic} — ne remplace pas SOFIA-Briefing`;
+ if(o&&o.txt!==undefined&&!o.err)return dcnSof()?`NOTAM · ${dcnSrcLab()}${p?' + PIB collé':''} · ${ic} — NOTAM en route : PIB Trajet sur SOFIA-Briefing`:`NOTAM · source FAA reçue à ${dcnHm(o.ts)}${p?' + PIB collé':''} · ${ic} — ne remplace pas SOFIA-Briefing`;
  if(p)return `Résumé d’un PIB collé · ${ic} — ne remplace pas le briefing officiel (SOFIA-Briefing)`;
  if(o&&o.err)return 'NOTAM automatiques indisponibles ('+o.err+') — consulter SOFIA-Briefing';
  return ''}
 function dcnGaps(){const o=dcv().nf;if(!o||!o.loc)return '';const z=Object.keys(o.loc).filter(k=>!(o.loc[k].n>0));
- return z.length?`<p class="dcnm dcgap">Aucun NOTAM reçu pour : ${z.join(', ')} (source peut-être incomplète).</p>`:''}
-function dcnNone(){const o=dcv().nf;if(o&&o.err&&!dcv().p)return 'NOTAM non disponibles : ne pas conclure qu’il n’y en a pas. Consulter SOFIA-Briefing (ou coller le PIB ci-dessous).';return o&&o.txt!==undefined&&!o.err?'Aucun NOTAM reçu de la source pour ces terrains et ce créneau. Cela ne prouve pas qu’il n’y en a pas : vérifier SOFIA-Briefing.':'Aucun NOTAM de ces terrains dans le texte collé, pour ce créneau.'}
+ return z.length?`<p class="dcnm dcgap">${dcnSof()?'Aucun NOTAM d’aérodrome pour : '+z.join(', ')+'.':'Aucun NOTAM reçu pour : '+z.join(', ')+' (source peut-être incomplète).'}</p>`:''}
+function dcnNone(){const o=dcv().nf;if(o&&o.err&&!dcv().p)return 'NOTAM non disponibles : ne pas conclure qu’il n’y en a pas. Consulter SOFIA-Briefing (ou coller le PIB ci-dessous).';return o&&o.txt!==undefined&&!o.err?(dcnSof()?'Aucun NOTAM d’aérodrome pour ces terrains et ce créneau (PIB Aérodromes de SOFIA-Briefing). Les NOTAM en route restent à lire dans un PIB Trajet.':'Aucun NOTAM reçu de la source pour ces terrains et ce créneau. Cela ne prouve pas qu’il n’y en a pas : vérifier SOFIA-Briefing.'):'Aucun NOTAM de ces terrains dans le texte collé, pour ce créneau.'}
 function dcnFlt(L){const v=dcv();return L.filter(x=>(!v.fc.length||v.fc.indexOf(x.cat)>=0)&&(!v.ft.length||v.ft.indexOf(x.ic)>=0)&&(!v.fl||v.fl.indexOf(x.lvl)>=0))}
 function dcnForm(){const v=dcv(),F=dcvNotamFields(),o=v.nf,T=dcnText(),L=T?dcnSummary(T,F,v.d,v.t):[];
  let stt;if(o&&o.loading)stt='<span class="dcnst">Chargement des NOTAM…</span>';
  else if(o&&o.err)stt=`<span class="dcnst dcer">Indisponible : ${e(o.err)}</span>`;
- else if(o&&o.txt!==undefined)stt=`<span class="dcnst">Source FAA · reçus à ${dcnHm(o.ts)} · ${F.length} terrain(s)</span>`;
+ else if(o&&o.txt!==undefined)stt=`<span class="dcnst">${e(dcnSrcLab())} · ${F.length} terrain(s)</span>`;
  else stt='<span class="dcnst">En attente du trajet…</span>';
  const nR=L.filter(x=>x.lvl==='R').length,nA=L.filter(x=>x.lvl==='A').length,nJ=L.filter(x=>x.lvl==='J').length,nI=L.filter(x=>x.lvl==='I').length;
  const act=L.filter(x=>x.lvl!=='I'),vis=dcnFlt(act),inf=L.filter(x=>x.lvl==='I');
@@ -5434,7 +5444,7 @@ function dcnForm(){const v=dcv(),F=dcvNotamFields(),o=v.nf,T=dcnText(),L=T?dcnSu
  const list=vis.length?`${dhd}<ul class="dcnl dcnlf dcnsel">${dcnLiG(vis)}</ul>`:(o&&!o.loading?`<p class="dcnm">${act.length?'Aucun NOTAM avec ces filtres.':dcnNone()}</p>`:'');
  const infoL=inf.length?`<details class="dcpib"><summary>${inf.length} NOTAM d’information (non retenus pour un vol VFR)</summary><ul class="dcnl dcnlf dcnsel">${dcnLiG(inf)}</ul></details>`:'';
  return `<div class="dcnt"><div class="dcnth"><b>NOTAM</b>${stt}<button type="button" class="dcnrf" data-dcnr="1">Actualiser</button></div>
- <p class="dcwarn"><b>Source FAA.</b> Elle peut être incomplète pour la France : un NOTAM important peut manquer. Ne remplace pas SOFIA-Briefing.</p>${dcnGaps()}${quick}${filt}${list}${infoL}
+ ${o&&o.txt!==undefined&&!o.err&&!dcnSof()?'<p class="dcwarn"><b>Source FAA.</b> Elle peut être incomplète pour la France : un NOTAM important peut manquer. Ne remplace pas SOFIA-Briefing.</p>':'<p class="dcwarn dcsof"><b>NOTAM des terrains seulement.</b> Source : SOFIA-Briefing (DSNA), PIB « Aérodromes », Licence Ouverte 2.0. Ce PIB ne montre pas certains NOTAM de circulation d’aérodrome ni les NOTAM en route (zones, FIR) : faire le PIB « Trajet » sur SOFIA-Briefing.</p>'}${dcnGaps()}${quick}${filt}${list}${infoL}
  <details class="dcpib"${v.p?' open':''}><summary>Coller un PIB (secours ou complément)</summary>
  <textarea id="dcp" rows="5" placeholder="Colle ici le texte du PIB (bulletin d’information prévol) téléchargé depuis SOFIA-Briefing (sofia-briefing.aviation-civile.gouv.fr).">${e(v.p||'')}</textarea>
  <div class="dcntb"><button type="button" class="pri" data-dcn="1">Appliquer</button><button type="button" data-dcnc="1">Effacer</button></div></details></div>`}
@@ -6939,7 +6949,7 @@ function pvVerdict(){const v=dcv(),T=dcnText();if(!T)return {k:'na',t:'Non véri
  const L=dcnSummary(T,dcvNotamFields(),v.d,v.t),R=L.filter(x=>x.lvl==='R'),A=L.filter(x=>x.lvl==='A');
  if(R.length)return {k:'ko',t:'Non, sauf solution : '+R.length+' NOTAM rouge'+(R.length>1?'s':''),s:R.slice(0,3).map(x=>x.ic+' · '+x.why).join(' · '),R,A};
  if(A.length)return {k:'am',t:'Oui, sous réserve',s:A.length+' NOTAM ambre'+(A.length>1?'s':'')+' à lire : '+A.slice(0,3).map(x=>x.ic+' · '+x.why).join(' · '),R,A};
- return {k:'ok',t:'Oui',s:'Aucun NOTAM rouge ni ambre trouvé (source FAA, peut être incomplète).',R,A}}
+ return {k:'ok',t:'Oui',s:typeof dcnSof==='function'&&dcnSof()?'Aucun NOTAM rouge ni ambre sur mes terrains (PIB Aérodromes SOFIA-Briefing). NOTAM en route : PIB Trajet.':'Aucun NOTAM rouge ni ambre trouvé (source FAA, peut être incomplète).',R,A}}
 function pvNotam(){if(typeof dcnEnsure==='function'&&typeof document!=='undefined'&&document.getElementById)dcnEnsure(0);const V=pvVerdict(),Z=pvZones(),lib={na:'#5B6B85',ko:'#D0312D',am:'#C98A1B',ok:'#1F7A4D'};
  const zl=Z.length?`<ul class="pvzl">${Z.map(z=>`<li><b>${e(z.n)}</b> <span>${e(z.lt||'SFC')} → ${e(z.ht||'?')} · ${e(z.h||'horaires : voir NOTAM')}</span><small>${e(z.a||'')}</small></li>`).join('')}</ul>`:'<p class="muted">Aucune zone de la base de l’application sur la route.</p>';
  return `<div class="card pvver" style="border-color:${lib[V.k]}"><div class="pvvt" style="color:${lib[V.k]}">➜ ${e(V.t)}</div><div class="s">${e(V.s)}</div></div>
