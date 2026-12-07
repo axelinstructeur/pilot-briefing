@@ -1451,7 +1451,7 @@ html.dark .qtsil,[data-theme=dark] .qtsil{filter:drop-shadow(0 0 1px rgba(255,25
 @media(max-width:560px){.tmrbs{grid-template-columns:1fr}}
 @media print{.tmr{display:none}}
 </style>
-<script src="config.js"></script><script>window.AX_BUILD="06/12/2026 · 23 h 25";</script><script>
+<script src="config.js"></script><script>window.AX_BUILD="07/12/2026 · 10 h 21";</script><script>
 /* ===== Mémoire de l'appareil (revue de code, 8A) =====
    Toutes les clés commencent par « axailes. ». Numéro de version : axailes.v. Au premier lancement de cette version,
    les anciennes clés (mfi…, axl_…, axwxo) sont recopiées sous leur nouveau nom puis effacées : rien n'est perdu.
@@ -5049,8 +5049,8 @@ function dcnRefresh(){const a=document.activeElement;if(a&&(a.id==='dcq'||a.id==
 async function dcnRun(){const v=dcv(),key=dcnKey(),locs=dcvNotamFields();
  if(v.nf&&v.nf.loading&&v.nf.k===key)return;
  v.nf={k:key,loading:true,ts:Date.now()};dcnRefresh();let res;
- try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),25000);const r=await fetch(AX_WORKER+'?notam='+locs.join(','),{signal:ac.signal});clearTimeout(to);
-  const j=await r.json().catch(()=>null);
+ try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),25000);let r=null,j=null;try{r=await fetch('https://axailes-temsi.axelinstructeur.workers.dev/notam?locs='+locs.join(','),{signal:ac.signal});j=await r.json().catch(()=>null)}catch(_){r=null}
+  if(!r||!r.ok||!j||j.error){r=await fetch(AX_WORKER+'?notam='+locs.join(','),{signal:ac.signal});j=await r.json().catch(()=>null)}clearTimeout(to);
   res=(!r.ok||!j||j.error)?{k:key,ts:Date.now(),err:(j&&j.error)||('serveur '+r.status)}:{k:key,ts:Date.now(),txt:j.text||'',loc:j.loc||{},src:j.src||''}}
  catch(x){res={k:key,ts:Date.now(),err:x&&x.name==='AbortError'?'réponse trop lente':'réseau indisponible'}}
  if(dcnKey()!==key){v.nf=null;dcnEnsure(1);return}
