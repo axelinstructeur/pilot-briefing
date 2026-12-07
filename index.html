@@ -1161,7 +1161,9 @@ body.role-eleve .instbanner{display:none}
 .pvenr .pvchip .pvx{flex:none;margin-left:auto;width:32px;height:32px;min-width:32px;min-height:32px;padding:0;border-radius:50%;background:rgba(255,255,255,.24)!important;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .pvenr .pvchip .pvx:hover,.pvenr .pvchip .pvx:focus-visible{background:rgba(255,255,255,.42)!important}
 .pvenr .pvchip.dcvpt .pvx{background:rgba(46,125,79,.14)!important}.pvenr .pvchip.dcvpt .pvx:hover{background:rgba(46,125,79,.28)!important}
-.pvenr .pvchip:not(.dcvpt) .dcrs{color:#E6F1E8!important}.pvcl{max-height:min(56vh,440px)!important;overscroll-behavior:contain}.pvcl li.pvclh{position:sticky;top:-4px;z-index:1;margin:-4px -4px 2px;padding:7px 12px;border-radius:10px 10px 0 0;background:#EEF3FB;color:#44506A;font-size:12px;font-weight:700;cursor:default;border-bottom:1px solid #D5DEEC}.pvcnm{float:right;margin-left:10px;font-style:normal;font-size:12px;font-weight:600;color:#667085;white-space:nowrap}.pvcl small.dcrs{color:#667085!important;font-weight:600}.pvcl small.dcgr{color:#8A5A2B!important}.pvt2h .dcrs{color:#C9D3E3}.pvpc.pvpgr{color:#F0C898}.pvgrn{margin:10px 0 0;padding:8px 12px;border-radius:10px;border:1px solid #D9A26B;background:rgba(217,162,107,.14);color:#F0C898;font-size:13.5px;font-weight:600}
+/* étiquette « usage restreint » : pastille comme « herbe », en ardoise (liste), blanche sur pastille verte, claire sur bandeau sombre */
+.dcrt,.pvcl small.dcrt{font-size:.82em;font-weight:800;color:#344054!important;background:#E4E8EF;border-radius:6px;padding:0 6px;white-space:nowrap}
+.pvchip .dcrt{color:#1F3A2B!important;background:#fff}.pvt2h .dcrt{color:#fff!important;background:rgba(255,255,255,.2)}.pvcl{max-height:min(56vh,440px)!important;overscroll-behavior:contain}.pvcl li.pvclh{position:sticky;top:-4px;z-index:1;margin:-4px -4px 2px;padding:7px 12px;border-radius:10px 10px 0 0;background:#EEF3FB;color:#44506A;font-size:12px;font-weight:700;cursor:default;border-bottom:1px solid #D5DEEC}.pvcnm{float:right;margin-left:10px;font-style:normal;font-size:12px;font-weight:600;color:#667085;white-space:nowrap}.pvcl small.dcrs{color:#667085!important;font-weight:600}.pvcl small.dcgr{color:#8A5A2B!important}.pvt2h .dcrs{color:#C9D3E3}.pvpc.pvpgr{color:#F0C898}.pvgrn{margin:10px 0 0;padding:8px 12px;border-radius:10px;border:1px solid #D9A26B;background:rgba(217,162,107,.14);color:#F0C898;font-size:13.5px;font-weight:600}
 .cf.cfc{border-left:4px solid var(--cc);background:var(--panel);background:color-mix(in srgb,var(--cc) 7%,var(--panel))}
 .pvsth{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:4px 0 10px;padding:0 2px}.pvsth i{font-style:normal;font-weight:800;font-size:14px;color:#fff;background:var(--sc);border-radius:8px;min-width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;align-self:center}.pvsth b{font-family:var(--f-h);font-weight:800;font-size:22px;line-height:1.15;color:var(--ink)}.pvsth span{font-size:14px;color:var(--muted)}.pvsth-a{--sc:#2A72D4}.pvsth-b{--sc:#D08A1E}.pvsth-c{--sc:#1F8A54}
 .pvmt{margin:10px 0 12px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05)}
@@ -1500,7 +1502,7 @@ html.dark .qtsil,[data-theme=dark] .qtsil{filter:drop-shadow(0 0 1px rgba(255,25
 @media(max-width:560px){.tmrbs{grid-template-columns:1fr}}
 @media print{.tmr{display:none}}
 </style>
-<script src="config.js"></script><script>window.AX_BUILD="07/12/2026 · 13 h 09";</script><script>
+<script src="config.js"></script><script>window.AX_BUILD="07/12/2026 · 13 h 13";</script><script>
 /* ===== Mémoire de l'appareil (revue de code, 8A) =====
    Toutes les clés commencent par « axailes. ». Numéro de version : axailes.v. Au premier lancement de cette version,
    les anciennes clés (mfi…, axl_…, axwxo) sont recopiées sous leur nouveau nom puis effacées : rien n'est perdu.
@@ -5062,7 +5064,7 @@ function vptOf(ad){return vptAll().filter(p=>p.ad?p.ad===ad:(VPT_AD[p.g]||[]).in
 function vptGet(k){if(!/^VFR\./.test(String(k)))return null;const c=String(k).slice(4);return vptAll().find(p=>(p.k||p.c)===c)||null}
 function dcAd(k){return !!DCT[k]}
 /* étiquette d'un terrain : piste en herbe / altiport (marron), usage restreint (gris) */
-function dcTag(k){const T=DCT[k];if(!T)return '';return (T.gr?' <small class="dcgr">herbe</small>':'')+(T.ap?' <small class="dcgr">altiport</small>':'')+(T.s==='R'?' <small class="dcrs">usage restreint</small>':'')}
+function dcTag(k){const T=DCT[k];if(!T)return '';return (T.gr?' <small class="dcgr">herbe</small>':'')+(T.ap?' <small class="dcgr">altiport</small>':'')+(T.s==='R'?' <small class="dcrt">usage restreint</small>':'')}
 function dcLab(k){const p=vptGet(k);return p?p.c:k}
 function dcName(k){const p=vptGet(k);return p?'point VFR · '+(p.sn||p.n):(DCT[k]?DCT[k].n:'')}
 /* Données écrites sur la data card d'Alexandre, absentes ou non vérifiées dans les VAC : hauteurs de circuit et moyens de radionavigation. Pastille « À confirmer ». */
