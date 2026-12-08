@@ -1540,7 +1540,7 @@ html.dark .qtsil,[data-theme=dark] .qtsil{filter:drop-shadow(0 0 1px rgba(255,25
 @media(max-width:560px){.tmrbs{grid-template-columns:1fr}}
 @media print{.tmr{display:none}}
 </style>
-<script src="config.js"></script><script>window.AX_BUILD="08/12/2026 · 10 h 49";</script><script>
+<script src="config.js"></script><script>window.AX_BUILD="08/12/2026 · 10 h 55";</script><script>
 /* ===== Mémoire de l'appareil (revue de code, 8A) =====
    Toutes les clés commencent par « axailes. ». Numéro de version : axailes.v. Au premier lancement de cette version,
    les anciennes clés (mfi…, axl_…, axwxo) sont recopiées sous leur nouveau nom puis effacées : rien n'est perdu.
@@ -8704,12 +8704,15 @@ if(typeof document!=='undefined'&&document.addEventListener&&typeof process==='u
 const PL={s:null,me:'',admin:false,err:'',busy:false,demo:false,load:false,wk:null,tab:'sem',img:null,edit:null,msg:''};
 const PL_COL=[['#1E8E5A','#fff','vert'],['#E7B416','#3B2A00','jaune'],['#C9352D','#fff','rouge']];
 const PL_K={vol:10,cede:3,prem:2,indispo:5};
+/* Avance de départ, inscrite dans le code (Alexandre, 08/12/2026 : l'outil démarre en cours de formation).
+   Vols comptés = avance de départ + vols cochés « vol fait » dans l'outil. */
+const PL_BASE={alexandre:1,'mathéo':2,matheo:2,matteo:2,gilles:0};
+function plVol(c){return (PL_BASE[String(c&&c.n||'').trim().toLowerCase()]||0)+(+(c&&c.vol)||0)}
 /* souhait enregistré → n° de tour voulu (anciens souhaits « tot » / « tard » repris) */
 function plTour(w,n){if(w==='tot')return 1;if(w==='tard')return n;const m=/^t(\d+)$/.exec(w||'');return m?+m[1]:0}
 const PL_J=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
 function plDef(){const a=typeof authGet==='function'?authGet():null,me=(a&&a.email)||'moi@demo';
- /* Point de départ donné par Alexandre le 08/12/2026 : Mathéo +2, Alexandre +1, Gilles 0 (avance sur le dernier) */
- return {v:1,crew:[{e:me,n:'Alexandre',vol:1},{e:'',n:'Mathéo',vol:2},{e:'',n:'Gilles',vol:0}],days:{}}}
+  return {v:1,crew:[{e:me,n:'Alexandre',vol:0},{e:'',n:'Mathéo',vol:0},{e:'',n:'Gilles',vol:0}],days:{}}}
 function plIso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function plDate(s){const p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2],12)}
 function plMon(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate(),12),k=(x.getDay()+6)%7;x.setDate(x.getDate()-k);return x}
@@ -8720,8 +8723,8 @@ function plKey(c){return c.e||c.n}
 function plName(k){const c=plCrew().find(x=>plKey(x)===k);return c?c.n:k}
 function plMine(){return plCrew().find(c=>c.e&&c.e.toLowerCase()===String(PL.me).toLowerCase())}
 /* Compteurs d'équité sur les 21 jours validés avant le jour d, et points du jour */
-function plStats(d){const S=PL.s,from=plIso(new Date(plDate(d).getTime()-21*864e5)),R={},C=plCrew(),mx=Math.max(0,...C.map(c=>+c.vol||0));
- C.forEach(c=>R[plKey(c)]={vol:+c.vol||0,ret:mx-(+c.vol||0),cede:0,prem:0,indispo:0,last:''});
+function plStats(d){const S=PL.s,from=plIso(new Date(plDate(d).getTime()-21*864e5)),R={},C=plCrew(),mx=Math.max(0,...C.map(plVol));
+ C.forEach(c=>R[plKey(c)]={vol:plVol(c),ret:mx-plVol(c),cede:0,prem:0,indispo:0,last:''});
  Object.keys(S.days||{}).sort().forEach(k=>{if(k>=d||k<from)return;const D=S.days[k];if(!D.ok||!D.ord)return;
   const T=(D.slots||[]).slice().sort();D.ord.forEach(p=>{const r=R[p];if(!r)return;const w=(D.w||{})[p]||'egal',h=(D.as||{})[p];
    if(w==='indispo'){r.indispo++;return}
@@ -8788,14 +8791,15 @@ function plTL(d,D,P){const {M,S}=plSegs(D),L=M.z-M.a||1,me=plMine(),mk=me&&plKey
 function plChip(k,rank){const c=PL_COL[Math.min(rank,2)];return `<span class="plchip" style="background:${c[0]};color:${c[1]}">${rank+1}. ${e(plName(k))}</span>`}
 /* Curseur « qui en est où » : avance de chacun sur le dernier (0 = le plus en retard) */
 function plHead(){const C=plCrew();if(!C.length)return PL.admin?'<div class="card"><p class="dcwarn">L\u2019équipage n\u2019est pas encore enregistré : ouvrez l\u2019onglet « Équipage », vérifiez les noms, adresses et vols, puis « Enregistrer l\u2019équipage ».</p></div>':'';
- const mn=Math.min(...C.map(c=>+c.vol||0)),A=C.map(c=>({c,a:(+c.vol||0)-mn})),mx=Math.max(2,...A.map(x=>x.a)),pc=v=>(6+88*v/mx).toFixed(1)+'%',me=plMine();
+ const mn=Math.min(...C.map(plVol)),A=C.map(c=>({c,a:plVol(c)-mn})),mx=Math.max(2,...A.map(x=>x.a)),pc=v=>(6+88*v/mx).toFixed(1)+'%',me=plMine();
  const at={};A.forEach(x=>{(at[x.a]=at[x.a]||[]).push(x)});
  const pins=Object.keys(at).map(v=>`<div class="plpin" style="left:${pc(+v)}">${at[v].map(x=>`<span class="plpn${x.c===me?' me':''}">${e(x.c.n)}<b>+${x.a}</b></span>`).join('')}<i></i></div>`).join('');
  const ticks=[];for(let v=0;v<=mx;v++)ticks.push(`<span style="left:${pc(v)}">+${v}</span>`);
  const tri=A.slice().sort((x,y)=>y.a-x.a);
+ 
  return `<div class="card plcur"><h3>Qui en est où</h3><div class="plcurz"><div class="plcurp" style="height:${18+32*Math.max(...Object.values(at).map(x=>x.length))}px">${pins}</div><div class="plcurl"><i style="left:${pc(0)};right:${(100-parseFloat(pc(mx))).toFixed(1)}%"></i></div><div class="plcurt">${ticks.join('')}</div></div>
- <p class="plcurtx">${tri.map(x=>`<b>${e(x.c.n)}</b> +${x.a} <small>(${+x.c.vol||0} vol${(+x.c.vol||0)>1?'s':''})</small>`).join(' · ')}</p>
- <p class="muted">Avance sur le moins avancé. Plus on est en retard, plus on a de points pour choisir son tour. Le curseur bouge quand l\u2019administrateur coche « vol fait ».</p></div>`}
+ <p class="plcurtx">${tri.map(x=>`<b>${e(x.c.n)}</b> +${x.a} `).join(' · ')}</p>
+ <p class="muted">Avance sur le moins avancé, au départ : Mathéo +2, Alexandre +1, Gilles 0 ; puis +1 à chaque « vol fait ». Plus on est en retard, plus on a de points pour choisir son tour. Le curseur bouge quand l\u2019administrateur coche « vol fait ».</p></div>`}
 function plDay(d){const D=(PL.s.days||{})[d]||{},T=(D.slots||[]).slice().sort(),C=plCrew(),me=plMine(),past=d<plIso(new Date());
  if(!T.length)return `<div class="plday empty"><div class="pldh"><b>${plLab(d)}</b><span class="muted">pas de créneau saisi</span></div></div>`;
  const P=D.ok?{ord:D.ord,as:D.as,why:[]}:plPropose(d),miss=C.filter(c=>!(D.w||{})[plKey(c)]);
@@ -8824,7 +8828,7 @@ function plInput(){const W=plWeek();
  <label>Durée d'un tour<select data-pldur="${d}">${[45,60,75,90,105,120].map(n=>`<option value="${n}"${(+m.dur||75)===n?' selected':''}>${plHm(n).replace(':','h').replace(/^0/,'')}</option>`).join('')}</select></label></fieldset>`}).join('')}</div>
  <details><summary>Coller le texte de la planif</summary><textarea data-plpaste rows="5" placeholder="mer 9/12 · F-HMZG · bloc 13h45-17h00 · tours 14h00 15h30 · durée 1h15&#10;ven 11/12 · Simu · bloc 9h00-13h45 · tours 10h00 11h15 12h30 · durée 1h15"></textarea><button type="button" class="plbtn sec" data-plparse>Lire le texte</button></details>
  <p><button type="button" class="plbtn" data-plsavedays>Enregistrer la semaine</button> <span class="muted">Un jour déjà validé n'est pas modifié.</span></p></div>`}
-function plCrewForm(){const CR=(PL.s.crew&&PL.s.crew.length)?PL.s.crew:plDef().crew;return `<div class="card"><h3>L'équipage</h3><p class="muted">Nom, adresse de connexion à l'application et nombre de vols déjà faits (votre historique). Seules ces trois personnes et l'administrateur voient l'outil.</p>
+function plCrewForm(){const CR=(PL.s.crew&&PL.s.crew.length)?PL.s.crew:plDef().crew;return `<div class="card"><h3>L'équipage</h3><p class="muted">Nom, adresse de connexion à l'application et vols cochés depuis le début de l'outil (laissez 0 au départ : l'avance de départ Mathéo +2, Alexandre +1, Gilles 0 est déjà comptée). Seules ces trois personnes et l'administrateur voient l'outil.</p>
  <div class="plcf">${CR.map((c,i)=>`<div class="plcfr"><input type="text" data-plc="${i}|n" value="${e(c.n)}" aria-label="Nom"><input type="email" data-plc="${i}|e" value="${e(c.e)}" placeholder="adresse e-mail" aria-label="Adresse"><input type="number" min="0" inputmode="numeric" data-plc="${i}|vol" value="${+c.vol||0}" aria-label="Vols faits"><small>vols</small></div>`).join('')}</div>
  <p><button type="button" class="plbtn" data-plsavecrew>Enregistrer l'équipage</button></p></div>`}
 function plRules(){return `<details class="card plrules" open><summary>Comment l'application décide (transparence)</summary>
