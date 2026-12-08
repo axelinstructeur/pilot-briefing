@@ -1546,7 +1546,7 @@ html.dark .qtsil,[data-theme=dark] .qtsil{filter:drop-shadow(0 0 1px rgba(255,25
 @media(max-width:560px){.tmrbs{grid-template-columns:1fr}}
 @media print{.tmr{display:none}}
 </style>
-<script src="config.js"></script><script>window.AX_BUILD="08/12/2026 · 16 h 49";</script><script>
+<script src="config.js"></script><script>window.AX_BUILD="08/12/2026 · 16 h 53";</script><script>
 /* ===== Mémoire de l'appareil (revue de code, 8A) =====
    Toutes les clés commencent par « axailes. ». Numéro de version : axailes.v. Au premier lancement de cette version,
    les anciennes clés (mfi…, axl_…, axwxo) sont recopiées sous leur nouveau nom puis effacées : rien n'est perdu.
@@ -8762,12 +8762,15 @@ const PL_SEED={id:'2026-12-07',days:{
  '2026-12-11':{slots:['10:00','11:15','12:30'],m:{lab:'Simu',a:'09:00',z:'13:45',dur:75,sim:1}}}};
 /* Modifications ponctuelles demandées par Alexandre, appliquées une fois par l'administrateur.
    reopen : rouvre le jour (annule la validation de l'ordre et les « desiderata validés » de chacun) pour que tout le monde rechoisisse. */
-const PL_PATCH=[{id:'2026-12-09-3tours',d:'2026-12-09',slots:['14:00','15:30','17:00'],m:{lab:'F-HMZG',a:'13:45',z:'18:30',dur:75,sim:0},reopen:1}];
+/* 08/12 : mercredi 9/12 refait, nouveau créneau 12h15-17h15 : briefing 12h15-12h30, 3 tours de 1h15 avec 15 min entre deux,
+   débriefing 16h45-17h00, marge 17h00-17h15. reset : tous les choix de Gilles, Alexandre et Mathéo sont effacés. */
+const PL_PATCH=[{id:'2026-12-09-1215',d:'2026-12-09',slots:['12:30','14:00','15:30'],m:{lab:'F-HMZG',a:'12:15',z:'17:15',dur:75,sim:0},reset:1}];
 async function plPatch(){if(!PL.admin||!PL.s)return;
  for(const P of PL_PATCH){const K='axailes.plpatch.'+P.id;try{if(localStorage.getItem(K))continue}catch(_){}
   const D=(PL.s.days||{})[P.d];if(P.d<plIso(new Date())){try{localStorage.setItem(K,'1')}catch(_){}continue}
   if(D&&(D.slots||[]).join()===P.slots.join()&&D.m&&D.m.z===P.m.z){try{localStorage.setItem(K,'1')}catch(_){}continue}
-  if(D&&D.ok)await plDo({action:'plan_admin',op:'unvalidate',d:P.d},S=>{const X=S.days[P.d];X.ok=0;delete X.ord;delete X.as});
+  if(P.reset&&D)await plDo({action:'plan_admin',op:'reset',d:P.d},S=>{const X=S.days[P.d];X.ok=0;['ord','as','w','c','f'].forEach(k=>delete X[k])});
+  else if(D&&D.ok)await plDo({action:'plan_admin',op:'unvalidate',d:P.d},S=>{const X=S.days[P.d];X.ok=0;delete X.ord;delete X.as});
   await plDo({action:'plan_admin',op:'days',days:{[P.d]:P.slots},meta:{[P.d]:P.m}},S=>{const X=S.days[P.d]=S.days[P.d]||{};X.slots=P.slots.slice();X.m=Object.assign({},P.m)});
   if(P.reopen)for(const c of plCrew()){const k=plKey(c),X=PL.s.days[P.d];if(X&&X.c&&X.c[k])await plDo({action:'plan_conf',who:k,days:[P.d],on:false},S=>{delete S.days[P.d].c[k]})}
   if(!PL.err){try{localStorage.setItem(K,'1')}catch(_){}}}}
