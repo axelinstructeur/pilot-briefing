@@ -1167,6 +1167,8 @@ body.role-eleve .instbanner{display:none}
 .plcfst span{display:inline-block;border-radius:999px;padding:3px 10px;font:700 13px var(--f-b)}.plcfst .ok{background:#DDF2E6;color:#14683F}.plcfst .wait{background:#FFF1D6;color:#8A5300}
 .plcfy{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#1E8E5A;color:#fff;font:800 12px var(--f-b)}.plbtn:disabled{opacity:.45;cursor:default}
 .pladd{margin:4px 0 6px;border:1.5px dashed #8FB1DA;background:#EAF1FB;color:#17375E;border-radius:999px;min-height:40px;padding:0 16px;font:800 14px var(--f-b);cursor:pointer}
+.pladd.sm{margin:0 0 0 auto;min-height:34px;padding:0 12px;font-size:13px}.plday.empty .pldh{display:flex;align-items:center;gap:10px}
+.plnew{display:flex;flex-direction:column;gap:2px;font:700 12px var(--f-b)}.plnew input{min-height:40px;border:1.5px solid var(--line);border-radius:10px;padding:0 8px;font:600 15px var(--f-b);background:var(--panel);color:var(--ink)}
 .pladdq{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 8px;padding:10px;border-radius:12px;background:#EAF1FB}.pladdq b{width:100%;font-size:14px}
 .pltl{margin:6px 0 2px}.pltlax{position:relative;height:16px;font:700 11px var(--f-b);color:var(--muted)}.pltlax span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
 .pltlbar{position:relative;height:78px;border-radius:12px;background:var(--line);overflow:hidden}
@@ -1546,7 +1548,7 @@ html.dark .qtsil,[data-theme=dark] .qtsil{filter:drop-shadow(0 0 1px rgba(255,25
 @media(max-width:560px){.tmrbs{grid-template-columns:1fr}}
 @media print{.tmr{display:none}}
 </style>
-<script src="config.js"></script><script>window.AX_BUILD="08/12/2026 · 16 h 53";</script><script>
+<script src="config.js"></script><script>window.AX_BUILD="08/12/2026 · 17 h 08";</script><script>
 /* ===== Mémoire de l'appareil (revue de code, 8A) =====
    Toutes les clés commencent par « axailes. ». Numéro de version : axailes.v. Au premier lancement de cette version,
    les anciennes clés (mfi…, axl_…, axwxo) sont recopiées sous leur nouveau nom puis effacées : rien n'est perdu.
@@ -8791,6 +8793,17 @@ function plAddHtml(d,D){if(!PL.admin||d<plIso(new Date()))return '';const n=(D.s
  if(PL.add!==d)return `<button type="button" class="pladd" data-pladd="${d}" aria-label="Ajouter un ${sim}">＋ Ajouter un ${sim}</button>`;
  const o=[];for(let i=0;i<=n;i++)o.push(`<button type="button" class="plbtn sec" data-pladdat="${d}|${i}">${i===0?`Avant le ${sim} 1`:i===n?`Après le ${sim} ${n}`:`Entre ${i} et ${i+1}`}</button>`);
  return `<div class="pladdq"><b>Où ajouter le ${sim} (${plHm(plMeta(D).dur).replace(':','h').replace(/^0/,'')}) ?</b>${o.join('')}<button type="button" class="plbtn sec" data-pladd="">Annuler</button></div>`}
+/* Jour vide : l'administrateur crée le tour 1 en donnant son heure de début.
+   Règle : 15 min de briefing avant, 1h15 de vol, 15 min de débriefing (les tours suivants avec « ＋ Ajouter un tour »). */
+function plNewHtml(d){return `<div class="pladdq"><b>Tour 1 du ${plLab(d)}</b>
+ <label class="plnew">Début du vol<input type="time" step="300" value="09:00" data-plnt="${d}"></label>
+ <label class="plnew">Avion ou Simu<input type="text" placeholder="F-HMZG" data-plnl="${d}" maxlength="24"></label>
+ <span class="muted">Briefing 15 min avant, vol 1h15, débriefing 15 min.</span>
+ <button type="button" class="plbtn" data-plnew="${d}">Créer le tour 1</button><button type="button" class="plbtn sec" data-pladd="">Annuler</button></div>`}
+function plNewDay(d){const q=a=>document.querySelector(`[${a}="${d}"]`),t=plTimes((q('data-plnt')||{}).value||'')[0];
+ if(!t){PL.err='Heure de début invalide.';plPaint();return}const lab=((q('data-plnl')||{}).value||'').trim().slice(0,24),n=plMn(t);
+ const m={lab,a:plHm(n-15),z:plHm(n+75+15),dur:75,sim:/simu/i.test(lab)?1:0};PL.add='';
+ plAdmin('days',{days:{[d]:[t]},meta:{[d]:m}},S=>{const X=S.days[d]=S.days[d]||{};X.slots=[t];X.m=Object.assign({},m)})}
 function plSeed(){if(!PL.admin||!PL.s)return;const K='axailes.plseed.'+PL_SEED.id;try{if(localStorage.getItem(K))return}catch(_){}
  const D=PL.s.days||{},todo=Object.keys(PL_SEED.days).filter(k=>!(D[k]&&(D[k].slots||[]).length));
  try{localStorage.setItem(K,'1')}catch(_){}
@@ -8864,7 +8877,7 @@ function plHead(){const C=plCrew();if(!C.length)return PL.admin?'<div class="car
  <p class="plcurtx">${tri.map(x=>`<b>${e(x.c.n)}</b> +${x.a} `).join(' · ')}</p>${(()=>{const R=plStats('9999-12-31'),M=C.filter(c=>R[plKey(c)].miss);return M.length?`<p class="plcurtx plmiss">Pas disponible : ${M.map(c=>`<b>${e(c.n)}</b> ${R[plKey(c)].miss} jour${R[plKey(c)].miss>1?'s':''}`).join(' · ')} : chaque jour compte comme un vol fait pour l\u2019ordre de choix.</p>`:''})()}
  <p class="muted">Avance sur le moins avancé, au départ : Mathéo +2, Alexandre +1, Gilles 0 ; puis +1 à chaque « vol fait ». Plus on est en retard, plus on a de points pour choisir son tour. Le curseur bouge quand l\u2019administrateur coche « vol fait ».</p></div>`}
 function plDay(d){const D=(PL.s.days||{})[d]||{},T=(D.slots||[]).slice().sort(),C=plCrew(),me=plMine(),past=d<plIso(new Date());
- if(!T.length)return `<div class="plday empty"><div class="pldh"><b>${plLab(d)}</b><span class="muted">pas de créneau saisi</span></div></div>`;
+ if(!T.length)return `<div class="plday empty"><div class="pldh"><b>${plLab(d)}</b><span class="muted">pas de créneau saisi</span>${PL.admin&&d>=plIso(new Date())&&PL.add!==d?`<button type="button" class="pladd sm" data-pladd="${d}">＋ Tour 1</button>`:''}</div>${PL.admin&&PL.add===d?plNewHtml(d):''}</div>`;
  const P=D.ok?{ord:D.ord,as:D.as,why:[]}:plPropose(d),miss=C.filter(c=>!plConfd(D,plKey(c)));
  const sim=plMeta(D).sim,W=[...T.map((t,i)=>['t'+(i+1),(sim?'Simu ':'Tour ')+(i+1),t]),['egal','Peu importe',''],['indispo','Pas disponible','']];
  const rows=P.ord.map((k,i)=>{const w=(D.w||{})[k],wt=plTour(w,T.length),mine=me&&plKey(me)===k,cf=plConfd(D,k),can=!D.ok&&(mine?!cf:PL.admin),ind=w==='indispo';
@@ -8911,11 +8924,12 @@ function plBody(){if(!PL.s)return PL.err?`<div class="card"><p class="dcwarn">${
  ${PL.tab==='saisie'&&PL.admin?plInput():PL.tab==='equipage'&&PL.admin?plCrewForm():plWeekHtml()+plRules()+plHist()}${PL.busy?'<p class="muted">Enregistrement…</p>':''}`}
 function plPaint(){const w=document.getElementById('plwrap');if(w)w.innerHTML=plBody()}
 if(typeof document!=='undefined'&&document.addEventListener){
- document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('#plwrap [data-pltab],#plwrap [data-plwk],#plwrap [data-plw],#plwrap [data-plval],#plwrap [data-plunval],#plwrap [data-plsavedays],#plwrap [data-plsavecrew],#plwrap [data-plparse],#plwrap [data-plconf],#plwrap [data-pladd],#plwrap [data-pladdat]');if(!t)return;const d=t.dataset;
+ document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('#plwrap [data-pltab],#plwrap [data-plwk],#plwrap [data-plw],#plwrap [data-plval],#plwrap [data-plunval],#plwrap [data-plsavedays],#plwrap [data-plsavecrew],#plwrap [data-plparse],#plwrap [data-plconf],#plwrap [data-pladd],#plwrap [data-pladdat],#plwrap [data-plnew]');if(!t)return;const d=t.dataset;
   if(d.pltab){PL.tab=d.pltab;plPaint()}
   else if(d.plwk){const m=plDate(plWeek()[0]);m.setDate(m.getDate()+7*(+d.plwk));PL.wk=plIso(m);plPaint()}
   else if(d.plw){const p=d.plw.split('|');plWish(p[0],p[1],p[2])}
   else if(d.pladd!==undefined){PL.add=d.pladd;plPaint()}
+  else if(d.plnew)plNewDay(d.plnew);
   else if(d.pladdat){const [x,i]=d.pladdat.split('|');plAddTour(x,+i)}
   else if(d.plconf!==undefined){const me=plMine();if(me)plConf(plKey(me),d.plconf==='1')}
   else if(d.plval)plValidate(d.plval);
