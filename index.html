@@ -1541,7 +1541,7 @@ html.dark .qtsil,[data-theme=dark] .qtsil{filter:drop-shadow(0 0 1px rgba(255,25
 @media(max-width:560px){.tmrbs{grid-template-columns:1fr}}
 @media print{.tmr{display:none}}
 </style>
-<script src="config.js"></script><script>window.AX_BUILD="08/12/2026 · 10 h 58";</script><script>
+<script src="config.js"></script><script>window.AX_BUILD="08/12/2026 · 11 h 02";</script><script>
 /* ===== Mémoire de l'appareil (revue de code, 8A) =====
    Toutes les clés commencent par « axailes. ». Numéro de version : axailes.v. Au premier lancement de cette version,
    les anciennes clés (mfi…, axl_…, axwxo) sont recopiées sous leur nouveau nom puis effacées : rien n'est perdu.
@@ -8892,6 +8892,8 @@ function authKeyOf(id){return id==='c00'?'soc':id==='c01'?'prep':id==='dcard'||i
 function tmApi(body){return authCall(Object.assign({token:(typeof authGet==='function'&&authGet()||{}).token||''},body),body.action==='team_preview'?15000:30000)}
 function tmPaint(){const r=document.getElementById('teamroot');if(!r)return;r.innerHTML=tmBody();tmPrevSet()}
 function tmPrevSet(){const fr=document.getElementById('tm-prev');if(fr&&TM.prev)fr.srcdoc=TM.prev}
+/* Le serveur renvoie la fiche modifiée sans le compte de connexions : on le garde */
+function tmKeep(o,n){if(o&&n){if(n.nb===undefined&&o.nb!==undefined)n.nb=o.nb;if(!n.derniere&&o.derniere)n.derniere=o.derniere}return n}
 async function tmLoad(){TM.loading=true;TM.err='';try{const j=await tmApi({action:'team_list'});if(j.ok){TM.list=j.list;TM.me=j.me;TM.quota=j.quota;TM.cnx=j.cnx||null;TM.old=false}else if(/inconnue/i.test(j.error||'')){TM.old=true}else TM.err=j.error||'Refusé'}catch(_){TM.err='Serveur injoignable. Vérifiez votre connexion.'}TM.loading=false;tmPaint();if(TM.list)tmPreview()}
 function teamStart(){if(window.MFI_API&&TM.list==null&&!TM.loading)tmLoad()}
 const tmE=x=>typeof e==='function'?e(x):String(x);
@@ -8901,7 +8903,7 @@ const tmM=em=>(TM.list||[]).find(m=>m.email===em);
 const tmCount=m=>TM_F.filter(f=>m.perms&&m.perms[f[0]]).length;
 function tmDef(role,k){return (TM_P[role]||TM_P.eleve)[2].indexOf(k)>=0}
 async function tmSave(em,patch){const m=tmM(em);if(!m)return;TM.busy=em;TM.err='';tmPaint();
- try{const j=await tmApi(Object.assign({action:'team_save',email:em,role:m.role,ov:m.ov},patch));if(j.ok){const i=TM.list.findIndex(x=>x.email===em);TM.list[i]=j.member}else TM.err=j.error||'Refusé'}catch(_){TM.err='Serveur injoignable.'}
+ try{const j=await tmApi(Object.assign({action:'team_save',email:em,role:m.role,ov:m.ov},patch));if(j.ok){const i=TM.list.findIndex(x=>x.email===em);TM.list[i]=tmKeep(TM.list[i],j.member)}else TM.err=j.error||'Refusé'}catch(_){TM.err='Serveur injoignable.'}
  TM.busy='';tmPaint()}
 function tmToggle(em,k){const m=tmM(em);if(!m||m.role==='admin')return;const on=m.perms[k]?0:1,ov=Object.assign({},m.ov);ov[k]=on;m.ov=ov;m.perms=Object.assign({},m.perms);m.perms[k]=on;tmPaint();tmSave(em,{ov:ov})}
 async function tmInvite(resend,em,newcode){const F=TM.f,mail=resend?em:F.email.trim();
@@ -8909,7 +8911,7 @@ async function tmInvite(resend,em,newcode){const F=TM.f,mail=resend?em:F.email.t
  if(!resend&&!(F.prenom.trim()||F.nom.trim())){TM.err='Saisissez au moins un prénom ou un nom.';tmPaint();return}
  TM.busy=resend?em:'new';TM.err='';TM.res=null;tmPaint();
  try{const body=resend?{action:'team_resend',email:em,newcode:!!newcode}:{action:'team_invite',email:mail,nom:(F.prenom.trim()+' '+F.nom.trim()).trim(),tel:F.tel,role:TM.role,ov:tmOvFrom(TM.role,tmNv()),message:F.msg};const j=await tmApi(body);
-  if(j.ok){const i=TM.list.findIndex(x=>x.email===j.member.email);if(i>=0)TM.list[i]=j.member;else TM.list.push(j.member);
+  if(j.ok){const i=TM.list.findIndex(x=>x.email===j.member.email);if(i>=0)TM.list[i]=tmKeep(TM.list[i],j.member);else TM.list.push(j.member);
    TM.res={email:j.member.email,nom:j.member.nom,code:j.code,url:j.url,mail:j.mail,role:j.role,tel:j.member.tel||''};if(!resend){TM.open=j.member.email;TM.f={prenom:'',nom:'',email:'',tel:'',msg:''};TM.nv=null}}
   else TM.err=j.error||'Refusé'}catch(_){TM.err='Serveur injoignable.'}
  TM.busy='';tmPaint();if(!resend)tmPreview()}
