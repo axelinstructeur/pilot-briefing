@@ -1166,6 +1166,8 @@ body.role-eleve .instbanner{display:none}
 .plconf h3{margin:0 0 6px}.plconf p{margin:4px 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px}.plcfok{color:#1E8E5A;font-weight:700}
 .plcfst span{display:inline-block;border-radius:999px;padding:3px 10px;font:700 13px var(--f-b)}.plcfst .ok{background:#DDF2E6;color:#14683F}.plcfst .wait{background:#FFF1D6;color:#8A5300}
 .plcfy{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#1E8E5A;color:#fff;font:800 12px var(--f-b)}.plbtn:disabled{opacity:.45;cursor:default}
+.pladd{margin:4px 0 6px;border:1.5px dashed #8FB1DA;background:#EAF1FB;color:#17375E;border-radius:999px;min-height:40px;padding:0 16px;font:800 14px var(--f-b);cursor:pointer}
+.pladdq{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 8px;padding:10px;border-radius:12px;background:#EAF1FB}.pladdq b{width:100%;font-size:14px}
 .pltl{margin:6px 0 2px}.pltlax{position:relative;height:16px;font:700 11px var(--f-b);color:var(--muted)}.pltlax span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
 .pltlbar{position:relative;height:78px;border-radius:12px;background:var(--line);overflow:hidden}
 .pltg{position:absolute;top:0;bottom:0;display:grid;place-items:center;font:800 11px var(--f-b);color:var(--muted);background:#DCE4EE;overflow:hidden}
@@ -1544,7 +1546,7 @@ html.dark .qtsil,[data-theme=dark] .qtsil{filter:drop-shadow(0 0 1px rgba(255,25
 @media(max-width:560px){.tmrbs{grid-template-columns:1fr}}
 @media print{.tmr{display:none}}
 </style>
-<script src="config.js"></script><script>window.AX_BUILD="08/12/2026 · 11 h 12";</script><script>
+<script src="config.js"></script><script>window.AX_BUILD="08/12/2026 · 16 h 49";</script><script>
 /* ===== Mémoire de l'appareil (revue de code, 8A) =====
    Toutes les clés commencent par « axailes. ». Numéro de version : axailes.v. Au premier lancement de cette version,
    les anciennes clés (mfi…, axl_…, axwxo) sont recopiées sous leur nouveau nom puis effacées : rien n'est perdu.
@@ -8758,13 +8760,41 @@ const PL_SEED={id:'2026-12-07',days:{
  '2026-12-09':{slots:['14:00','15:30'],m:{lab:'F-HMZG',a:'13:45',z:'17:00',dur:75,sim:0}},
  '2026-12-10':{slots:['09:00','10:30'],m:{lab:'F-HMZP',a:'08:45',z:'12:45',dur:75,sim:0}},
  '2026-12-11':{slots:['10:00','11:15','12:30'],m:{lab:'Simu',a:'09:00',z:'13:45',dur:75,sim:1}}}};
+/* Modifications ponctuelles demandées par Alexandre, appliquées une fois par l'administrateur.
+   reopen : rouvre le jour (annule la validation de l'ordre et les « desiderata validés » de chacun) pour que tout le monde rechoisisse. */
+const PL_PATCH=[{id:'2026-12-09-3tours',d:'2026-12-09',slots:['14:00','15:30','17:00'],m:{lab:'F-HMZG',a:'13:45',z:'18:30',dur:75,sim:0},reopen:1}];
+async function plPatch(){if(!PL.admin||!PL.s)return;
+ for(const P of PL_PATCH){const K='axailes.plpatch.'+P.id;try{if(localStorage.getItem(K))continue}catch(_){}
+  const D=(PL.s.days||{})[P.d];if(P.d<plIso(new Date())){try{localStorage.setItem(K,'1')}catch(_){}continue}
+  if(D&&(D.slots||[]).join()===P.slots.join()&&D.m&&D.m.z===P.m.z){try{localStorage.setItem(K,'1')}catch(_){}continue}
+  if(D&&D.ok)await plDo({action:'plan_admin',op:'unvalidate',d:P.d},S=>{const X=S.days[P.d];X.ok=0;delete X.ord;delete X.as});
+  await plDo({action:'plan_admin',op:'days',days:{[P.d]:P.slots},meta:{[P.d]:P.m}},S=>{const X=S.days[P.d]=S.days[P.d]||{};X.slots=P.slots.slice();X.m=Object.assign({},P.m)});
+  if(P.reopen)for(const c of plCrew()){const k=plKey(c),X=PL.s.days[P.d];if(X&&X.c&&X.c[k])await plDo({action:'plan_conf',who:k,days:[P.d],on:false},S=>{delete S.days[P.d].c[k]})}
+  if(!PL.err){try{localStorage.setItem(K,'1')}catch(_){}}}}
+/* « + » : ajouter un tour de 1h15 (durée du jour) à la position choisie, 15 min entre deux tours.
+   Avant le 1er : il passe plus tôt ; au milieu : les tours suivants sont décalés ; après : à la suite.
+   Les souhaits « Tour n » sont renumérotés et le jour est rouvert (chacun revalide ses desiderata). */
+async function plAddTour(d,pos){const D=PL.s.days[d];if(!D)return;const M=plMeta(D),G=15,st=M.dur+G,T=M.T.map(plMn);
+ let nt;if(pos<=0)nt=[T[0]-st,...T];else if(pos>=T.length)nt=[...T,T[T.length-1]+st];else nt=[...T.slice(0,pos),T[pos-1]+st,...T.slice(pos).map(x=>x+st)];
+ if(nt[0]-G<0||nt[nt.length-1]+M.dur+G>24*60){PL.err='Ce tour sortirait de la journée.';plPaint();return}
+ const slots=nt.map(plHm),m=Object.assign({},D.m||{},{lab:M.lab,a:plHm(Math.min(M.a,nt[0]-G)),z:plHm(Math.max(M.z,nt[nt.length-1]+M.dur+G)),dur:M.dur,sim:M.sim?1:0});
+ PL.add='';
+ if(D.ok)await plDo({action:'plan_admin',op:'unvalidate',d},S=>{const X=S.days[d];X.ok=0;delete X.ord;delete X.as});
+ await plDo({action:'plan_admin',op:'days',days:{[d]:slots},meta:{[d]:m}},S=>{const X=S.days[d];X.slots=slots.slice();X.m=Object.assign({},m)});
+ const W=Object.assign({},PL.s.days[d].w||{});
+ for(const k of Object.keys(W)){const t=/^t(\d+)$/.exec(W[k]);if(t&&+t[1]>pos){const w='t'+(+t[1]+1);await plDo({action:'plan_wish',d,who:k,w},S=>{S.days[d].w[k]=w})}}
+ for(const k of Object.keys(PL.s.days[d].c||{}))await plDo({action:'plan_conf',who:k,days:[d],on:false},S=>{delete S.days[d].c[k]})}
+function plAddHtml(d,D){if(!PL.admin||d<plIso(new Date()))return '';const n=(D.slots||[]).length,sim=plMeta(D).sim?'simu':'tour';
+ if(PL.add!==d)return `<button type="button" class="pladd" data-pladd="${d}" aria-label="Ajouter un ${sim}">＋ Ajouter un ${sim}</button>`;
+ const o=[];for(let i=0;i<=n;i++)o.push(`<button type="button" class="plbtn sec" data-pladdat="${d}|${i}">${i===0?`Avant le ${sim} 1`:i===n?`Après le ${sim} ${n}`:`Entre ${i} et ${i+1}`}</button>`);
+ return `<div class="pladdq"><b>Où ajouter le ${sim} (${plHm(plMeta(D).dur).replace(':','h').replace(/^0/,'')}) ?</b>${o.join('')}<button type="button" class="plbtn sec" data-pladd="">Annuler</button></div>`}
 function plSeed(){if(!PL.admin||!PL.s)return;const K='axailes.plseed.'+PL_SEED.id;try{if(localStorage.getItem(K))return}catch(_){}
  const D=PL.s.days||{},todo=Object.keys(PL_SEED.days).filter(k=>!(D[k]&&(D[k].slots||[]).length));
  try{localStorage.setItem(K,'1')}catch(_){}
  if(!todo.length)return;const days={},meta={};todo.forEach(k=>{days[k]=PL_SEED.days[k].slots;meta[k]=PL_SEED.days[k].m});
  plAdmin('days',{days,meta},S=>{S.days=S.days||{};todo.forEach(k=>{S.days[k]=Object.assign(S.days[k]||{},{slots:days[k].slice(),m:Object.assign({},meta[k])})})})}
 async function plLoad(){PL.load=true;try{plTake(await plApi({action:'plan_get'}));PL.demo=false;PL.err=''}catch(x){if(x.message==='demo'||(typeof chDemoErr==='function'&&chDemoErr(x.message))){PL.demo=true;PL.s=plLocal()||plDef();PL.me=PL.s.crew[0].e;PL.admin=true}else PL.err='Lecture impossible : '+x.message}
- PL.load=false;if(st.c==='planif')plPaint();plSeed()}
+ PL.load=false;if(st.c==='planif')plPaint();plSeed();setTimeout(plPatch,800)}
 /* Toute modification : sur le serveur si possible, sinon sur l'appareil (démonstration) */
 async function plDo(b,local){PL.busy=true;PL.err='';plPaint();
  if(PL.demo){local(PL.s);plSaveLocal();PL.busy=false;plPaint();return}
@@ -8842,7 +8872,7 @@ function plDay(d){const D=(PL.s.days||{})[d]||{},T=(D.slots||[]).slice().sort(),
  const R=P.R||plStats(d);
  const calc=`<details class="plcalc"><summary>Détail du calcul (visible de tous)</summary><table class="nvt"><thead><tr><th>Personne</th><th>Retard<br><small>× ${PL_K.vol}</small></th><th>Vols manqués<br><small>comptés volés</small></th><th>A cédé<br><small>× ${PL_K.cede}</small></th><th>1er créneau<br><small>× −${PL_K.prem}</small></th><th>Pas dispo<br><small>× −${PL_K.indispo}</small></th><th>Points</th></tr></thead><tbody>${P.ord.map((k,i)=>{const r=R[k];return `<tr><td>${plChip(k,i)}</td><td>${r.ret} vol${r.ret>1?'s':''}</td><td>${r.miss}</td><td>${r.cede}</td><td>${r.prem}</td><td>${r.indispo}</td><td><b>${r.pts}</b></td></tr>`}).join('')}</tbody></table><p class="plwhy">Retard = écart de vols avec le plus avancé, en comptant chaque jour « pas disponible » comme un vol fait. Les autres colonnes portent sur les 21 jours validés avant ce jour. Le plus de points choisit son tour en premier.</p></details>`;
  return `<div class="plday${D.ok?' ok':''}"><div class="pldh"><b>${plLab(d)}</b>${(()=>{const M=plMeta(D);return `<span class="plslots">${M.lab?`<i>${e(M.lab)}</i>`:''}<i>${plHm(M.a)}–${plHm(M.z)}</i><i>${T.length} ${M.sim?'simus':'tours'} de ${plHm(M.dur).replace(':','h').replace(/^0/,'')}</i></span>`})()}${D.ok?'<span class="plok">✓ validé</span>':miss.length?`<span class="plwait">desiderata pas encore validés : ${miss.map(c=>e(c.n)).join(', ')}</span>`:'<span class="plready">tout le monde a validé ses desiderata</span>'}</div>
- ${plTL(d,D,P)}${rows}${!D.ok&&P.why.length?`<p class="plwhy">Pourquoi cet ordre : ${P.why.map(e).join(' ; ')}.</p>`:''}${calc}
+ ${plTL(d,D,P)}${plAddHtml(d,D)}${rows}${!D.ok&&P.why.length?`<p class="plwhy">Pourquoi cet ordre : ${P.why.map(e).join(' ; ')}.</p>`:''}${calc}
  ${PL.admin&&!past?`<div class="plact">${D.ok?`<button type="button" class="plbtn sec" data-plunval="${d}">Rouvrir</button>`:`<button type="button" class="plbtn" data-plval="${d}">✓ Valider cet ordre</button>`}</div>`:PL.admin&&D.ok?`<div class="plact"><button type="button" class="plbtn sec" data-plunval="${d}">Rouvrir</button></div>`:''}</div>`}
 function plWeekHtml(){const W=plWeek(),a=plDate(W[0]),b=plDate(W[6]);
  return `<div class="plnav"><button type="button" class="plbtn sec" data-plwk="-1" aria-label="Semaine précédente">‹</button><b>Semaine du ${a.getDate()}/${a.getMonth()+1} au ${b.getDate()}/${b.getMonth()+1}</b><button type="button" class="plbtn sec" data-plwk="1" aria-label="Semaine suivante">›</button></div>
@@ -8878,10 +8908,12 @@ function plBody(){if(!PL.s)return PL.err?`<div class="card"><p class="dcwarn">${
  ${PL.tab==='saisie'&&PL.admin?plInput():PL.tab==='equipage'&&PL.admin?plCrewForm():plWeekHtml()+plRules()+plHist()}${PL.busy?'<p class="muted">Enregistrement…</p>':''}`}
 function plPaint(){const w=document.getElementById('plwrap');if(w)w.innerHTML=plBody()}
 if(typeof document!=='undefined'&&document.addEventListener){
- document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('#plwrap [data-pltab],#plwrap [data-plwk],#plwrap [data-plw],#plwrap [data-plval],#plwrap [data-plunval],#plwrap [data-plsavedays],#plwrap [data-plsavecrew],#plwrap [data-plparse],#plwrap [data-plconf]');if(!t)return;const d=t.dataset;
+ document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('#plwrap [data-pltab],#plwrap [data-plwk],#plwrap [data-plw],#plwrap [data-plval],#plwrap [data-plunval],#plwrap [data-plsavedays],#plwrap [data-plsavecrew],#plwrap [data-plparse],#plwrap [data-plconf],#plwrap [data-pladd],#plwrap [data-pladdat]');if(!t)return;const d=t.dataset;
   if(d.pltab){PL.tab=d.pltab;plPaint()}
   else if(d.plwk){const m=plDate(plWeek()[0]);m.setDate(m.getDate()+7*(+d.plwk));PL.wk=plIso(m);plPaint()}
   else if(d.plw){const p=d.plw.split('|');plWish(p[0],p[1],p[2])}
+  else if(d.pladd!==undefined){PL.add=d.pladd;plPaint()}
+  else if(d.pladdat){const [x,i]=d.pladdat.split('|');plAddTour(x,+i)}
   else if(d.plconf!==undefined){const me=plMine();if(me)plConf(plKey(me),d.plconf==='1')}
   else if(d.plval)plValidate(d.plval);
   else if(d.plunval)plUnval(d.plunval);
