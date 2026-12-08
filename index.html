@@ -1550,7 +1550,7 @@ html.dark .qtsil,[data-theme=dark] .qtsil{filter:drop-shadow(0 0 1px rgba(255,25
 @media(max-width:560px){.tmrbs{grid-template-columns:1fr}}
 @media print{.tmr{display:none}}
 </style>
-<script src="config.js"></script><script>window.AX_BUILD="08/12/2026 · 17 h 23";</script><script>
+<script src="config.js"></script><script>window.AX_BUILD="08/12/2026 · 17 h 47";</script><script>
 /* ===== Mémoire de l'appareil (revue de code, 8A) =====
    Toutes les clés commencent par « axailes. ». Numéro de version : axailes.v. Au premier lancement de cette version,
    les anciennes clés (mfi…, axl_…, axwxo) sont recopiées sous leur nouveau nom puis effacées : rien n'est perdu.
@@ -2319,7 +2319,7 @@ COURSES.push({id:'c19',n:'19',title:'Sortie de virage engagé',vol:'Vol 15 · PP
  obj:`Détecter une situation de virage engagé et effectuer la procédure de sortie.`,
  util:`Reprendre le contrôle de l’avion après une perte de conscience de la situation (IMC, fascination de cible).`,
  rap:[`Facteur de charge en virage`,`Limitations de l’avion`],
- ideas:[[`Définition`,`Position inusuelle : assiette négative non maîtrisée et inclinaison qui augmente. La vitesse et le taux de chute augmentent vite.`],[`Pas de facteur de charge au début`,`Le vol est symétrique, n = 1. Si Φ dépasse 90°, tirer aggrave le phénomène.`],[`Procédure : W = 0, Φ = 0°`,`Puis ressource souple vers θ de remise de gaz. Si Vi < Vi croisière, puissance de montée.`],[`Ne jamais tirer avant Φ = 0°`,`Anticiper la ressource est l’erreur classique.`],[`Reprise des commandes : annonce claire`,`Annonce « I HAVE CONTROLS », réponse « YOU HAVE CONTROLS » (CPTM P-Mentor Ed. 3, Call outs, p. 23). À confirmer : l’élève lâche le manche dès l’annonce (remarque Mathéo, source « UPRT FI avec démonstration » absente des documents du projet).`]],
+ ideas:[[`Définition`,`Position inusuelle : assiette négative non maîtrisée et inclinaison qui augmente. La vitesse et le taux de chute augmentent vite.`],[`Pas de facteur de charge au début`,`Le vol est symétrique, n = 1. Si Φ dépasse 90°, tirer aggrave le phénomène.`],[`Procédure : W = 0, Φ = 0°`,`Puis ressource souple vers θ de remise de gaz. Si Vi < Vi croisière, puissance de montée.`],[`Ne jamais tirer avant Φ = 0°`,`Anticiper la ressource est l’erreur classique.`],[`Reprise des commandes : annonce claire`,`Annonce « I HAVE CONTROLS », réponse « YOU HAVE CONTROLS » (CPTM P-Mentor Ed. 3, Call outs, p. 23). À confirmer : l’élève lâche le manche dès l’annonce (remarque Mattéo, source « UPRT FI avec démonstration » absente des documents du projet).`]],
  stepsT:`Procédure de sortie`,steps:[[`Identifier`,`θ négative, Φ en augmentation, Vi et Vz qui augmentent.`],[`Puissance réduite`,`W = 0 (ralenti). Surveiller le régime d’une hélice à pas fixe.`],[`Φ = 0°`,`On remet les ailes à plat, en conservant la symétrie.`],[`Ressource souple`,`Vers θ de remise de gaz. Pas de brutalité : attention au facteur de charge.`],[`Vi inférieure à Vi croisière`,`Puissance de montée.`]],
  vals:['#Limites','vne','va','nlim','bank','#Facteur de charge','l60','l60b'],
  ac:{pm:[`VNE 135 kt, VA 102 kt. L’avion est fin : il accélère vite.`],p2:[`VNE 169 kt, VA 120 kt. Plus l’avion est léger, plus VA est faible.`]},
@@ -7896,7 +7896,7 @@ function p2Levers(c){if(!c||P2LEV_C.indexOf(c.id)<0)return '';
    Pour retirer tout ce module à la publication finale : RV_ON=false, ou supprimer review.js de build.sh/test.js
    et les lignes marquées "rv" dans app.js. */
 const RV_ON=false; /* relecture terminée (30/11/2026) : module désactivé, seul l’avertissement d’ouverture reste */
-const RV_PEOPLE={ax:{n:'Alexandre',i:'A',col:'#6C4DD8'},mt:{n:'Mathéo',i:'M',col:'#0B7F69'},gl:{n:'Gilles',i:'G',col:'#C2255C'}};
+const RV_PEOPLE={ax:{n:'Alexandre',i:'A',col:'#6C4DD8'},mt:{n:'Mattéo',i:'M',col:'#0B7F69'},gl:{n:'Gilles',i:'G',col:'#C2255C'}};
 /* Répartition des cours (décidée par Alexandre le 20/11/2026). Tout cours non listé ici : Alexandre. */
 const RV_OWN={c07:'mt',c10:'mt',c13:'mt',c19:'mt',c28:'mt',c36:'mt',
  c05:'gl',c06:'gl',c09b:'gl',c12:'gl',c16:'gl',c29:'gl'};
@@ -7966,7 +7966,7 @@ function rvRefresh(){try{const c=course();if(c.rev){const b=document.getElementB
 function rvFiltered(){const f=RV.f;return rvLoad().filter(r=>(!f.c||r.c===f.c)&&(!f.who||r.who===f.who)&&(!f.stt||r.stt===f.stt)&&(!f.ty||r.ty===f.ty)).sort((a,b)=>(rvCourse(a.c)?COURSES.indexOf(rvCourse(a.c)):99)-(rvCourse(b.c)?COURSES.indexOf(rvCourse(b.c)):99)||a.at-b.at)}
 function rvSynHtml(){const all=rvLoad(),f=RV.f,list=rvFiltered(),cs=COURSES.filter(rvIsC),by={};list.forEach(r=>(by[r.c]=by[r.c]||[]).push(r));
  const sel=(k,opts,lab)=>`<label>${lab}<select data-rvfl="${k}"><option value="">Tous</option>${opts.map(o=>`<option value="${rvA(o[0])}" ${f[k]===o[0]?'selected':''}>${e(o[1])}</option>`).join('')}</select></label>`;
- return `<div class="rvsyn"><p class="rvinfo">Remarques de cette copie : <b>${all.length}</b> (les tiennes + celles que tu as importées). Pour voir celles de Mathéo et Gilles : <b>Importer des remarques</b> (menu de gauche) avec leurs fichiers .json. Rien n’est intégré au cours tant que tu ne l’as pas décidé.</p>
+ return `<div class="rvsyn"><p class="rvinfo">Remarques de cette copie : <b>${all.length}</b> (les tiennes + celles que tu as importées). Pour voir celles de Mattéo et Gilles : <b>Importer des remarques</b> (menu de gauche) avec leurs fichiers .json. Rien n’est intégré au cours tant que tu ne l’as pas décidé.</p>
  <div class="rvtools"><button data-rv="expall">Exporter tout (.json)</button><button data-rv="expcsv">Tableau (.csv, Excel)</button><button data-rv="expmd">Remarques validées pour Claude (.md)</button><button class="rvdanger" data-rv="wipe">Vider cette copie</button></div>
  <div class="rvfilt">${sel('c',cs.map(c=>[c.id,c.n+' · '+c.title]),'Cours')}${sel('who',Object.keys(RV_PEOPLE).map(k=>[k,RV_PEOPLE[k].n]),'Auteur')}${sel('stt',Object.keys(RV_ST).map(k=>[k,RV_ST[k]]),'Statut')}${sel('ty',RV_TYPES.map(t=>[t,t]),'Type')}</div>
  <p class="rvcnt">${list.length} remarque(s) affichée(s)</p>
@@ -8496,7 +8496,7 @@ async function pnSend(){pnSave();PN.err='';
 function pnShrink(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',.8))};im.onerror=()=>res(null);im.src=r.result};r.onerror=()=>res(null);r.readAsDataURL(file)})}
 function toolRender(c){$('#nav').innerHTML=navHtml();
  if(c.tool==='equipe'){$('#main').innerHTML=`<div class="wrap"><header class="chead"><div><div class="kick">Administration</div><h1>Équipe et accès</h1><div class="vol">Inviter, choisir le type d’accès, voir qui a accès à quoi · réservé à l’administrateur</div></div></header>${typeof teamPage==='function'?teamPage():''}</div>`;$('#main').scrollTop=0;document.title='AXAILES Briefing';if(typeof teamStart==='function')teamStart();return}
- $('#main').innerHTML=`<div class="wrap"><header class="chead"><div><div class="kick">${c.tool==='legal'?'Informations':'Outils'}</div><h1>${e(c.title)}</h1><div class="vol">${c.tool==='fuel'?'Carburant au retour et carburant souhaité, avion par avion · fil vidé chaque soir':c.tool==='planif'?'Qui choisit son créneau en premier, de façon équitable · Alexandre, Mathéo et Gilles':c.tool==='idee'?'Panne du site, erreur sur une page ou suggestion · une conversation par remontée avec Alexandre':c.tool==='panne'?'Réservé aux instructeurs · alerte envoyée à la mécanique':c.tool==='legal'?'Éditeur, hébergement, limites d’usage, données personnelles':'Ma position et les trafics ADS-B autour · iPad en double écran'}</div></div></header>${c.tool==='planif'?plPage():c.tool==='fuel'?chFuelPage():c.tool==='idee'?chIdeePage():c.tool==='panne'?pnPage():c.tool==='legal'?legalPage():adsbPage()}</div>`;
+ $('#main').innerHTML=`<div class="wrap"><header class="chead"><div><div class="kick">${c.tool==='legal'?'Informations':'Outils'}</div><h1>${e(c.title)}</h1><div class="vol">${c.tool==='fuel'?'Carburant au retour et carburant souhaité, avion par avion · fil vidé chaque soir':c.tool==='planif'?'Qui choisit son créneau en premier, de façon équitable · Alexandre, Mattéo et Gilles':c.tool==='idee'?'Panne du site, erreur sur une page ou suggestion · une conversation par remontée avec Alexandre':c.tool==='panne'?'Réservé aux instructeurs · alerte envoyée à la mécanique':c.tool==='legal'?'Éditeur, hébergement, limites d’usage, données personnelles':'Ma position et les trafics ADS-B autour · iPad en double écran'}</div></div></header>${c.tool==='planif'?plPage():c.tool==='fuel'?chFuelPage():c.tool==='idee'?chIdeePage():c.tool==='panne'?pnPage():c.tool==='legal'?legalPage():adsbPage()}</div>`;
  $('#main').scrollTop=0;document.title='AXAILES Briefing';if(c.tool==='adsb'&&typeof axStart==='function')axStart();if(c.tool==='fuel'||c.tool==='idee'){chStart();if(c.tool==='fuel'){chSeen('fuel');const t=document.getElementById('chf-thread');if(t)t.scrollTop=t.scrollHeight}}}
 if(typeof document!=='undefined'&&document.addEventListener){
  document.addEventListener('click',ev=>{const t=ev.target.closest?ev.target:null;if(!t||!t.closest('.pnwrap'))return;
@@ -8716,13 +8716,13 @@ const PL_COL=[['#1E8E5A','#fff','vert'],['#E7B416','#3B2A00','jaune'],['#C9352D'
 const PL_K={vol:10,cede:3,prem:2,indispo:3};
 /* Avance de départ, inscrite dans le code (Alexandre, 08/12/2026 : l'outil démarre en cours de formation).
    Vols comptés = avance de départ + vols cochés « vol fait » dans l'outil. */
-const PL_BASE={alexandre:1,'mathéo':2,matheo:2,matteo:2,gilles:0};
+const PL_BASE={alexandre:1,'mattéo':2,'mathéo':2,matheo:2,matteo:2,gilles:0};
 function plVol(c){return (PL_BASE[String(c&&c.n||'').trim().toLowerCase()]||0)+(+(c&&c.vol)||0)}
 /* souhait enregistré → n° de tour voulu (anciens souhaits « tot » / « tard » repris) */
 function plTour(w,n){if(w==='tot')return 1;if(w==='tard')return n;const m=/^t(\d+)$/.exec(w||'');return m?+m[1]:0}
 const PL_J=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
 function plDef(){const a=typeof authGet==='function'?authGet():null,me=(a&&a.email)||'moi@demo';
-  return {v:1,crew:[{e:me,n:'Alexandre',vol:0},{e:'',n:'Mathéo',vol:0},{e:'',n:'Gilles',vol:0}],days:{}}}
+  return {v:1,crew:[{e:me,n:'Alexandre',vol:0},{e:'',n:'Mattéo',vol:0},{e:'',n:'Gilles',vol:0}],days:{}}}
 function plIso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function plDate(s){const p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2],12)}
 function plMon(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate(),12),k=(x.getDay()+6)%7;x.setDate(x.getDate()-k);return x}
@@ -8768,9 +8768,11 @@ const PL_SEED={id:'2026-12-07',days:{
 /* Modifications ponctuelles demandées par Alexandre, appliquées une fois par l'administrateur.
    reopen : rouvre le jour (annule la validation de l'ordre et les « desiderata validés » de chacun) pour que tout le monde rechoisisse. */
 /* 08/12 : mercredi 9/12 refait, nouveau créneau 12h15-17h15 : briefing 12h15-12h30, 3 tours de 1h15 avec 15 min entre deux,
-   débriefing 16h45-17h00, marge 17h00-17h15. reset : tous les choix de Gilles, Alexandre et Mathéo sont effacés. */
+   débriefing 16h45-17h00, marge 17h00-17h15. reset : tous les choix de Gilles, Alexandre et Mattéo sont effacés. */
 const PL_PATCH=[{id:'2026-12-09-1215',d:'2026-12-09',slots:['12:30','14:00','15:30'],m:{lab:'F-HMZG',a:'12:15',z:'17:15',dur:75,sim:0},reset:1}];
 async function plPatch(){if(!PL.admin||!PL.s)return;
+ /* 08/12 : orthographe « Mattéo » demandée par Alexandre (l'ancienne ligne « Mathéo » est renommée une fois) */
+ if((PL.s.crew||[]).some(c=>c.n==='Mathéo')){const crew=PL.s.crew.map(c=>Object.assign({},c,{n:c.n==='Mathéo'?'Mattéo':c.n}));await plDo({action:'plan_admin',op:'crew',crew},S=>{S.crew=crew})}
  for(const P of PL_PATCH){const K='axailes.plpatch.'+P.id;try{if(localStorage.getItem(K))continue}catch(_){}
   const D=(PL.s.days||{})[P.d];if(P.d<plIso(new Date())){try{localStorage.setItem(K,'1')}catch(_){}continue}
   if(D&&(D.slots||[]).join()===P.slots.join()&&D.m&&D.m.z===P.m.z){try{localStorage.setItem(K,'1')}catch(_){}continue}
@@ -8899,7 +8901,7 @@ function plHead(){const C=plCrew();if(!C.length)return PL.admin?'<div class="car
  
  return `<div class="card plcur"><h3>Qui en est où</h3><div class="plcurz"><div class="plcurp" style="height:${50+36*(rows.length-1)}px">${pins}</div><div class="plcurl"><i style="left:${pc(0)};right:${(100-parseFloat(pc(mx))).toFixed(1)}%"></i></div><div class="plcurt">${ticks.join('')}</div></div>
  <p class="plcurtx">${tri.map(x=>`<b>${e(x.c.n)}</b> +${x.a} `).join(' · ')}</p>${(()=>{const R=plStats('9999-12-31'),M=C.filter(c=>R[plKey(c)].miss);return M.length?`<p class="plcurtx plmiss">Pas disponible : ${M.map(c=>`<b>${e(c.n)}</b> ${R[plKey(c)].miss} jour${R[plKey(c)].miss>1?'s':''}`).join(' · ')} : chaque jour compte comme un vol fait pour l\u2019ordre de choix.</p>`:''})()}
- <p class="muted">Avance sur le moins avancé, au départ : Mathéo +2, Alexandre +1, Gilles 0 ; puis +1 à chaque « vol fait ». Plus on est en retard, plus on a de points pour choisir son tour. Le curseur bouge quand l\u2019administrateur coche « vol fait ».</p></div>`}
+ <p class="muted">Avance sur le moins avancé, au départ : Mattéo +2, Alexandre +1, Gilles 0 ; puis +1 à chaque « vol fait ». Plus on est en retard, plus on a de points pour choisir son tour. Le curseur bouge quand l\u2019administrateur coche « vol fait ».</p></div>`}
 function plDay(d){const D=(PL.s.days||{})[d]||{},T=(D.slots||[]).slice().sort(),C=plCrew(),me=plMine(),past=d<plIso(new Date());
  if(!T.length)return `<div class="plday empty"><div class="pldh"><b>${plLab(d)}</b><span class="muted">pas de créneau saisi</span>${PL.admin&&d>=plIso(new Date())&&PL.add!==d?`<button type="button" class="pladd sm" data-pladd="${d}">＋ Tour 1</button>`:''}</div>${PL.admin&&PL.add===d?plNewHtml(d):''}</div>`;
  const P=D.ok?{ord:D.ord,as:D.as,why:[]}:plPropose(d),miss=C.filter(c=>!plConfd(D,plKey(c)));
@@ -8928,7 +8930,7 @@ function plInput(){const W=plWeek();
  <label>Durée d'un tour<select data-pldur="${d}">${[45,60,75,90,105,120].map(n=>`<option value="${n}"${(+m.dur||75)===n?' selected':''}>${plHm(n).replace(':','h').replace(/^0/,'')}</option>`).join('')}</select></label></fieldset>`}).join('')}</div>
  <details><summary>Coller le texte de la planif</summary><textarea data-plpaste rows="5" placeholder="mer 9/12 · F-HMZG · bloc 13h45-17h00 · tours 14h00 15h30 · durée 1h15&#10;ven 11/12 · Simu · bloc 9h00-13h45 · tours 10h00 11h15 12h30 · durée 1h15"></textarea><button type="button" class="plbtn sec" data-plparse>Lire le texte</button></details>
  <p><button type="button" class="plbtn" data-plsavedays>Enregistrer la semaine</button> <span class="muted">Un jour déjà validé n'est pas modifié.</span></p></div>`}
-function plCrewForm(){const CR=(PL.s.crew&&PL.s.crew.length)?PL.s.crew:plDef().crew;return `<div class="card"><h3>L'équipage</h3><p class="muted">Nom, adresse de connexion à l'application et vols cochés depuis le début de l'outil (laissez 0 au départ : l'avance de départ Mathéo +2, Alexandre +1, Gilles 0 est déjà comptée). Seules ces trois personnes et l'administrateur voient l'outil.</p>
+function plCrewForm(){const CR=(PL.s.crew&&PL.s.crew.length)?PL.s.crew:plDef().crew;return `<div class="card"><h3>L'équipage</h3><p class="muted">Nom, adresse de connexion à l'application et vols cochés depuis le début de l'outil (laissez 0 au départ : l'avance de départ Mattéo +2, Alexandre +1, Gilles 0 est déjà comptée). Seules ces trois personnes et l'administrateur voient l'outil.</p>
  <div class="plcf">${CR.map((c,i)=>`<div class="plcfr"><input type="text" data-plc="${i}|n" value="${e(c.n)}" aria-label="Nom"><input type="email" data-plc="${i}|e" value="${e(c.e)}" placeholder="adresse e-mail" aria-label="Adresse"><input type="number" min="0" inputmode="numeric" data-plc="${i}|vol" value="${+c.vol||0}" aria-label="Vols faits"><small>vols</small></div>`).join('')}</div>
  <p><button type="button" class="plbtn" data-plsavecrew>Enregistrer l'équipage</button></p></div>`}
 function plRules(){return `<details class="card plrules" open><summary>Comment l'application décide (transparence)</summary>
