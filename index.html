@@ -1161,6 +1161,7 @@ body.role-eleve .instbanner{display:none}
 .plpn{display:flex;align-items:center;gap:5px;background:#0B2545;color:#fff;border-radius:999px;padding:3px 10px;font:800 13px var(--f-b);white-space:nowrap}.plpn b{background:#fff;color:#0B2545;border-radius:999px;padding:0 6px;font-size:12px}.plpn.me{background:#2A72D4}.plpn.me b{color:#2A72D4}
 .plcurl{position:relative;height:8px;border-radius:99px;background:var(--line)}.plcurl i{position:absolute;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#C9352D,#E7B416,#1E8E5A)}
 .plcurt{position:relative;height:18px;margin-top:3px;font:700 11.5px var(--f-b);color:var(--muted)}.plcurt span{position:absolute;transform:translateX(-50%)}
+.plmiss{font-size:13px;color:#9B2C26}
 .plcurtx{margin:6px 0 2px;font-size:14px}.plcurtx small{color:var(--muted)}
 .pltl{margin:6px 0 2px}.pltlax{position:relative;height:16px;font:700 11px var(--f-b);color:var(--muted)}.pltlax span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
 .pltlbar{position:relative;height:78px;border-radius:12px;background:var(--line);overflow:hidden}
@@ -1540,7 +1541,7 @@ html.dark .qtsil,[data-theme=dark] .qtsil{filter:drop-shadow(0 0 1px rgba(255,25
 @media(max-width:560px){.tmrbs{grid-template-columns:1fr}}
 @media print{.tmr{display:none}}
 </style>
-<script src="config.js"></script><script>window.AX_BUILD="08/12/2026 · 10 h 55";</script><script>
+<script src="config.js"></script><script>window.AX_BUILD="08/12/2026 · 10 h 58";</script><script>
 /* ===== Mémoire de l'appareil (revue de code, 8A) =====
    Toutes les clés commencent par « axailes. ». Numéro de version : axailes.v. Au premier lancement de cette version,
    les anciennes clés (mfi…, axl_…, axwxo) sont recopiées sous leur nouveau nom puis effacées : rien n'est perdu.
@@ -8697,13 +8698,13 @@ if(typeof document!=='undefined'&&document.addEventListener&&typeof process==='u
    But 1 : que les trois stagiaires avancent au même rythme. But 2 : un arbitrage clair de « qui commence en premier ».
    Règle (choix d'Alexandre, 08/12/2026 : « retard + équilibre des créneaux », puis desiderata et pénalité d'indisponibilité) :
      points du jour = 10 × vols de retard sur le premier + 3 × fois où l'on a cédé son souhait − 2 × fois où l'on a eu le 1er créneau
-                      − 5 × jours « pas disponible » (sur les 21 derniers jours validés). Le plus de points choisit d'abord ; égalité : tour à tour.
+                      − 3 × jours « pas disponible » (21 derniers jours) ; et chaque jour « pas disponible » compte comme un vol fait dans le retard. Le plus de points choisit d'abord ; égalité : tour à tour.
      Desiderata de chacun pour chaque jour : Tour 1, Tour 2, Tour 3…, « peu importe » ou « pas disponible ».
-     Poids 10 / 3 / 2 / 5 choisis par l'application : À CONFIRMER par Alexandre. Le détail du calcul est visible de tous.
+     Poids 10 / 3 / 2 / 3 choisis par l'application : À CONFIRMER par Alexandre. Le détail du calcul est visible de tous.
    Serveur : Code.gs, actions plan_get / plan_wish / plan_admin (feuille « Planif »). Sans serveur : démonstration sur l'appareil. */
 const PL={s:null,me:'',admin:false,err:'',busy:false,demo:false,load:false,wk:null,tab:'sem',img:null,edit:null,msg:''};
 const PL_COL=[['#1E8E5A','#fff','vert'],['#E7B416','#3B2A00','jaune'],['#C9352D','#fff','rouge']];
-const PL_K={vol:10,cede:3,prem:2,indispo:5};
+const PL_K={vol:10,cede:3,prem:2,indispo:3};
 /* Avance de départ, inscrite dans le code (Alexandre, 08/12/2026 : l'outil démarre en cours de formation).
    Vols comptés = avance de départ + vols cochés « vol fait » dans l'outil. */
 const PL_BASE={alexandre:1,'mathéo':2,matheo:2,matteo:2,gilles:0};
@@ -8722,15 +8723,20 @@ function plCrew(){return ((PL.s&&PL.s.crew)||[]).filter(c=>c.n)}
 function plKey(c){return c.e||c.n}
 function plName(k){const c=plCrew().find(x=>plKey(x)===k);return c?c.n:k}
 function plMine(){return plCrew().find(c=>c.e&&c.e.toLowerCase()===String(PL.me).toLowerCase())}
-/* Compteurs d'équité sur les 21 jours validés avant le jour d, et points du jour */
-function plStats(d){const S=PL.s,from=plIso(new Date(plDate(d).getTime()-21*864e5)),R={},C=plCrew(),mx=Math.max(0,...C.map(plVol));
- C.forEach(c=>R[plKey(c)]={vol:plVol(c),ret:mx-plVol(c),cede:0,prem:0,indispo:0,last:''});
- Object.keys(S.days||{}).sort().forEach(k=>{if(k>=d||k<from)return;const D=S.days[k];if(!D.ok||!D.ord)return;
+/* Compteurs d'équité avant le jour d, et points du jour.
+   « Pas disponible » (choix d'Alexandre, 08/12/2026 : celui qui se met indisponible ne doit pas regagner la priorité grâce au retard qu'il s'est créé) :
+   1) chaque jour « pas disponible » validé compte comme un vol pour l'ordre de choix (sur toute la formation) : le vol manqué ne donne aucun point de retard ;
+   2) en plus, pénalité de −PL_K.indispo points par jour « pas disponible » sur les 21 derniers jours (il passe derrière à retard égal). */
+function plStats(d){const S=PL.s,from=plIso(new Date(plDate(d).getTime()-21*864e5)),R={},C=plCrew();
+ C.forEach(c=>R[plKey(c)]={vol:plVol(c),miss:0,ret:0,cede:0,prem:0,indispo:0,last:''});
+ Object.keys(S.days||{}).sort().forEach(k=>{if(k>=d)return;const D=S.days[k];if(!D.ok||!D.ord)return;const rec=k>=from;
   const T=(D.slots||[]).slice().sort();D.ord.forEach(p=>{const r=R[p];if(!r)return;const w=(D.w||{})[p]||'egal',h=(D.as||{})[p];
-   if(w==='indispo'){r.indispo++;return}
+   if(w==='indispo'){r.miss++;if(rec)r.indispo++;return}
+   if(!rec)return;
    if(h&&h===T[0]){r.prem++;if(k>r.last)r.last=k}
    const t=plTour(w,T.length);if(!h||(t&&T[t-1]!==h))r.cede++})});
- Object.keys(R).forEach(p=>{const r=R[p];r.pts=PL_K.vol*r.ret+PL_K.cede*r.cede-PL_K.prem*r.prem-PL_K.indispo*r.indispo});return R}
+ const mx=Math.max(0,...Object.values(R).map(r=>r.vol+r.miss));
+ Object.keys(R).forEach(p=>{const r=R[p];r.ret=mx-(r.vol+r.miss);r.pts=PL_K.vol*r.ret+PL_K.cede*r.cede-PL_K.prem*r.prem-PL_K.indispo*r.indispo});return R}
 /* Ordre de choix + créneau de chacun pour le jour d */
 function plPropose(d){const D=(PL.s.days||{})[d]||{},R=plStats(d),C=plCrew().map(plKey),w=D.w||{};
  const ord=C.slice().sort((a,b)=>R[b].pts-R[a].pts||(R[a].last||'0').localeCompare(R[b].last||'0')||plName(a).localeCompare(plName(b)));
@@ -8792,13 +8798,14 @@ function plChip(k,rank){const c=PL_COL[Math.min(rank,2)];return `<span class="pl
 /* Curseur « qui en est où » : avance de chacun sur le dernier (0 = le plus en retard) */
 function plHead(){const C=plCrew();if(!C.length)return PL.admin?'<div class="card"><p class="dcwarn">L\u2019équipage n\u2019est pas encore enregistré : ouvrez l\u2019onglet « Équipage », vérifiez les noms, adresses et vols, puis « Enregistrer l\u2019équipage ».</p></div>':'';
  const mn=Math.min(...C.map(plVol)),A=C.map(c=>({c,a:plVol(c)-mn})),mx=Math.max(2,...A.map(x=>x.a)),pc=v=>(6+88*v/mx).toFixed(1)+'%',me=plMine();
- const at={};A.forEach(x=>{(at[x.a]=at[x.a]||[]).push(x)});
- const pins=Object.keys(at).map(v=>`<div class="plpin" style="left:${pc(+v)}">${at[v].map(x=>`<span class="plpn${x.c===me?' me':''}">${e(x.c.n)}<b>+${x.a}</b></span>`).join('')}<i></i></div>`).join('');
+ /* étiquettes : sur une même ligne seulement si elles sont assez éloignées, sinon ligne au-dessus */
+ const rows=[];const pins=A.slice().sort((x,y)=>x.a-y.a||(x.c.n<y.c.n?-1:1)).map(x=>{const p=parseFloat(pc(x.a));let r=rows.findIndex(l=>p-l>=40);if(r<0){rows.push(p);r=rows.length-1}else rows[r]=p;
+  return `<div class="plpin" style="left:${p}%;bottom:${r?15+r*36:0}px"><span class="plpn${x.c===me?' me':''}">${e(x.c.n)}<b>+${x.a}</b></span>${r?'':'<i></i>'}</div>`}).join('');
  const ticks=[];for(let v=0;v<=mx;v++)ticks.push(`<span style="left:${pc(v)}">+${v}</span>`);
  const tri=A.slice().sort((x,y)=>y.a-x.a);
  
- return `<div class="card plcur"><h3>Qui en est où</h3><div class="plcurz"><div class="plcurp" style="height:${18+32*Math.max(...Object.values(at).map(x=>x.length))}px">${pins}</div><div class="plcurl"><i style="left:${pc(0)};right:${(100-parseFloat(pc(mx))).toFixed(1)}%"></i></div><div class="plcurt">${ticks.join('')}</div></div>
- <p class="plcurtx">${tri.map(x=>`<b>${e(x.c.n)}</b> +${x.a} `).join(' · ')}</p>
+ return `<div class="card plcur"><h3>Qui en est où</h3><div class="plcurz"><div class="plcurp" style="height:${50+36*(rows.length-1)}px">${pins}</div><div class="plcurl"><i style="left:${pc(0)};right:${(100-parseFloat(pc(mx))).toFixed(1)}%"></i></div><div class="plcurt">${ticks.join('')}</div></div>
+ <p class="plcurtx">${tri.map(x=>`<b>${e(x.c.n)}</b> +${x.a} `).join(' · ')}</p>${(()=>{const R=plStats('9999-12-31'),M=C.filter(c=>R[plKey(c)].miss);return M.length?`<p class="plcurtx plmiss">Pas disponible : ${M.map(c=>`<b>${e(c.n)}</b> ${R[plKey(c)].miss} jour${R[plKey(c)].miss>1?'s':''}`).join(' · ')} : chaque jour compte comme un vol fait pour l\u2019ordre de choix.</p>`:''})()}
  <p class="muted">Avance sur le moins avancé, au départ : Mathéo +2, Alexandre +1, Gilles 0 ; puis +1 à chaque « vol fait ». Plus on est en retard, plus on a de points pour choisir son tour. Le curseur bouge quand l\u2019administrateur coche « vol fait ».</p></div>`}
 function plDay(d){const D=(PL.s.days||{})[d]||{},T=(D.slots||[]).slice().sort(),C=plCrew(),me=plMine(),past=d<plIso(new Date());
  if(!T.length)return `<div class="plday empty"><div class="pldh"><b>${plLab(d)}</b><span class="muted">pas de créneau saisi</span></div></div>`;
@@ -8810,7 +8817,7 @@ function plDay(d){const D=(PL.s.days||{})[d]||{},T=(D.slots||[]).slice().sort(),
   <div class="plw" role="group" aria-label="Desiderata de ${e(plName(k))}">${W.map(x=>`<button type="button" class="plwb${sel(x)?' on':''}${x[0]==='indispo'?' plno':''}" ${can?`data-plw="${d}|${k}|${x[0]}"`:'disabled'}>${x[1]}${x[2]?` <small>${x[2]}</small>`:''}</button>`).join('')}</div>
   ${D.ok&&PL.admin&&!ind?`<label class="pldone"><input type="checkbox" data-pldone="${d}|${k}"${D.f&&D.f[k]?' checked':''}> vol fait</label>`:''}</div>`}).join('');
  const R=P.R||plStats(d);
- const calc=`<details class="plcalc"><summary>Détail du calcul (visible de tous)</summary><table class="nvt"><thead><tr><th>Personne</th><th>Retard<br><small>× ${PL_K.vol}</small></th><th>A cédé<br><small>× ${PL_K.cede}</small></th><th>1er créneau<br><small>× −${PL_K.prem}</small></th><th>Pas dispo<br><small>× −${PL_K.indispo}</small></th><th>Points</th></tr></thead><tbody>${P.ord.map((k,i)=>{const r=R[k];return `<tr><td>${plChip(k,i)}</td><td>${r.ret} vol${r.ret>1?'s':''}</td><td>${r.cede}</td><td>${r.prem}</td><td>${r.indispo}</td><td><b>${r.pts}</b></td></tr>`}).join('')}</tbody></table><p class="plwhy">Sur les 21 jours validés avant ce jour. Le plus de points choisit son tour en premier.</p></details>`;
+ const calc=`<details class="plcalc"><summary>Détail du calcul (visible de tous)</summary><table class="nvt"><thead><tr><th>Personne</th><th>Retard<br><small>× ${PL_K.vol}</small></th><th>Vols manqués<br><small>comptés volés</small></th><th>A cédé<br><small>× ${PL_K.cede}</small></th><th>1er créneau<br><small>× −${PL_K.prem}</small></th><th>Pas dispo<br><small>× −${PL_K.indispo}</small></th><th>Points</th></tr></thead><tbody>${P.ord.map((k,i)=>{const r=R[k];return `<tr><td>${plChip(k,i)}</td><td>${r.ret} vol${r.ret>1?'s':''}</td><td>${r.miss}</td><td>${r.cede}</td><td>${r.prem}</td><td>${r.indispo}</td><td><b>${r.pts}</b></td></tr>`}).join('')}</tbody></table><p class="plwhy">Retard = écart de vols avec le plus avancé, en comptant chaque jour « pas disponible » comme un vol fait. Les autres colonnes portent sur les 21 jours validés avant ce jour. Le plus de points choisit son tour en premier.</p></details>`;
  return `<div class="plday${D.ok?' ok':''}"><div class="pldh"><b>${plLab(d)}</b>${(()=>{const M=plMeta(D);return `<span class="plslots">${M.lab?`<i>${e(M.lab)}</i>`:''}<i>${plHm(M.a)}–${plHm(M.z)}</i><i>${T.length} ${M.sim?'simus':'tours'} de ${plHm(M.dur).replace(':','h').replace(/^0/,'')}</i></span>`})()}${D.ok?'<span class="plok">✓ validé</span>':miss.length?`<span class="plwait">en attente de ${miss.map(c=>e(c.n)).join(', ')}</span>`:'<span class="plready">tout le monde a répondu</span>'}</div>
  ${plTL(d,D,P)}${rows}${!D.ok&&P.why.length?`<p class="plwhy">Pourquoi cet ordre : ${P.why.map(e).join(' ; ')}.</p>`:''}${calc}
  ${PL.admin&&!past?`<div class="plact">${D.ok?`<button type="button" class="plbtn sec" data-plunval="${d}">Rouvrir</button>`:`<button type="button" class="plbtn" data-plval="${d}">✓ Valider cet ordre</button>`}</div>`:PL.admin&&D.ok?`<div class="plact"><button type="button" class="plbtn sec" data-plunval="${d}">Rouvrir</button></div>`:''}</div>`}
@@ -8834,10 +8841,10 @@ function plCrewForm(){const CR=(PL.s.crew&&PL.s.crew.length)?PL.s.crew:plDef().c
 function plRules(){return `<details class="card plrules" open><summary>Comment l'application décide (transparence)</summary>
  <p><b>1. Chacun donne ses desiderata</b> pour chaque jour affiché : Tour 1, Tour 2, Tour 3… (les créneaux dans l'ordre de la journée), « peu importe » ou « pas disponible ».</p>
  <p><b>2. Chacun reçoit des points</b>, calculés sur les 21 derniers jours validés :</p>
- <table class="nvt"><tbody><tr><td>Par vol de retard sur le premier</td><td><b>+${PL_K.vol}</b></td><td>but n° 1 : avancer tous au même niveau</td></tr><tr><td>Par fois où l'on a cédé son souhait (ou pas eu de créneau)</td><td><b>+${PL_K.cede}</b></td><td>on compense celui qui a laissé sa place</td></tr><tr><td>Par fois où l'on a eu le 1er créneau</td><td><b>−${PL_K.prem}</b></td><td>chacun son tour en tête</td></tr><tr><td>Par jour « pas disponible »</td><td><b>−${PL_K.indispo}</b></td><td>pénalité : en formation, on reste disponible</td></tr></tbody></table>
+ <table class="nvt"><tbody><tr><td>Par vol de retard sur le premier (un jour « pas disponible » compte comme un vol fait)</td><td><b>+${PL_K.vol}</b></td><td>but n° 1 : avancer tous au même niveau</td></tr><tr><td>Par fois où l'on a cédé son souhait (ou pas eu de créneau)</td><td><b>+${PL_K.cede}</b></td><td>on compense celui qui a laissé sa place</td></tr><tr><td>Par fois où l'on a eu le 1er créneau</td><td><b>−${PL_K.prem}</b></td><td>chacun son tour en tête</td></tr><tr><td>Par jour « pas disponible »</td><td><b>−${PL_K.indispo}</b></td><td>pénalité en plus : en formation, on reste disponible</td></tr></tbody></table>
  <p><b>3. Le plus de points choisit d'abord</b> son tour, puis le suivant, etc. Si le tour demandé est pris, on donne le plus proche. « Peu importe » prend ce qui reste ; « pas disponible » ne vole pas ce jour-là. Égalité de points : celui qui a eu le 1er créneau le moins récemment passe devant.</p>
  <p><b>4. L'administrateur valide.</b> Couleurs : vert = choisit en 1<sup>er</sup>, jaune = 2<sup>e</sup>, rouge = 3<sup>e</sup>. Chaque jour a son « Détail du calcul ».</p>
- <p class="muted"><span class="vt syn">À confirmer</span> Les poids 10 / 3 / 2 / 5 ont été choisis par l'application et peuvent être changés.</p></details>`}
+ <p><b>« Pas disponible » ne fait pas gagner de place.</b> Le vol qu'on rate ce jour-là compte comme fait pour l'ordre de choix : on ne rattrape pas son retard en choisissant son tour, on prend ce qui reste. Le curseur « Qui en est où », lui, montre les vrais vols.</p>\n <p class="muted"><span class="vt syn">À confirmer</span> Les poids 10 / 3 / 2 / 3 ont été choisis par l'application et peuvent être changés.</p></details>`}
 function plHist(){const S=PL.s,K=Object.keys(S.days||{}).filter(k=>S.days[k].ok).sort().reverse().slice(0,30);if(!K.length)return '';
  return `<details class="card"><summary>Historique validé (${K.length})</summary><table class="nvt"><thead><tr><th>Jour</th><th>Ordre et créneaux</th></tr></thead><tbody>${K.map(k=>{const D=S.days[k];return `<tr><td>${plLab(k)}</td><td>${D.ord.map((p,i)=>`${plChip(p,i)} ${D.as[p]?plSlotLab(D,D.as[p]):'—'}${D.f&&D.f[p]?' ✓':''}`).join(' ')}</td></tr>`}).join('')}</tbody></table></details>`}
 function plPage(){if(!PL.s&&!PL.load)plLoad();return `<div id="plwrap">${plBody()}</div>`}
