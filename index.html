@@ -1285,6 +1285,15 @@ body.role-eleve .instbanner{display:none}
 .dvwb{display:block}.dvwbt{margin-bottom:5px}.dvwbg{max-width:92mm;margin:2px auto 0}.dvwbg svg{width:100%;height:auto}
 .dvpf{margin:0 0 8px;break-inside:avoid}.dvpfh{margin:0 0 3px;font-size:8.5pt}.dvpft{margin-bottom:3px}.dvpft td{width:16%}
 .dvsv{display:block;margin:0 auto;width:100%;height:auto;max-height:52mm}.dvwbg .wbmk{width:10px;height:10px;vertical-align:-1px;margin-right:3px}.dvwbg .wbleg{display:flex;gap:14px;justify-content:center;font-size:7.5pt;margin:2px 0}.dvwbg .wbtip{display:none}.dvsv .pvsv-t,.dvsv .pvsv-l,.dvsv .pvsv-s,.dvsv .pvsv-k,.dvsv .pvsv-v,.dvsv .pvsv-q{fill:#101828}
+.dvdoc .dvfill{display:flex;flex-direction:column;height:281mm;overflow:hidden}.dvdoc .dvfill .dvft{margin-top:auto}
+.dvgrow{flex:1 1 auto;min-height:40mm;display:flex;flex-direction:column;margin-top:6px}
+.dvgrow .dvtm,.dvgrow .dvmap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin:0}
+.dvgrow .dvtm img{flex:1 1 auto;min-height:0;width:100%;height:100%;max-height:none;object-fit:contain;border:0}
+.dvgrow .dvmap>svg,.dvgrow .dvmap>div,.dvgrow .dvmap>img{flex:1 1 auto;min-height:0;width:100%;height:100%;max-height:none;display:block}
+.dvgrow .dvmap svg{width:100%;height:100%;max-height:none}.dvgrow .dvmap+.dvsrc,.dvgrow .dvsrc{flex:none}
+.dvsv{display:block;margin:0 auto;width:100%;height:auto;max-height:none}
+.dvkg{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin:0 0 3px}.dvk{border:.5pt solid #98A2B3;padding:2px 5px;display:flex;flex-direction:column;line-height:1.2}.dvk span{font-size:6.8pt;color:#475467;font-weight:700}.dvk b{font-size:9pt}.dvk small{font-size:6.5pt;color:#667085}
+.dvdoc .pvcorr{list-style:none;margin:2px 0;padding:0;font-size:7.5pt}.dvdoc .pvcorr li{margin:1px 0}.dvdoc .pvcorrh{font-weight:700;color:#344054}.dvdoc .pvcorr small{color:#667085}
 .dvsign{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px;break-inside:avoid}.dvsign span{font-weight:700;font-size:8.5pt}.dvsign i{display:block;height:32px;border-bottom:.75pt solid #101828}.dvsign small{color:#667085;font-size:7pt}
 .dvft{margin-top:10px;display:flex;gap:10px;justify-content:space-between;font-size:6.5pt;color:#667085;border-top:.5pt solid #D0D5DD;padding-top:2px}.dvft b{color:#101828}
 @media print{@page dvl{size:A4 landscape;margin:5mm}#pvprt .pvpdc{page:dvl;break-before:page}#pvprt .pvpdc .dcpage{zoom:.97;width:295mm;height:206mm;break-inside:avoid;margin:0 auto}
@@ -1589,7 +1598,7 @@ html.dark .qtsil,[data-theme=dark] .qtsil{filter:drop-shadow(0 0 1px rgba(255,25
 @media(max-width:560px){.tmrbs{grid-template-columns:1fr}}
 @media print{.tmr{display:none}}
 </style>
-<script src="config.js"></script><script>window.AX_BUILD="09/12/2026 · 11 h 38";</script><script>
+<script src="config.js"></script><script>window.AX_BUILD="09/12/2026 · 11 h 57";</script><script>
 /* ===== Mémoire de l'appareil (revue de code, 8A) =====
    Toutes les clés commencent par « axailes. ». Numéro de version : axailes.v. Au premier lancement de cette version,
    les anciennes clés (mfi…, axl_…, axwxo) sont recopiées sous leur nouveau nom puis effacées : rien n'est perdu.
@@ -7566,13 +7575,13 @@ function dvDocs(){return dvSec('Documentation du vol',`<table class="dvt dvdoc">
  <tr><td>VAC des terrains</td><td>${dvBox()}à jour · AIRAC <span class="dvw s"></span></td></tr>
  <tr><td>Carte en route</td><td>${dvBox()}à jour</td></tr>
  <tr><td>Plan de vol</td><td>${dvBox()}non requis &nbsp; ${dvBox()}requis &nbsp; ${dvBox()}déposé</td></tr></table>`)}
-function dvRoute(){const p=pvS(),v=dcv(),m=pvMetrics(),tw=pvWork(m),wm=Math.max(0,+p.wm||0);p.wk=p.wk||[];
+function dvRoute(grow){const p=pvS(),v=dcv(),m=pvMetrics(),tw=pvWork(m),wm=Math.max(0,+p.wm||0);p.wk=p.wk||[];
  const rows=m.legs.map((l,i)=>`<tr><td><b>${e(l.a)}</b> → <b>${e(l.b)}</b></td><td>${dvP(Math.round(l.brg)%360).padStart(3,'0')}°</td><td>${Math.round(l.d)}</td><td>${Math.round(l.t)} min</td><td>${+p.wk[i]?Math.round(+p.wk[i])+' min':'—'}</td><td class="dvwc"></td><td class="dvwc"></td></tr>`).join('');
  return dvSec('Route',`<p class="dvsub">Altitude prévue <b>${e(String(p.alt||'—'))} ft</b> · vitesse propre <b>${e(String(p.tas||'—'))} kt</b> · temps sans vent</p>
  <table class="dvt dvrt"><tr><th>Branche</th><th>Rv</th><th>NM</th><th>Temps</th><th>Travail</th><th>Alt. sécurité</th><th>Iso 0 °C</th></tr>${rows}
  <tr class="dvtot"><td>Total</td><td></td><td>${Math.round(m.nm)}</td><td>${dvHm(m.nav+wm)}</td><td>${tw?tw+' min':'—'}</td><td colspan="2">en l’air <b>${dvHm(m.nav+wm+tw)}</b></td></tr>
  ${v.x?`<tr><td>Dégagement ${dcLab(dcRet())} → <b>${dcLab(v.x)}</b></td><td></td><td>${Math.round(pvNM(dctLL(dcRet()),dctLL(v.x)))}</td><td>${m.dg} min</td><td></td><td class="dvwc"></td><td class="dvwc"></td></tr>`:''}</table>
- <p class="dvsrc">Rv : route vraie. Montée comprise dans le total${wm?', plus '+wm+' min ajoutées':''}. Altitude de sécurité et isotherme 0 °C : à remplir.</p>${dvMap()}`)}
+ <p class="dvsrc">Rv : route vraie. Montée comprise dans le total${wm?', plus '+wm+' min ajoutées':''}. Altitude de sécurité et isotherme 0 °C : à remplir.</p>${grow?'':dvMap()}`)+(grow?`<div class="dvgrow">${dvMap()}</div>`:'')}
 function dvMap(){const P=pvPts(),a=P.map(x=>x.ll),x=dcv().x;let s='';try{if(typeof cmRouteSvg==='function')s=cmRouteSvg(P,[],x)||'';if(!s&&typeof tmRouteSvg==='function')s=tmRouteSvg(P,[],x)||''}catch(_){s=''}if(!s)s=pvMapSvg([],P,a);
  return `<div class="dvmap">${s}</div><p class="dvsrc">Carte du trajet : illustration, non destinée à la navigation (carte aéronautique en vigueur).</p>`}
 /* schéma des pistes du terrain (orientation selon le numéro de piste) + vent du METAR */
@@ -7646,15 +7655,22 @@ function dvPerf(){const p=pvS(),v=dcv(),L=[[dcDep(),dcDep()===dcRet()?'Départ e
  const one=([k,role])=>{let D,R;try{D=pvPerfData(k);R=pvRunway(D)}catch(_){return ''}
   const W=D.wind,wt=!W||!W.sp?'calme':W.vrb?'VRB '+W.sp+' kt':W.dir==null?'?':dvP(Math.round(W.dir)).padStart(3,'0')+'°/'+W.sp+' kt',av=R.use;
   const c=(t,q)=>{const x=pvVer(q,av);return `<td>${t}</td><td class="dvnw"><b>${Math.round(q)} m</b></td><td class="${x[0]==='ok'?'dvok':x[0]==='am'?'dvam':'dvko'}">${x[1]}</td>`};
-  return `<div class="dvpf"><p class="dvpfh"><b>${role} · ${k}</b> ${e(DCT[k].n)} · Zp ${Math.round(D.pa)} ft · ${pvR(D.oat,0)} °C · vent ${wt} · ${D.mass!=null?Math.round(D.mass)+' kg':e(String(ac0.mass||''))} · ${D.wet?'mouillée':'sèche'}${D.h?' · herbe':''}${D.nf?' · sans volets':''} · disponible <b>${av} m</b>${R.state==='notam'?' (NOTAM)':''}</p>
-  <table class="dvt dvpft"><tr>${c('Décollage (TODR, 50 ft)',D.todr)}${c('Accélération-arrêt (ASDR)',D.asdr)}${c('Atterrissage (LDR, 50 ft)',D.ldr)}</tr></table>${dvRwLight(pvRwSvg(Object.assign({},D,{rws:[D.rws[0]],by:[D.by[0]]}),R))}</div>`};
+  const Q=D.by[0],qn=String(Q.end||''),hd=(parseInt(qn,10)||0)*10,xw=W&&W.sp&&W.dir!=null?W.sp*Math.sin((W.dir-hd)*Math.PI/180):0,kt=v=>Math.round(Math.abs(v))+' kt';
+  const K=(l,v,s)=>`<div class="dvk"><span>${l}</span><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`;
+  const ws=W?(W.src==='saisie'?'saisi':'METAR'):'aucun METAR';
+  const grid=K('QNH',D.qnh+' hPa',D.qsrc)+K('Altitude pression',Math.round(D.pa)+' ft','terrain '+DCT[k].alt+' ft')+K('Température',pvR(D.oat,0)+' °C',D.src)+K('Vent',wt,ws)
+   +K('QFU en service',qn||'—',W&&W.sp?(Q.hw>=0?'face ':'arrière ')+kt(Q.hw)+(Math.abs(xw)>=.5?' · travers '+kt(xw):''):'vent calme')+K('Masse',D.mass!=null?Math.round(D.mass)+' kg':e(String(ac0.mass||'')),D.mass!=null?(D.massWb?'masse et centrage':'maxi'):'')
+   +K('Piste',(D.h?'herbe':'revêtue')+' · '+(D.wet?'mouillée':'sèche'),D.pe?'pente '+(D.pe>0?'+':'')+pvR(D.pe,1)+' %':'pente 0 %')+K('Disponible',av+' m',R.state==='notam'?'réduite par NOTAM':R.state==='forfait'?'NOTAM : −30 % (à vérifier)':'piste '+e(String(D.rw[0])))
+   +(D.nf?K('Atterrissage','sans volets','LDR × 1,5'):'');
+  return `<div class="dvpf"><p class="dvpfh"><b>${role} · ${k}</b> ${e(DCT[k].n)}</p><div class="dvkg">${grid}</div>
+  <table class="dvt dvpft"><tr>${c('Décollage (TODR, 50 ft)',D.todr)}${c('Accélération-arrêt (ASDR)',D.asdr)}${c('Atterrissage (LDR, 50 ft)',D.ldr)}</tr></table>${pvCorr(D)}${R.nt?`<p class="dvsrc"><b>NOTAM ${e(R.nt.n.id||'')}</b> · ${e(R.nt.n.why||'')}</p>`:''}${D.over?`<p class="dvsrc dvko">Masse au-dessus du maxi 1160 kg : distances non valables.</p>`:''}${dvRwLight(pvRwSvg(Object.assign({},D,{rws:[D.rws[0]],by:[D.by[0]]}),R))}</div>`};
  return dvSec('Performances',`<p class="dvsub">AFM ${p.a==='p2'?'P2010':'P-Mentor'} · marges de l’école ×${pvR(ac0.kto,2)} au décollage, ×${pvR(ac0.kld,2)} à l’atterrissage · longueurs à l’échelle, hauteurs exagérées</p>${L.map(one).join('')}`)}
 function dvSign(){return `<div class="dvsign"><div><span>Préparé par (commandant de bord)</span><i></i><small>nom, date, signature</small></div><div><span>Visa instructeur</span><i></i><small>nom, signature</small></div></div>`}
 /* assemble les pages (chaque .pvps = une page) */
 function dvBuild(){pvSync();const id=dcFlId(),p=pvS();let dc='';try{dc=`<section class="pvps pvpdc">${dcCard(id,p.a==='pm'?'pm':'p2')}</section>`}catch(_){}
- const pg=(n,h)=>`<section class="pvps dvpg">${h}${dvFoot(n)}</section>`;
- return pg(1,dvHead()+dvAircraft()+dvDocs()+dvMeteo())
-  +pg(2,dvTemsiSec()+dvRoute())
+ const pg=(n,h)=>`<section class="pvps dvpg">${h}${dvFoot(n)}</section>`,pgf=(n,h)=>`<section class="pvps dvpg dvfill">${h}${dvFoot(n)}</section>`;
+ return pgf(1,dvHead()+dvAircraft()+dvDocs()+dvMeteo()+`<div class="dvgrow">${dvTemsi()}</div>`)
+  +pgf(2,dvRoute(1))
   +pg(3,dvFreq()+dvTem()+dvNotam())
   +pg(4,dvFuel()+dvWb()+dvSign())
   +pg(5,dvPerf())+dc}
