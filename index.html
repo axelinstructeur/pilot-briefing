@@ -734,7 +734,7 @@ a.wxtm:hover{transform:translateY(-1px);border-color:var(--orange)}
 .dcln,.dcdg>div,.dcobj{display:flex;flex-direction:column}.dcln{flex:1;justify-content:space-around}.dcbox i{display:block;border-bottom:.5pt dotted #888;height:6mm}
 .dcdg{display:grid;grid-template-columns:1fr 1fr;gap:3mm;flex:1}.dcbox em{font-style:normal;font-weight:700;font-size:7pt;color:#0C2340;margin-top:1mm}.dcobj{margin-top:1mm}
 .dcclg{display:grid;grid-template-columns:1fr 1fr;gap:1mm 3mm}
-#dcprt{display:none}@media print{@page{size:A4 landscape;margin:0}body.dcprint>*:not(#dcprt){display:none!important}body.dcprint #dcprt{display:block!important}body.dcprint .dcpage{box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+#dcprt{display:none}@media print{@page dcl{size:A4 landscape;margin:5mm}body.dcprint>*:not(#dcprt){display:none!important}body.dcprint #dcprt{display:block!important;page:dcl}body.dcprint #dcprt .dcpage{zoom:.97;width:295mm;height:206mm;break-inside:avoid;page-break-inside:avoid;margin:0 auto}body.dcprint #dcprt .dch,#pvprt .pvpdc .dch{padding:9mm 4mm 3mm 3mm}body.dcprint #dcprt .dcR,#pvprt .pvpdc .dcR{padding:9mm 3mm 3mm 4mm}body.dcprint .dcpage{box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 <style>
 .dcpage .dct th,.dcpage .dct td{font:6.8pt/1.15 Arial,Helvetica,sans-serif!important;height:3.6mm;padding:.4mm .9mm;letter-spacing:0;text-transform:none;color:#111}
@@ -1253,7 +1253,7 @@ body.role-eleve .instbanner{display:none}
 .pvmb button[aria-pressed=true]{background:var(--sky);color:#fff;border-color:var(--sky)}.pvmb .pvprb{border:2px solid var(--sky)}
 .pvprl{columns:2;margin:6px 0 10px;padding-left:18px}.pvprm{font:600 13px var(--f-b)}
 #pvprt{display:none}
-@media print{@page{size:A4;margin:12mm}body.pvprint>*:not(#pvprt){display:none!important}body.pvprint #pvprt{display:block!important;color:#000;background:#fff}
+@media print{@page{size:A4;margin:7mm}body.pvprint>*:not(#pvprt){display:none!important}body.pvprint #pvprt{display:block!important;color:#000;background:#fff}
 #pvprt button,#pvprt .pvlearn,#pvprt input[type=file]{display:none!important}#pvprt .pvps{break-before:page}#pvprt .pvps:first-of-type{break-before:auto}
 #pvprt h1{font-size:20pt;margin:0 0 4px}#pvprt h2{font-size:14pt;border-bottom:2px solid #000;padding-bottom:3px}
 #pvprt *{-webkit-print-color-adjust:exact;print-color-adjust:exact}#pvprt .card{box-shadow:none;break-inside:avoid}#pvprt .pvpdc .dcpage{zoom:.62;box-shadow:none}#pvprt,#pvprt .pvps{position:relative}#pvprt .pvph{display:block}}
@@ -1287,7 +1287,7 @@ body.role-eleve .instbanner{display:none}
 .dvsv{display:block;margin:0 auto;width:100%;height:auto;max-height:52mm}.dvwbg .wbmk{width:10px;height:10px;vertical-align:-1px;margin-right:3px}.dvwbg .wbleg{display:flex;gap:14px;justify-content:center;font-size:7.5pt;margin:2px 0}.dvwbg .wbtip{display:none}.dvsv .pvsv-t,.dvsv .pvsv-l,.dvsv .pvsv-s,.dvsv .pvsv-k,.dvsv .pvsv-v,.dvsv .pvsv-q{fill:#101828}
 .dvsign{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px;break-inside:avoid}.dvsign span{font-weight:700;font-size:8.5pt}.dvsign i{display:block;height:32px;border-bottom:.75pt solid #101828}.dvsign small{color:#667085;font-size:7pt}
 .dvft{margin-top:10px;display:flex;gap:10px;justify-content:space-between;font-size:6.5pt;color:#667085;border-top:.5pt solid #D0D5DD;padding-top:2px}.dvft b{color:#101828}
-@media print{@page dvl{size:A4 landscape;margin:0}#pvprt .pvpdc{page:dvl;break-before:page}#pvprt .pvpdc .dcpage{zoom:1}
+@media print{@page dvl{size:A4 landscape;margin:5mm}#pvprt .pvpdc{page:dvl;break-before:page}#pvprt .pvpdc .dcpage{zoom:.97;width:295mm;height:206mm;break-inside:avoid;margin:0 auto}
 #pvprt.dvdoc .dvt th{background:#F7F8FA}}
 </style>
 <style>.pvko{margin:0;color:var(--muted,#6b7280);font:600 13px var(--f-b)}</style>
@@ -1589,7 +1589,7 @@ html.dark .qtsil,[data-theme=dark] .qtsil{filter:drop-shadow(0 0 1px rgba(255,25
 @media(max-width:560px){.tmrbs{grid-template-columns:1fr}}
 @media print{.tmr{display:none}}
 </style>
-<script src="config.js"></script><script>window.AX_BUILD="09/12/2026 · 11 h 22";</script><script>
+<script src="config.js"></script><script>window.AX_BUILD="09/12/2026 · 11 h 38";</script><script>
 /* ===== Mémoire de l'appareil (revue de code, 8A) =====
    Toutes les clés commencent par « axailes. ». Numéro de version : axailes.v. Au premier lancement de cette version,
    les anciennes clés (mfi…, axl_…, axwxo) sont recopiées sous leur nouveau nom puis effacées : rien n'est perdu.
@@ -5584,7 +5584,9 @@ document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.clos
 
 /* Data card seule : impression du navigateur, ouverte tout de suite (ordinateur) */
 function dcPrintNow(){const p=document.getElementById('dcpage');if(!p)return;let d=document.getElementById('dcprt');if(d)d.remove();d=document.createElement('div');d.id='dcprt';d.innerHTML=p.outerHTML;document.body.appendChild(d);document.body.classList.add('dcprint');const t0=document.title;document.title=axPdfName('dc');
- const done=()=>{document.body.classList.remove('dcprint');document.title=t0;d.remove()};window.addEventListener('afterprint',done,{once:true});try{window.print()}catch(_){done()}}
+ /* format de page posé juste pour cette impression (il passe devant le format A4 portrait du dossier) : A4 paysage, marges 5 mm */
+ let ps=document.getElementById('dcpgsz');if(!ps){ps=document.createElement('style');ps.id='dcpgsz';document.body.appendChild(ps)}ps.textContent='@page{size:A4 landscape;margin:5mm}';
+ const done=()=>{document.body.classList.remove('dcprint');document.title=t0;d.remove();const q=document.getElementById('dcpgsz');if(q)q.remove()};window.addEventListener('afterprint',done,{once:true});try{window.print()}catch(_){done()}}
 function dcPage(){const id=dcFlId(),a=st.dca||(st.a==='pm'?'pm':'p2');
  const sel=['Phase I · SEP VFR','Phase II · SEP VFR','Phase IV · SEP IR','Phase V · UPRT avancé'].map(ph=>{const L=TPF.filter(x=>x.ph===ph);return L.length?`<div class="bfph"><b>${e(ph)}</b><div>${L.map(x=>`<button class="vchip${x.id===id?' main on':''}" data-bf="${x.id}" aria-pressed="${x.id===id}">${e(flShort(x.id))}</button>`).join('')}</div></div>`:''}).join('');
  return `${st.c==='dcard'&&typeof pvFlowTabs==='function'?pvFlowNav(pvFlowTabs(-1,true)):''}<div class="card bfsel"><div class="bfph bfnone"><button class="vchip${id?'':' main on'}" data-dcnone="1" aria-pressed="${!id}">Aucun vol</button><span>exercices laissés vides sur la data card, à écrire à la main</span></div>${sel}</div>${dcForm()}<div class="dcpbar"><div><b>${e(dcFlLab(id))}</b> <span>${e(id?(TPI[id].d||''):'')}</span></div><div><button data-dca="pm" class="${a==='pm'?'on':''}">P-Mentor</button><button data-dca="p2" class="${a==='p2'?'on':''}">P2010</button></div></div><div class="card dcprc"><h3 class="dcprh">${AXPRN}Imprimer ou enregistrer en PDF</h3><div class="dcprb"><button class="pri" data-axprint="dc">${AXPRN}<span><b>Data card seulement</b><span>1 page A4 paysage · planchette ou application sur iPad</span></span></button><button data-axprint="dossier">${AXPRN}<span><b>Dossier de vol complet</b><span>étapes 1 à 6 + Data card</span></span></button></div><p class="src"><b>Ordinateur :</b> la fenêtre d’impression s’ouvre (choix de l’imprimante, ou « Enregistrer au format PDF »). <b>iPad / iPhone :</b> le PDF se prépare, puis « Imprimer ou enregistrer… » ouvre le menu de l’appareil (Imprimer avec choix de l’imprimante, Enregistrer dans Fichiers, ou une application). Nom proposé : AAAAMMJJ - trajet - Data card.</p></div><div class="dcinl"><div class="dcscale">${dcCard(id,a)}</div></div>`}
