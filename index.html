@@ -1598,7 +1598,7 @@ html.dark .qtsil,[data-theme=dark] .qtsil{filter:drop-shadow(0 0 1px rgba(255,25
 @media(max-width:560px){.tmrbs{grid-template-columns:1fr}}
 @media print{.tmr{display:none}}
 </style>
-<script src="config.js"></script><script>window.AX_BUILD="09/12/2026 · 11 h 57";</script><script>
+<script src="config.js"></script><script>window.AX_BUILD="09/12/2026 · 12 h 20";</script><script>
 /* ===== Mémoire de l'appareil (revue de code, 8A) =====
    Toutes les clés commencent par « axailes. ». Numéro de version : axailes.v. Au premier lancement de cette version,
    les anciennes clés (mfi…, axl_…, axwxo) sont recopiées sous leur nouveau nom puis effacées : rien n'est perdu.
@@ -6623,14 +6623,20 @@ const WBK='axailes.mb';
 function wbLoad(){try{return JSON.parse(localStorage.getItem(WBK)||'{}')}catch(_){return {}}}
 function wbSave(o){try{localStorage.setItem(WBK,JSON.stringify(o))}catch(_){}}
 /* Fiches de pesée des avions (valeurs relevées sur le rapport du constructeur ; masse à vide avec carburant inutilisable 4,5 L par réservoir, huile, liquide de refroidissement et de frein). */
-const WB_PESEES={p2:[{reg:'F-HEDU',sn:'120',date:'02/03/2020',rap:'Tecnam P2010/120/20',m:802,arm:262.2,mac:19.0,mom:210,wl:328,wr:325,wn:149,A:665,B:1433,cma:1378}]};
+/* P-Mentor F-HMZG (photos d'Alexandre, 09/12/2026) : rapport de pesée 2025 « Correction following alternator installation SB 767 »
+   (Antoine Bricard, Technic FR.CAO.0146) : pesée Tecnam PMENTOR/1069/23 du 20/09/2023 (465,0 kg ; LH 198, RH 196, nez 71 ; A 550 mm, B 1091 mm ;
+   moment 809,10 kg·m ; D 0,299 m = 22,0 %) + SB 770 4,1 kg à 0,149 m → 469,1 kg, moment 809,915 kg·m, bras 1,727 m (1726,5 mm recalculé). */
+const WB_PESEES={p2:[{reg:'F-HEDU',sn:'120',date:'02/03/2020',rap:'Tecnam P2010/120/20',m:802,arm:262.2,mac:19.0,mom:210,wl:328,wr:325,wn:149,A:665,B:1433,cma:1378}],
+ pm:[{reg:'F-HMZG',sn:'1069',date:'2?/03/2025',rap:'rapport de pesée 2025 (correction SB 767 alternateur, + SB 770 4,1 kg) d’après la pesée Tecnam PMENTOR/1069/23 du 20/09/2023',m:469.1,arm:1726.5,mac:21.0,mom:809.9,wl:198,wr:196,wn:71,A:550,B:1091,cma:1357,ok:true}]};
 function wbPesee(a,reg){return ((WB_PESEES[a]||[]).find(x=>x.reg===reg))||null}
 const wbN=(v,d)=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)?x:d};
 const wbF=(x,d)=>x==null||!isFinite(x)?'—':x.toFixed(d==null?0:d).replace('.',',');
 function wbDefaults(D){const o={rho:'0.72',dur:'90',roul:'0',burn:'0',fl:D.key==='p2'?'52':'30',fr:D.key==='p2'?'52':'30',bag:'0'};
  D.seats.forEach((s,i)=>o[s[0]]=i===0?'80':i===1?'70':'0');
  const P0=(WB_PESEES[D.key]||[])[0];o.reg=P0?P0.reg:'';if(P0){o.em=String(P0.m);o.ea=String(P0.arm)}else if(D.empty.m!=null){o.em=String(D.empty.m);o.ea=String(D.empty.arm)}else{o.em='';o.ea=''}return o}
-function wbInputs(a){const D=WBD[a],s=wbLoad();return Object.assign(wbDefaults(D),(s[a]||{}))}
+function wbInputs(a){const D=WBD[a],s=wbLoad(),o=Object.assign(wbDefaults(D),(s[a]||{}));
+ /* ancienne saisie sans fiche (masse à vide vide) : on reprend la première fiche de pesée de l'avion (ex. P-Mentor F-HMZG ajouté le 09/12/2026) */
+ if((o.em===''||o.em==null)&&(o.ea===''||o.ea==null)&&!o.reg){const P=(WB_PESEES[a]||[])[0];if(P){o.reg=P.reg;o.em=String(P.m);o.ea=String(P.arm)}}return o}
 /* nombre « à la française » avec espace des milliers */
 const wbK=(x,d)=>x==null||!isFinite(x)?'—':x.toLocaleString('fr-FR',{minimumFractionDigits:d||0,maximumFractionDigits:d||0}).replace('-','−');
 /* régime choisi : une valeur de la liste de l'AFM, sinon la croisière (1re ligne) */
@@ -6730,8 +6736,8 @@ function wbHtml(){
  <div class="wbtool"><button data-wbreset="1" class="wbr">↺ Remettre à zéro</button></div>
  <div id="wbout">${wbOut(a,v)}</div></div>`}
 function wbPeseeNote(a,v){const P=wbPesee(a,v.reg);if(!P)return '';const same=Math.abs(wbN(v.em,NaN)-P.m)<.05&&Math.abs(wbN(v.ea,NaN)-P.arm)<.05;
- const chk=(P.wl+P.wr+P.wn===P.m)&&Math.abs(((P.wl+P.wr)*(P.A-13)-P.wn*(P.B+13))/P.m-P.arm)<.1;
- if(chk&&same)return '';return `<p class="wbpz" title="${e(P.reg)} (n° de série ${e(P.sn)}) · fiche de pesée ${e(P.rap)}, ${e(P.date)} · ${P.m} kg · ${wbF(P.arm,1)} mm (${wbF(P.mac,1)} % de la corde) · ${chk?'AFM §6 p.6-5 recalculée : concordante':'recalcul différent de la fiche'}">${chk?'':'<span class="vt syn">À vérifier</span> '}${same?'':'<span class="vt syn">Modifiée à la main</span>'}</p>`}
+ const chk=P.ok!=null?P.ok:(P.wl+P.wr+P.wn===P.m)&&Math.abs(((P.wl+P.wr)*(P.A-13)-P.wn*(P.B+13))/P.m-P.arm)<.1;
+ if(chk&&same)return '';return `<p class="wbpz" title="${e(P.reg)} (n° de série ${e(P.sn)}) · fiche de pesée ${e(P.rap)}, ${e(P.date)} · ${P.m} kg · ${wbF(P.arm,1)} mm (${wbF(P.mac,1)} % de la corde) · ${chk?(P.ok?'moments du rapport recalculés : concordants':'AFM §6 p.6-5 recalculée : concordante'):'recalcul différent de la fiche'}">${chk?'':'<span class="vt syn">À vérifier</span> '}${same?'':'<span class="vt syn">Modifiée à la main</span>'}</p>`}
 const D_MTOW=a=>WBD[a].mtow;
 function wbRoot(){return document.querySelector('.pvmbw #wbapp')||document.getElementById('wbapp')}
 function wbRead(){const a=(st.wb&&st.wb.a)||st.a||'p2',v={};(wbRoot()||document).querySelectorAll('[data-wb]').forEach(i=>v[i.dataset.wb]=i.value);return [a,v]}
