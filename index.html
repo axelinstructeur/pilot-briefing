@@ -607,6 +607,8 @@ body:has(.axwrap.axtool){overflow:hidden}
 .azbsupk{color:#B45309}.azbsupt{font-style:normal;font-size:12px;font-weight:700;color:#fff;background:#D97706;border-radius:6px;padding:1px 6px}.pvzl li.azbsuph{background:#FFF7E6;border-radius:6px}
 .azbmw{position:relative;max-width:560px;margin:0 auto}.azbtip{position:absolute;z-index:5;max-width:260px;background:rgba(16,24,40,.94);color:#fff;border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.35;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.25)}.azbtip[hidden]{display:none}.azbti+.azbti{border-top:1px solid rgba(255,255,255,.2);margin-top:6px;padding-top:6px}.azbti span{display:block;color:#F8D9A8}.azbti span+span{color:#fff}.azbtip p{margin:6px 0 0;font-size:12px;color:#B8C2D3}.azbmap circle[data-azs]{cursor:pointer}
 @media print{.azbtip{display:none!important}}
+.zhl{fill:none;stroke:none;pointer-events:none}.zhl.on{fill:rgba(255,184,0,.38);stroke:#E89B00;stroke-width:3.5px;vector-effect:non-scaling-stroke;stroke-linejoin:round;animation:zhlp 1.2s ease-in-out infinite alternate}@keyframes zhlp{from{fill-opacity:.25}to{fill-opacity:.55}}@media (prefers-reduced-motion:reduce){.zhl.on{animation:none}}
+.pvzli{cursor:pointer;border-radius:8px;transition:background .15s}.pvzli:hover,.pvzli.on{background:#FFF4D6}.pvzli.on{box-shadow:inset 3px 0 0 #E89B00}.azblg.g{background:#E4E7EC;border:1px solid #98A2B3}
 </style>
 <form name="remarques" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden aria-hidden="true"><input type="hidden" name="form-name" value="remarques"><input name="bot-field"><input name="id"><input name="auteur"><input name="cours"><input name="avion"><input name="page"><input name="type"><textarea name="remarque"></textarea><input name="source"><input name="date"><input type="file" name="image1"><input type="file" name="image2"><input type="file" name="image3"></form>
 
@@ -1610,7 +1612,7 @@ html.dark .qtsil,[data-theme=dark] .qtsil{filter:drop-shadow(0 0 1px rgba(255,25
 @media(max-width:560px){.tmrbs{grid-template-columns:1fr}}
 @media print{.tmr{display:none}}
 </style>
-<script src="config.js"></script><script>window.AX_BUILD="10/12/2026 · 17 h 34";</script><script>
+<script src="config.js"></script><script>window.AX_BUILD="10/12/2026 · 17 h 46";</script><script>
 /* ===== Mémoire de l'appareil (revue de code, 8A) =====
    Toutes les clés commencent par « axailes. ». Numéro de version : axailes.v. Au premier lancement de cette version,
    les anciennes clés (mfi…, axl_…, axwxo) sont recopiées sous leur nouveau nom puis effacées : rien n'est perdu.
@@ -6810,7 +6812,7 @@ async function cmForget(){try{await cmPut(null)}catch(_){}if(CMAP.url)URL.revoke
 /* Carte du trajet sur le fond SIA : renvoie le SVG, ou '' si la carte n'est pas importée ou si le trajet sort de la carte.
    Couleurs : départ / arrivée bleu, en route vert, dégagement marron. */
 /* TM_TIGHT : marges réduites (carte « ma route » de l'étape NOTAM + Zones, 10/12/2026) */
-let TM_TIGHT=0;
+let TM_TIGHT=0,PV_ZHL=null;
 function cmRouteSvg(P,Z,xk){if(!CMAP.url||!P||!P.length)return '';
  const pts=P.map(p=>({n:p.n,q:cmPx(p.ll)})),alt=xk&&typeof dctLL==='function'&&DCT[xk]?{n:xk,q:cmPx(dctLL(xk))}:null,all=pts.concat(alt?[alt]:[]);
  if(all.some(p=>p.q[0]<0||p.q[1]<0||p.q[0]>CMAP.w||p.q[1]>CMAP.h))return '';
@@ -6820,6 +6822,7 @@ function cmRouteSvg(P,Z,xk){if(!CMAP.url||!P||!P.length)return '';
  const u=w/640,f=v=>v.toFixed(1),last=pts.length-1,col=i=>i===0||i===last?'#1B3F7A':'#2E7D4F';
  let g=`<image href="${CMAP.url}" x="0" y="0" width="${CMAP.w}" height="${CMAP.h}" preserveAspectRatio="none"/>`;
  (Z||[]).forEach(z=>(z.p||[]).forEach(r=>{g+=`<polygon points="${r.map(q=>{const p=cmPx(q);return f(p[0])+','+f(p[1])}).join(' ')}" fill="rgba(208,49,45,.16)" stroke="#D0312D" stroke-width="${f(1.8*u)}"/>`}));
+ (typeof PV_ZHL!=='undefined'&&PV_ZHL||[]).forEach(z=>{const zi=AX.zs.indexOf(z);(z.p||[]).forEach(r=>{g+=`<polygon class="zhl" data-zi="${zi}" points="${r.map(q=>{const p=cmPx(q);return f(p[0])+','+f(p[1])}).join(' ')}"/>`})});
  const line=(a,b,c,dash)=>`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="#fff" stroke-width="${f(6*u)}" stroke-linecap="round" opacity=".9"/><line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="${c}" stroke-width="${f(3.2*u)}" stroke-linecap="round"${dash?` stroke-dasharray="${f(8*u)} ${f(6*u)}"`:''}/>`;
  for(let i=0;i<last;i++)g+=line(pts[i].q,pts[i+1].q,'#1B3F7A',false);
  if(alt)g+=line(pts[last].q,alt.q,'#7A4A21',true);
@@ -6870,6 +6873,7 @@ function tmRouteSvg(P,Z,xk){if(!P||!P.length)return '';
   else if(tma)g+=`<polygon points="${pts}" fill="none" stroke="#2E6FC4" stroke-width="${f(1.3*u)}" stroke-linejoin="round" opacity=".85"/>`;
   else if((zz.lo||0)<=11500)g+=`<polygon points="${pts}" fill="none" stroke="#BE1E5A" stroke-width="${f(1.5*u)}" stroke-dasharray="${f(5*u)} ${f(3*u)}" stroke-linejoin="round"/>`;
   if(hit)g+=`<polygon points="${pts}" fill="rgba(208,49,45,.14)" stroke="#D0312D" stroke-width="${f(2.4*u)}" stroke-linejoin="round"/>`}));
+ (typeof PV_ZHL!=='undefined'&&PV_ZHL||[]).forEach(z=>{const zi=AX.zs.indexOf(z);(z.p||[]).forEach(r=>{g+=`<polygon class="zhl" data-zi="${zi}" points="${r.map(q=>{const p=M(q);return f(p[0])+','+f(p[1])}).join(' ')}"/>`})});
  /* terrains de la base (piste revêtue ≥ 1000 m) : symbole aérodrome */
  const rt=new Set(all.map(p=>p.n));if(typeof DCT!=='undefined')Object.keys(DCT).forEach(k=>{const m=M(dctLL(k));if(rt.has(k))return;if(m[0]<cx||m[0]>cx+w||m[1]<cy||m[1]>cy+h)return;
   g+=`<circle cx="${f(m[0])}" cy="${f(m[1])}" r="${f(5.5*u)}" fill="#fff" stroke="#1F5FA8" stroke-width="${f(1.8*u)}"/><text x="${f(m[0])}" y="${f(m[1]+15*u)}" text-anchor="middle" font-size="${f(9*u)}" font-weight="700" fill="#1F5FA8" font-family="Inter,system-ui,sans-serif" paint-order="stroke" stroke="#fff" stroke-width="${f(2.4*u)}">${k}</text>`});
@@ -7223,7 +7227,7 @@ function pvZones(){if(typeof AX==='undefined'||!AX.zs)return [];const P=pvPts().
  const M=.045,bb=typeof axZbb==='function'?axZbb:null;
  return AX.zs.filter(z=>{if(!z.p)return false;let T=S;if(bb){const b=bb(z);T=S.filter(s=>s[0]>=b[0]-M&&s[0]<=b[2]+M&&s[1]>=b[1]-M*1.5&&s[1]<=b[3]+M*1.5);if(!T.length)return false}return z.p.some(r=>T.some(s=>pvInPoly(s,r)||r.some(q=>pvNM(s,q)<2)))})}
 /* liste « zones à vérifier » : type devant le nom, zones triées par plancher ; celles dont le plancher est au-dessus de l'altitude prévue (+ 500 ft) sont repliées */
-function pvZoneList(Z){const p=pvS(),alt=+p.alt||0,K=typeof AX_ZK!=='undefined'?AX_ZK:{},li=z=>`<li>${K[z.k]?`<i class="pvzk pvzk${z.k}">${K[z.k]}</i> `:''}<b>${e(z.n)}</b>${z.c?` <em class="pvzad">${e(z.c)}</em>`:''}${typeof azbTag==='function'?azbTag(z):''} <span>${e(z.lt||'SFC')} → ${e(z.ht||'?')}</span></li>`;
+function pvZoneList(Z){const p=pvS(),alt=+p.alt||0,K=typeof AX_ZK!=='undefined'?AX_ZK:{},li=z=>`<li class="pvzli" tabindex="0" data-zh="${typeof AX!=='undefined'&&AX.zs?AX.zs.indexOf(z):-1}">${K[z.k]?`<i class="pvzk pvzk${z.k}">${K[z.k]}</i> `:''}<b>${e(z.n)}</b>${z.c?` <em class="pvzad">${e(z.c)}</em>`:''}${typeof azbTag==='function'?azbTag(z):''} <span>${e(z.lt||'SFC')} → ${e(z.ht||'?')}</span></li>`;
  const S=Z.slice().sort((a,b)=>(a.lo||0)-(b.lo||0)),lim=alt?alt+500:1e9,lo=S.filter(z=>(z.lo||0)<=lim),hi=S.filter(z=>(z.lo||0)>lim);
  return (lo.length?`<ul class="pvzl">${lo.map(li).join('')}</ul>`:'<p class="muted">Aucune zone à mon altitude sur la route.</p>')+(hi.length?`<details class="pvzhi"><summary>${hi.length} zone${hi.length>1?'s':''} plus haut (au-dessus de ${alt} ft)</summary><ul class="pvzl">${hi.map(li).join('')}</ul></details>`:'')}
 function pvMap(Z){const P=pvPts(),a=P.map(x=>x.ll);if(typeof cmRouteSvg==='function'){const cs=cmRouteSvg(P,(Z||[]).filter(z=>z&&z.p),dcv().x);if(cs)return cs+cmPanel(true);const ts=tmRouteSvg(P,(Z||[]).filter(z=>z&&z.p),dcv().x);if(ts)return ts;return pvMapSvg(Z,P,a)}return pvMapSvg(Z,P,a)}
@@ -7241,7 +7245,7 @@ function pvVerdict(){const v=dcv(),T=dcnText();if(!T)return {k:'na',t:'Non véri
  return {k:'ok',t:'Oui',s:typeof dcnSof==='function'&&dcnSof()?'Aucun NOTAM rouge ni ambre sur mes terrains (PIB Aérodromes SOFIA-Briefing). NOTAM en route : PIB Trajet.':'Aucun NOTAM rouge ni ambre trouvé (source FAA, peut être incomplète).',R,A}}
 function pvNotam(){if(typeof dcnEnsure==='function'&&typeof document!=='undefined'&&document.getElementById)dcnEnsure(0);const V=pvVerdict(),Z=pvZones(),lib={na:'#5B6B85',ko:'#D0312D',am:'#C98A1B',ok:'#1F7A4D'};
  const zl=Z.length?pvZoneList(Z):'<p class="muted">Aucune zone de la base de l’application sur la route.</p>';
- const alt=+pvS().alt||0,Zm=alt?Z.filter(z=>(z.lo||0)<=alt+500):Z;TM_TIGHT=1;let mz='';try{mz=pvMap(Zm)}finally{TM_TIGHT=0}
+ const alt=+pvS().alt||0,Zm=alt?Z.filter(z=>(z.lo||0)<=alt+500):Z;TM_TIGHT=1;PV_ZHL=Z;let mz='';try{mz=pvMap(Zm)}finally{TM_TIGHT=0;PV_ZHL=null}
  return `<div class="card pvver" style="border-color:${lib[V.k]}"><div class="pvvt" style="color:${lib[V.k]}">➜ ${e(V.t)}</div><div class="s">${e(V.s)}</div></div>
  ${typeof azbBlock==='function'?azbBlock():''}
  <div class="pvg2"><div class="card"><h3>Zones sur ma route</h3>${typeof azbFrance==='function'?azbFrance():''}<h4 class="pvmh">Ma route : zones à mon altitude</h4>${mz}</div>
@@ -7578,6 +7582,14 @@ if(typeof document!=='undefined'&&document.addEventListener){
  document.addEventListener('mouseover',pvHr);document.addEventListener('focusin',pvHr);document.addEventListener('click',pvHr);
 }
 
+/* zones à vérifier : survol (souris) ou toucher d'une ligne → la zone s'allume sur les cartes de gauche */
+function pvZhl(i){document.querySelectorAll('.zhl.on').forEach(x=>x.classList.remove('on'));document.querySelectorAll('.pvzli.on').forEach(x=>x.classList.remove('on'));if(i==null||i<0)return;
+ document.querySelectorAll('.zhl[data-zi="'+i+'"]').forEach(x=>x.classList.add('on'));document.querySelectorAll('.pvzli[data-zh="'+i+'"]').forEach(x=>x.classList.add('on'))}
+document.addEventListener('mouseover',ev=>{const l=ev.target.closest&&ev.target.closest('.pvzli');if(l)pvZhl(+l.dataset.zh)});
+document.addEventListener('mouseout',ev=>{const l=ev.target.closest&&ev.target.closest('.pvzli');if(l&&!(ev.relatedTarget&&l.contains(ev.relatedTarget))&&!l.dataset.pin)pvZhl(null)});
+document.addEventListener('click',ev=>{const l=ev.target.closest&&ev.target.closest('.pvzli');document.querySelectorAll('.pvzli[data-pin]').forEach(x=>{if(x!==l)delete x.dataset.pin});
+ if(!l){if(!(ev.target.closest&&ev.target.closest('svg')))pvZhl(null);return}if(l.dataset.pin){delete l.dataset.pin;pvZhl(null)}else{l.dataset.pin='1';pvZhl(+l.dataset.zh)}});
+
 /* ===== AZBA (réseau très basse altitude défense, RTBA) — 10/12/2026 =====
    Le SIA n'a pas d'API (réponse du SIA-Qualité, 10/12/2026). L'activité réelle est publiée par NOTAM la veille (à partir de 17 h),
    série Z de LFFA, texte « ZONES AIRFORCE RTBA ACT ». Le relais « axailes-temsi » (route /azba) lit le PIB « Zone / FIR » public
@@ -7629,8 +7641,9 @@ function azbMap(T,W){const Zs=azbZones(),M=st.azL||'both',sA=M!=='sup',sS=M!=='a
  const k=Math.cos(46.5*Math.PI/180),X=l=>(l+5.1)*k*62,Y=a=>(51.25-a)*62,f=n=>n.toFixed(1);
  let g0=AZB_FR.split('|').map(r=>`<path d="M${r.split(' ').map(p=>{const q=p.split(',');return f(X(+q[1]))+' '+f(Y(+q[0]))}).join('L')}Z" fill="#F4F6FA" stroke="#667085" stroke-width="1.1" stroke-linejoin="round"/>`).join(''),g='';
  if(sS)azbSupL(W).forEach(x=>{const hit=azbSupHit(x);(x.c||[]).filter(c=>c[2]>0&&c[2]<=AZB_SUPMAX).sort((p,q)=>q[2]-p[2]).forEach(c=>{g0+=`<circle data-azs="${e((x.ref||x.id)+'|'+azbSupNm(x)+'|'+azbFl(c[3])+'|'+azbFl(c[4])+'|'+(hit?1:0))}" cx="${f(X(c[1]))}" cy="${f(Y(c[0]))}" r="${f(c[2]*62/60)}" fill="#F59E0B" fill-opacity="${hit?.4:.28}" stroke="${hit?'#101828':'#D97706'}" stroke-width="${hit?1.6:1.1}" stroke-dasharray="${hit?'':'3 2'}"/>`})});
- g=g0;if(sA)Zs.forEach(z=>{const K=azbKey(z),on=azbOn(K,T,T+1).length,day=W&&azbOn(K,W[0]-6*36e5,W[0]+18*36e5).length;
-  z.p.forEach(r=>{g+=`<path d="M${r.map(q=>f(X(q[1]))+' '+f(Y(q[0]))).join('L')}Z" fill="${on?'#D0312D':day?'#F4C7C3':'#E4E7EC'}" fill-opacity="${on?.85:1}" stroke="${R.has(K)?'#101828':on?'#8E1F1B':'#98A2B3'}" stroke-width="${R.has(K)?1.6:.6}"><title>${e(z.n)}${on?' · ACTIVE':''}</title></path>`})});
+ let hl='';g=g0;if(sA)Zs.forEach(z=>{const K=azbKey(z),on=azbOn(K,T,T+1).length,day=W&&azbOn(K,W[0]-6*36e5,W[0]+18*36e5).length;
+  z.p.forEach(r=>{hl+=`<path class="zhl" data-zi="${AX.zs.indexOf(z)}" d="M${r.map(q=>f(X(q[1]))+' '+f(Y(q[0]))).join('L')}Z"/>`;g+=`<path d="M${r.map(q=>f(X(q[1]))+' '+f(Y(q[0]))).join('L')}Z" fill="${on?'#D0312D':day?'#F4C7C3':'#E4E7EC'}" fill-opacity="${on?.85:1}" stroke="${R.has(K)?'#101828':on?'#8E1F1B':'#98A2B3'}" stroke-width="${R.has(K)?1.6:.6}"><title>${e(z.n)}${on?' · ACTIVE':''}</title></path>`})});
+ g+=hl;
  if(P.length>1)g+=`<polyline points="${P.map(q=>f(X(q[1]))+','+f(Y(q[0]))).join(' ')}" fill="none" stroke="#1B4F8A" stroke-width="2.4" stroke-linejoin="round"/>`+P.map((q,i)=>`<circle cx="${f(X(q[1]))}" cy="${f(Y(q[0]))}" r="${i===0||i===P.length-1?4:2.6}" fill="#1B4F8A" stroke="#fff" stroke-width="1"/>`).join('');
  [['Paris',48.86,2.35],['Lyon',45.76,4.84],['Marseille',43.3,5.37],['Bordeaux',44.84,-.58],['Toulouse',43.6,1.44],['Nantes',47.22,-1.55],['Strasbourg',48.58,7.75],['Lille',50.63,3.06]].forEach(c=>{g+=`<circle cx="${f(X(c[2]))}" cy="${f(Y(c[1]))}" r="2" fill="#667085"/><text x="${f(X(c[2])+4)}" y="${f(Y(c[1])+3)}" font-size="9" fill="#667085">${c[0]}</text>`});
  return `<div class="azbmw"><svg class="azbmap" viewBox="0 0 ${f(X(9.8))} ${f(Y(41.3))}" role="img" aria-label="Zones RTBA, état à ${azbHm(T)}">${g}</svg><div class="azbtip" hidden></div></div>`}
@@ -7657,8 +7670,9 @@ function azbBlock(){azbLoad();const W=azbWin(),src=AZB.d?`SOFIA-Briefing (DSNA) 
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-azbt]');if(!b)return;st.azT=+b.dataset.azbt;st.keepScroll=true;render()});
 
 /* carte de France (dézoomée) en tête de « Zones sur ma route » : AZBA actives à l'heure choisie + ma route */
-function azbFrance(){const W=azbWin();if(!AZB.d||!W)return `<h4 class="pvmh">France : AZBA et SUP AIP</h4><p class="muted">${AZB.err?'NOTAM AZBA non reçus : consulter SOFIA-Briefing.':'Lecture des NOTAM AZBA…'}</p>`;
- const T=st.azT&&Math.abs(st.azT-W[0])<36*36e5?st.azT:W[0],M=st.azL||'both',L=azbSupL(W),big=L.filter(x=>(x.c||[]).length&&x.c.every(c=>c[2]>AZB_SUPMAX)).length,no=L.filter(x=>!(x.c||[]).length).length;
+function azbFrance(){const W=azbWin(),ok=!!AZB.d,M=st.azL||'both';
+ if(!ok){const T0=W?W[0]:Date.now();return `<h4 class="pvmh">France : AZBA (réseau RTBA)</h4>${azbMap(T0,W)}<p class="azbcap"><span><i class="azblg g"></i>zone RTBA, état inconnu</span><span><i class="azblg k"></i>sur ma route</span></p><p class="azbwarn">${AZB.err?'NOTAM AZBA non reçus':'Lecture des NOTAM AZBA…'} : les zones restent en gris, leur activité n’est pas connue ici. Vérifier sur SOFIA-Briefing ou au 0800 24 54 66.</p>`}
+ const T=st.azT&&W&&Math.abs(st.azT-W[0])<36*36e5?st.azT:(W?W[0]:Date.now()),L=azbSupL(W),big=L.filter(x=>(x.c||[]).length&&x.c.every(c=>c[2]>AZB_SUPMAX)).length,no=L.filter(x=>!(x.c||[]).length).length;
  const sw=[['both','Les deux'],['azba','AZBA'],['sup','SUP AIP']].map(b=>`<button class="azbsw1${M===b[0]?' on':''}" data-azl="${b[0]}">${b[1]}</button>`).join('');
  const lg=[M!=='sup'?'<span><i class="azblg r"></i>AZBA active</span><span><i class="azblg p"></i>AZBA active ce jour</span>':'',M!=='azba'?'<span><i class="azblg o"></i>SUP AIP en vigueur (cercle du NOTAM)</span>':'','<span><i class="azblg k"></i>sur ma route</span>'].join('');
  return `<h4 class="pvmh">France : ${M==='sup'?'SUP AIP':M==='azba'?'AZBA à '+azbHm(T)+' locale':'AZBA à '+azbHm(T)+' locale et SUP AIP'}</h4><div class="azbsw">${sw}</div>${azbMap(T,W)}<p class="azbcap">${lg}</p>${M!=='azba'?`<p class="azbcap">SUP AIP : cercle englobant donné par le NOTAM (centre et rayon), pas le contour réel. « En vigueur » ne veut pas dire « actif ».${big?` ${big} SUP trop étendu${big>1?'s':''} (rayon &gt; ${AZB_SUPMAX} NM) non dessiné${big>1?'s':''}.`:''}${no?` ${no} sans position.`:''} Liste à droite.</p>`:''}`}
