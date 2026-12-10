@@ -1624,7 +1624,7 @@ html.dark .qtsil,[data-theme=dark] .qtsil{filter:drop-shadow(0 0 1px rgba(255,25
 @media(max-width:560px){.tmrbs{grid-template-columns:1fr}}
 @media print{.tmr{display:none}}
 </style>
-<script src="config.js"></script><script>window.AX_BUILD="10/12/2026 · 18 h 32";</script><script>
+<script src="config.js"></script><script>window.AX_BUILD="10/12/2026 · 18 h 42";</script><script>
 /* ===== Mémoire de l'appareil (revue de code, 8A) =====
    Toutes les clés commencent par « axailes. ». Numéro de version : axailes.v. Au premier lancement de cette version,
    les anciennes clés (mfi…, axl_…, axwxo) sont recopiées sous leur nouveau nom puis effacées : rien n'est perdu.
@@ -4940,25 +4940,25 @@ function briefHtml(){
  const id=st.bf&&TPI[st.bf]?st.bf:'V1',F=TPI[id];
  const sel=['Phase I · SEP VFR','Phase II · SEP VFR','Phase IV · SEP IR','Phase V · UPRT avancé'].map(ph=>`<div class="bfph"><b>${e(ph)}</b><div>${TPF.filter(x=>x.ph===ph).map(x=>`<button class="vchip${x.id===id?' main on':''}" data-bf="${x.id}" aria-pressed="${x.id===id}">${e(flShort(x.id))}</button>`).join('')}</div></div>`).join('');
  const cs=COURSES.filter(c=>TPMAP[c.id]&&TPMAP[c.id].includes(id)).sort((a,b)=>(TPMAP[a.id][0]===id?0:1)-(TPMAP[b.id][0]===id?0:1));
- const h=(cls,t)=>`<h3 class="bfh ${cls}">${t}</h3>`;
+ const h=(cls,t)=>`<h3 class="bfh ${cls}">${t}</h3>`,hp=(cls,t,go,P)=>`<h3 class="bfh ${cls} bfgo"><button type="button" class="bfgot" data-bfgo="${go}" title="Ouvrir dans la préparation du vol">${t}</button>${P.map(p=>`<button type="button" class="bfgob" ${p[1]} aria-label="${p[0]} : ouvrir la fenêtre">${p[0]}<i aria-hidden="true">⧉</i></button>`).join('')}</h3>`;
  const ex=`<div class="bfday"><div class="bfdh">Exercices du jour : ${e(F.tp)} <span class="tag ref">${e(F.d)}</span></div><ol class="bfex">${F.ex.map(x=>`<li>${e(x)}</li>`).join('')}</ol>${cs.length?`<p class="bfla">Leçons concernées : ${cs.map(c=>`<button class="vchip${TPMAP[c.id][0]===id?' main':''}" data-c="${c.id}"${(()=>{const P=c.pg||[],i=P.indexOf(203)>=0?P.indexOf(203):P.indexOf(7);return i>=0?` data-sp="${i}" title="Ouvrir le briefing court"`:''})()}>${e(c.n)} · ${e(c.title)}</button>`).join('')}</p>`:''}</div>`;
  const ref=`<details class="bfdet"><summary>Techniques de référence du guide (sortie de virage engagé, vol lent, décrochage, déroutement, point tournant…)</summary><div class="bfref">${BFEX.map(x=>`<div><b>${e(x[0])}</b>${BFL(x[1].map(e))}</div>`).join('')}</div></details>`;
  const canvas=`<div class="bf"><h2 class="bft">Briefing guide PPL « AXEL »</h2>
  <p><b><u>Timing</u></b> : time line · durée prévue au programme : <b>${e(F.d)}</b></p>
  ${h('k','I - Documentations :')}${BFL(['<u>Pilote</u> : carnet de vol / livret de progression / classe 1 / formulaire d’inscription PPL A / heures de vol / 500 000 / 1 000 000 / VAC / en-route / FPL','<u>Avion</u> : manuel de vol / certificat d’immatriculation / CDNav / certificat acoustique / liste des agréments spécifiques / licence de station d’aéronef / certificat d’assurance / <b>carnet de route / prochaine visite</b>'])}
  <p class="bfov"><b><u>Overview</u></b> : Idée générale du vol, en 10 secondes max</p>
- <h3 class="bfh k bfgo"><button type="button" class="bfgot" data-bfgo="0" title="Ouvrir ma météo dans la préparation du vol">II - Météo (du large au précis) :</button><button type="button" class="bfgob" data-bfpop="wx" aria-label="Voir ma météo dans une fenêtre">Ma météo<i aria-hidden="true">⧉</i></button></h3>${BFL(['<b>1. Situation générale</b> : carte des fronts / TEMSI Europe et France / WINTEM (vents)','<b>2. Prévision locale</b> : TAF départ / en route / arrivée / dégagement','<b>3. Observation</b> : METAR, SPECI','<b>Je compare</b> prévision et observation, puis : GO ou NO GO'])}
- <h3 class="bfh k bfgo"><button type="button" class="bfgot" data-bfgo="1" title="Ouvrir mes notam dans la préparation du vol">III - NOTAM :</button><button type="button" class="bfgob" data-bfpop="nt" aria-label="Voir mes NOTAM dans une fenêtre">Mes NOTAM<i aria-hidden="true">⧉</i></button></h3>${BFL(['Terrain / route étroite','AZBA','SUP AIP','Zones particulières'])}
+ ${hp('k','II - Météo (du large au précis) :',0,[['Ma météo','data-bfpop="wx"']])}${BFL(['<b>1. Situation générale</b> : carte des fronts / TEMSI Europe et France / WINTEM (vents)','<b>2. Prévision locale</b> : TAF départ / en route / arrivée / dégagement','<b>3. Observation</b> : METAR, SPECI','<b>Je compare</b> prévision et observation, puis : GO ou NO GO'])}
+ ${hp('k','III - NOTAM :',1,[['Mes NOTAM','data-bfpop="nt"']])}${BFL(['Terrain / route étroite','AZBA','SUP AIP','Zones particulières'])}
  ${h('b','IV - Chronologie :')}
  <div class="bfchr"><div><u>Sol</u> :</div>${BFL(['Pré-vol','Roulage avec VAC','<b>Briefing trajectoire</b> : piste / VR / 50 ft frein / 300 ft volet-pompe / phare / 70 kt de montée / cap / altitude / timing','<b>Briefing panne</b> : avant / après VR, mineure / majeure (sous 1000 ft : devant, au-dessus, secteur)','Menaces, stratégie (en cas de panne réelle, vous aurez les commandes)'])}
  <div><u>Départ</u> :</div>${BFL(['Décollage : puissance disponible / pas d’alarme / badin actif','Départ vers PON','Vitesse meilleure pente de montée (Vx) / vitesse meilleur taux de montée (Vy)','Palier','Vitesse circuit'])}
  <div><u>Transit</u> :</div>${BFL(['Trajet','Altitude','Vitesse','Z Sécu','Zones contrôlées','Dangers','VOR radio-nav'])}
  <div><u>Arrivée</u> :</div>${BFL(['Contact / type de terrain','Briefing circuit / aire à signaux avec VAC','Briefing intégration / roulage'])}</div>
  ${h('b','What if :')}${BFL(['T/off - Rolex possible','Météo'])}
- ${h('g','V - Exercices :')}<p class="bfg"><b>Pompe / phare / réchauffe / sécurité intérieure / sécurité extérieure / altitude de sécurité (2000 ft sol mini) / zone / contact</b></p>${ex}${bfTasks(id)}${bfSynth(cs)}${ref}
+ ${hp('g','V - Exercices :',6,[['Ma data card','data-dc="1"']])}<p class="bfg"><b>Pompe / phare / réchauffe / sécurité intérieure / sécurité extérieure / altitude de sécurité (2000 ft sol mini) / zone / contact</b></p>${ex}${bfTasks(id)}${bfSynth(cs)}${ref}
  ${h('o','VI - COM’S')}<p class="muted">À préparer : fréquences, point d’entrée, messages de départ et d’arrivée.</p>
- ${h('r','VII - Bilan carburant')}<div class="bfq">${['Q1 (délestage)','Q2 (délestage en route)','Q3 (délestage dégagement)','Q4 (réserve finale)','Q5 (carburant supplémentaire)','Carburant minimum'].map(x=>`<div><b>${x} :</b><span></span></div>`).join('')}</div>${bfFuelBox()}
- ${h('b','VIII - Masse et centrage, performances et limitations avion :')}${bfLim()}
+ ${hp('r','VII - Bilan carburant',3,[['Mon carburant','data-bfpop="fu"']])}<div class="bfq">${['Q1 (délestage)','Q2 (délestage en route)','Q3 (délestage dégagement)','Q4 (réserve finale)','Q5 (carburant supplémentaire)','Carburant minimum'].map(x=>`<div><b>${x} :</b><span></span></div>`).join('')}</div>
+ ${hp('b','VIII - Masse et centrage, performances et limitations avion :',4,[['Ma masse et centrage','data-bfpop="mb"'],['Mes performances','data-bfpop="pf"']])}${bfLim()}
  ${h('r','Sécurité :')}<ul class="bfl bfr">${['Danger du jour','Panne après décollage','Panne campagne','Interruption volontaire de vol','Terrain de déroutement / dégagement / sécurité'].map(x=>`<li>${x}</li>`).join('')}</ul>
  <p class="bfr"><b>Briefing passager</b></p><ul class="bfl bfr"><li><b>Équipement</b> : gilet de sauvetage, ceinture, casque, etc.</li><li><b>Procédure d’urgence</b> : évacuation au sol, respect du débattement des commandes</li></ul>
  <div class="dccta"><div><b>Data card du vol</b><span>Exercices du vol, fréquences, régimes, vitesses, NOTAM et débriefing : à imprimer en A4 et plier en deux.</span></div><button class="pri" data-dc="1">Voir la data card</button></div>
@@ -4976,16 +4976,16 @@ function bfLim(){const a=bfAc(),A=AC[a],S=AC_SRC[a]||{},N=BF_NLIM[a],src=t=>`<sm
   'Perf décollage','Perf atterrissage',
   A.xw?`<b>Vent de travers démontré</b> : <b>${A.xw} kt</b> (valeur démontrée, pas une limite) ${src(S.xw||'')}`:'Vent',
   'Pas de condition givrante (méfiance sous 6 °C) : réchauffe'];
- return BFL(L)+`<details class="bfcalc"><summary>Mes calculs de la préparation du vol</summary><div class="bfcb"><button type="button" class="bfpb" data-bfpop="mb"><i aria-hidden="true">⚖</i>Masse et centrage</button><button type="button" class="bfpb" data-bfpop="pf"><i aria-hidden="true">🛫</i>Performances</button></div><p class="src">Rappel en lecture seule de Prep Vol (étapes 5 et 6).</p></details>`}
+ return BFL(L)}
 function bfFuelBox(){let c,f,A;try{if(typeof pvSync==='function')pvSync();c=carbSt();f=pvFuel();A=CFA[c.a]||{}}catch(_){return ''}
  const n=x=>Math.max(0,+x||0),cs=n(c.cs),M=[['ro','Roulage',cs?n(c.ro)/cs*60:0,n(c.ro)],['na','Trajet',n(c.na)],['tr','Travail en route',n(c.tr)],['ig','Intégration',n(c.ig)],['di','Plan de diversion',n(c.di)],['re','Réserve finale',n(c.re)],['ma','Marge de sécurité',n(c.ma)]].filter(x=>x[2]>0);
  const Lof=x=>x[3]!=null?x[3]:Math.round(x[2]*cs/6)/10,tot=Math.round(M.reduce((s,x)=>s+x[2],0)),Lmin=f.L,fb=n(c.fb),ok=Lmin!=null&&fb>=Lmin;
  const bar=`<div class="cbar">${M.map(x=>`<i style="flex:${x[2]};background:${CC[x[0]]}"><b>${x[0]==='ro'?n(c.ro)+' L':Math.round(x[2])}</b></i>`).join('')}</div>`;
  const rows=M.map(x=>`<tr><td><u style="background:${CC[x[0]]}"></u>${x[1]}</td><td>${x[0]==='ro'?'—':Math.round(x[2])+' min'}</td><td>${cs?String(Lof(x)).replace('.',',')+' L':'—'}</td></tr>`).join('');
- return `<details class="bfcalc bffuel"><summary>Mon bilan carburant (Prep Vol, étape 4)</summary><div class="bffb">${bar}<table class="bfft"><tbody>${rows}<tr class="bfftt"><td>Total</td><td>${tot} min</td><td>${Lmin!=null?Lmin+' L':'—'}</td></tr></tbody></table>
+ return `<div class="card bffb">${bar}<table class="bfft"><tbody>${rows}<tr class="bfftt"><td>Total</td><td>${tot} min</td><td>${Lmin!=null?Lmin+' L':'—'}</td></tr></tbody></table>
   <div class="bffk"><div><span>Plein de l’avion</span><b>${A.tot!=null?A.tot+' L':'—'}</b><small>${A.tot!=null?`${A.fb} L utilisables`:'À confirmer'}</small></div><div class="bffm"><span>Minimum demandé pour ce vol</span><b>${Lmin!=null?Lmin+' L':'—'}</b><small>au parking, arrondi au litre</small></div><div class="${ok?'bffo':'bffx'}"><span>Prévu à bord</span><b>${n(c.ft)} L</b><small>${ok?`marge ${String(Math.round((fb-Lmin)*10)/10).replace('.',',')} L utilisables`:Lmin!=null?`manque ${String(Math.round((Lmin-fb)*10)/10).replace('.',',')} L`:''}</small></div></div>
-  <p class="src">${e(A.n||'')} · consommation ${cs?String(cs).replace('.',',')+' L/h':'—'} · ${e(A.note||'')}. Modifier : Prep Vol › 4 Carburant.</p></div></details>`}
-const BFP={mb:['Masse et centrage',4],pf:['Performances',5],wx:['Météo',0],nt:['NOTAM et zones',1]};
+  <p class="src">${e(A.n||'')} · consommation ${cs?String(cs).replace('.',',')+' L/h':'—'} · ${e(A.note||'')}. </p></div>`}
+const BFP={fu:['Bilan carburant',3],mb:['Masse et centrage',4],pf:['Performances',5],wx:['Météo',0],nt:['NOTAM et zones',1]};
 function bfNotamPop(){const v=dcv(),T=dcnText(),V=pvVerdict(),Z=pvZones(),lib={na:'#5B6B85',ko:'#D0312D',am:'#C98A1B',ok:'#1F7A4D'};
  const zl=Z.length?pvZoneList(Z):'<p class="muted">Aucune zone de la base de l’application sur la route.</p>';
  const alt=+pvS().alt||0,Zm=alt?Z.filter(z=>(z.lo||0)<=alt+500):Z;TM_TIGHT=1;PV_ZHL=Z;let mz='';try{mz=pvMap(Zm)}finally{TM_TIGHT=0;PV_ZHL=null}
@@ -4998,12 +4998,12 @@ function bfNotamPop(){const v=dcv(),T=dcnText(),V=pvVerdict(),Z=pvZones(),lib={n
  <div class="card"><h3>NOTAM cochés${n?` (${n})`:''}</h3>${nl}<p class="src">Seulement les NOTAM cochés dans la colonne « Data » de Prep Vol. SOFIA-Briefing (DSNA) fait foi.</p></div>
  ${typeof azbBlock==='function'?azbBlock():''}
  <div class="pvg2"><div class="card"><h3>Zones sur ma route</h3>${typeof azbFrance==='function'?azbFrance():''}<h4 class="pvmh">Ma route : zones à mon altitude</h4>${mz}</div><div class="card"><h3>Zones à vérifier</h3>${zl}${typeof azbSup==='function'?azbSup():''}</div></div>`}
-function bfPopBody(k){try{if(k==='mb')return pvMb();if(k==='pf')return pvPerf();
+function bfPopBody(k){try{if(k==='fu')return bfFuelBox();if(k==='mb')return pvMb();if(k==='pf')return pvPerf();
   if(k==='wx'){const tk=typeof authIsAdmin==='function'&&authIsAdmin()&&typeof tmrKey==='function'&&tmrKey();return (tk?`<div class="card bfptm"><h3>TEMSI du créneau du vol</h3>${dvTemsi()}</div>`:'')+pvMeteo()}
   if(k==='nt')return bfNotamPop()}catch(x){}return '<p class="muted">Préparation du vol incomplète : ouvrir Prep Vol.</p>'}
 function bfPop(k){const B=BFP[k];if(!B)return;st.bfpk=k;
  if(typeof render==='function'&&!render.bfw){const r0=render;render=function(){const o=r0.apply(this,arguments);try{bfPopRefresh()}catch(_){}return o};render.bfw=1}
- const ro=k==='mb'||k==='pf';
+ const ro=k==='mb'||k==='pf'||k==='fu';
  let w=document.getElementById('bfpop');if(!w){w=document.createElement('div');w.id='bfpop';document.body.appendChild(w)}
  w.innerHTML=`<div class="bfpbg" data-bfpx="1"></div><div class="bfpw" role="dialog" aria-modal="true" aria-label="${B[0]}"><div class="bfph"><div><small>Rappel · Prep Vol</small><b>${B[0]}</b></div><button type="button" class="bfpx" data-bfpx="1" aria-label="Fermer">✕</button></div><div class="bfpc"><div class="${ro?'bfpi':'bfpl'}"${ro?' inert':''}>${bfPopBody(k)}</div></div><div class="bfpf"><button type="button" class="bfpgo" data-bfpgo="${B[1]}">Modifier dans Prep Vol ›</button></div></div>`;
  w.hidden=false;document.documentElement.classList.add('bfpopen');const x=w.querySelector('.bfpx');if(x)x.focus()}
