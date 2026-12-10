@@ -610,6 +610,15 @@ body:has(.axwrap.axtool){overflow:hidden}
 .zhl{fill:none;stroke:none;pointer-events:none}.zhl.on{fill:rgba(255,170,0,.6);stroke:#C76A00;stroke-width:4px;vector-effect:non-scaling-stroke;stroke-linejoin:round;animation:zhlp 1.2s ease-in-out infinite alternate}@keyframes zhlp{from{fill-opacity:.25}to{fill-opacity:.55}}@media (prefers-reduced-motion:reduce){.zhl.on{animation:none}}
 .pvzli{cursor:pointer;border-radius:8px;transition:background .15s}.pvzli:hover,.pvzli.on{background:#FFF4D6}.pvzli.on{box-shadow:inset 3px 0 0 #E89B00}.azblg.g{background:#E4E7EC;border:1px solid #98A2B3}
 .zhlr{fill:none;stroke:#E89B00;stroke-width:3px;vector-effect:non-scaling-stroke;stroke-dasharray:6 4;pointer-events:none;animation:zhlp 1.2s ease-in-out infinite alternate}
+.bflsrc{display:block;font-size:12px;color:var(--muted)}
+.bfcalc{margin:8px 0 12px;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}.bfcalc>summary{cursor:pointer;padding:10px 14px;font-weight:700;color:#1F5FA8;list-style:none}.bfcalc>summary::before{content:'▸ ';}.bfcalc[open]>summary::before{content:'▾ '}.bfcalc .src{margin:0 14px 10px}
+.bfcb{display:flex;gap:10px;flex-wrap:wrap;padding:0 14px 8px}.bfpb{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #C9D6EA;background:#F3F7FD;color:#1B3F7A;font-weight:700;font-size:15px;cursor:pointer}.bfpb:hover{background:#E6EFFB}.bfpb i{font-style:normal}
+.bffb{padding:0 14px 4px}.bfft{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px}.bfft td{padding:4px 6px;border-bottom:1px solid #EEF1F5}.bfft td:nth-child(n+2){text-align:right;white-space:nowrap}.bfft u{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px;vertical-align:-1px}.bfftt td{font-weight:800;border-bottom:none}
+.bffk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}.bffk>div{border:1px solid var(--line);border-radius:10px;padding:8px 10px}.bffk span{display:block;font-size:12px;color:var(--muted)}.bffk b{display:block;font-size:20px}.bffk small{font-size:12px;color:var(--muted)}.bffm{border-color:#1F5FA8!important;border-width:2px!important}.bffo{background:#EEF8F1}.bffx{background:#FDEDED}@media (max-width:600px){.bffk{grid-template-columns:1fr}}
+#bfpop{position:fixed;inset:0;z-index:200}#bfpop[hidden]{display:none}.bfpbg{position:absolute;inset:0;background:rgba(16,24,40,.45);backdrop-filter:blur(2px)}.bfpw{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(980px,94vw);max-height:90vh;display:flex;flex-direction:column;background:var(--bg,#F5F7FA);border-radius:18px;box-shadow:0 24px 60px rgba(16,24,40,.35);overflow:hidden}
+.bfph{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:#101828;color:#fff}.bfph small{display:block;font-size:12px;color:#9AA8BD;text-transform:uppercase;letter-spacing:.06em}.bfph b{font-size:20px}.bfpx{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:20px;cursor:pointer}.bfpx:hover{background:rgba(255,255,255,.25)}
+.bfpc{overflow:auto;padding:14px 16px;-webkit-overflow-scrolling:touch}.bfpc input,.bfpc select,.bfpc button{pointer-events:none}.bfpf{padding:10px 16px;border-top:1px solid var(--line);background:#fff;text-align:right}.bfpgo{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #C9D6EA;background:#fff;color:#1F5FA8;font-weight:700;cursor:pointer}
+html.bfpopen body{overflow:hidden}@media print{#bfpop{display:none!important}}
 </style>
 <form name="remarques" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden aria-hidden="true"><input type="hidden" name="form-name" value="remarques"><input name="bot-field"><input name="id"><input name="auteur"><input name="cours"><input name="avion"><input name="page"><input name="type"><textarea name="remarque"></textarea><input name="source"><input name="date"><input type="file" name="image1"><input type="file" name="image2"><input type="file" name="image3"></form>
 
@@ -1613,7 +1622,7 @@ html.dark .qtsil,[data-theme=dark] .qtsil{filter:drop-shadow(0 0 1px rgba(255,25
 @media(max-width:560px){.tmrbs{grid-template-columns:1fr}}
 @media print{.tmr{display:none}}
 </style>
-<script src="config.js"></script><script>window.AX_BUILD="10/12/2026 · 17 h 53";</script><script>
+<script src="config.js"></script><script>window.AX_BUILD="10/12/2026 · 18 h 13";</script><script>
 /* ===== Mémoire de l'appareil (revue de code, 8A) =====
    Toutes les clés commencent par « axailes. ». Numéro de version : axailes.v. Au premier lancement de cette version,
    les anciennes clés (mfi…, axl_…, axwxo) sont recopiées sous leur nouveau nom puis effacées : rien n'est perdu.
@@ -4946,13 +4955,42 @@ function briefHtml(){
  ${h('b','What if :')}${BFL(['T/off - Rolex possible','Météo'])}
  ${h('g','V - Exercices :')}<p class="bfg"><b>Pompe / phare / réchauffe / sécurité intérieure / sécurité extérieure / altitude de sécurité (2000 ft sol mini) / zone / contact</b></p>${ex}${bfTasks(id)}${bfSynth(cs)}${ref}
  ${h('o','VI - COM’S')}<p class="muted">À préparer : fréquences, point d’entrée, messages de départ et d’arrivée.</p>
- ${h('r','VII - Bilan carburant')}<div class="bfq">${['Q1 (délestage)','Q2 (délestage en route)','Q3 (délestage dégagement)','Q4 (réserve finale)','Q5 (carburant supplémentaire)','Carburant minimum'].map(x=>`<div><b>${x} :</b><span></span></div>`).join('')}</div>
- ${h('b','VIII - Masse et centrage / limitation OPS :')}${BFL(['Masse : départ et arrivée, charge offerte','Vitesse','Facteur de charge','Perf décollage','Perf atterrissage','Vent','Pas de condition givrante (méfiance sous 6 °C) : réchauffe'])}
+ ${h('r','VII - Bilan carburant')}<div class="bfq">${['Q1 (délestage)','Q2 (délestage en route)','Q3 (délestage dégagement)','Q4 (réserve finale)','Q5 (carburant supplémentaire)','Carburant minimum'].map(x=>`<div><b>${x} :</b><span></span></div>`).join('')}</div>${bfFuelBox()}
+ ${h('b','VIII - Masse et centrage, performances et limitations avion :')}${bfLim()}
  ${h('r','Sécurité :')}<ul class="bfl bfr">${['Danger du jour','Panne après décollage','Panne campagne','Interruption volontaire de vol','Terrain de déroutement / dégagement / sécurité'].map(x=>`<li>${x}</li>`).join('')}</ul>
  <p class="bfr"><b>Briefing passager</b></p><ul class="bfl bfr"><li><b>Équipement</b> : gilet de sauvetage, ceinture, casque, etc.</li><li><b>Procédure d’urgence</b> : évacuation au sol, respect du débattement des commandes</li></ul>
  <div class="dccta"><div><b>Data card du vol</b><span>Exercices du vol, fréquences, régimes, vitesses, NOTAM et débriefing : à imprimer en A4 et plier en deux.</span></div><button class="pri" data-dc="1">Voir la data card</button></div>
 </div>`;
  return `<div class="card hero"><h3>Choisir le vol du jour</h3><p class="big2">Touchez un vol : la partie « Exercices » du briefing se remplit seule.</p>${sel}</div>${typeof pvBriefBox==="function"?pvBriefBox():""}${typeof wxBanner==="function"&&st.c!=='c01'?wxBanner():""}${canvas}${typeof dcModal==='function'?dcModal():''}`}
+
+/* ===== Briefing VII / VIII : rappels de la préparation du vol (lecture seule) ===== */
+const BF_NLIM={pm:{c:'+3,8 g / −1,9 g',f:'+1,9 g / 0 g',s:'AFM P-Mentor §2.10.1 p. 2-12'},p2:{c:'+3,8 g / −1,52 g',f:'+2 g / 0 g',s:'AFM P2010 §2.17 p. 2-12 ; QRH p. 25'}};
+function bfAc(){const p=typeof pvS==='function'?pvS():{};return AC[p.a]?p.a:(AC[st.a]?st.a:'pm')}
+function bfLim(){const a=bfAc(),A=AC[a],S=AC_SRC[a]||{},N=BF_NLIM[a],src=t=>`<small class="bflsrc">${e(t)}</small>`;
+ const vfe=A.vfeTO===A.vfeL?`VFE volets décollage et atterrissage <b>${A.vfeTO} kt</b>`:`VFE volets décollage <b>${A.vfeTO} kt</b> · volets atterrissage <b>${A.vfeL} kt</b>`;
+ const L=['Masse : départ et arrivée, charge offerte',
+  `<b>Vitesses</b> (${e(A.name)}) : VNE <b>${A.vne} kt</b>${a==='p2'?' (OM-B : 166 kt retenu)':''} · VNO <b>${A.vno} kt</b> · VA <b>${A.va} kt</b> · ${vfe} ${src(S.vne||'')}`,
+  N?`<b>Facteur de charge limite</b> : lisse <b>${N.c}</b> · volets sortis <b>${N.f}</b> ${src(N.s)}`:'Facteur de charge <span class="vt syn">À confirmer</span>',
+  'Perf décollage','Perf atterrissage',
+  A.xw?`<b>Vent de travers démontré</b> : <b>${A.xw} kt</b> (valeur démontrée, pas une limite) ${src(S.xw||'')}`:'Vent',
+  'Pas de condition givrante (méfiance sous 6 °C) : réchauffe'];
+ return BFL(L)+`<details class="bfcalc"><summary>Mes calculs de la préparation du vol</summary><div class="bfcb"><button type="button" class="bfpb" data-bfpop="mb"><i aria-hidden="true">⚖</i>Masse et centrage</button><button type="button" class="bfpb" data-bfpop="pf"><i aria-hidden="true">🛫</i>Performances</button></div><p class="src">Rappel en lecture seule de Prep Vol (étapes 5 et 6).</p></details>`}
+function bfFuelBox(){let c,f,A;try{if(typeof pvSync==='function')pvSync();c=carbSt();f=pvFuel();A=CFA[c.a]||{}}catch(_){return ''}
+ const n=x=>Math.max(0,+x||0),cs=n(c.cs),M=[['ro','Roulage',cs?n(c.ro)/cs*60:0,n(c.ro)],['na','Trajet',n(c.na)],['tr','Travail en route',n(c.tr)],['ig','Intégration',n(c.ig)],['di','Plan de diversion',n(c.di)],['re','Réserve finale',n(c.re)],['ma','Marge de sécurité',n(c.ma)]].filter(x=>x[2]>0);
+ const Lof=x=>x[3]!=null?x[3]:Math.round(x[2]*cs/6)/10,tot=Math.round(M.reduce((s,x)=>s+x[2],0)),Lmin=f.L,fb=n(c.fb),ok=Lmin!=null&&fb>=Lmin;
+ const bar=`<div class="cbar">${M.map(x=>`<i style="flex:${x[2]};background:${CC[x[0]]}"><b>${x[0]==='ro'?n(c.ro)+' L':Math.round(x[2])}</b></i>`).join('')}</div>`;
+ const rows=M.map(x=>`<tr><td><u style="background:${CC[x[0]]}"></u>${x[1]}</td><td>${x[0]==='ro'?'—':Math.round(x[2])+' min'}</td><td>${cs?String(Lof(x)).replace('.',',')+' L':'—'}</td></tr>`).join('');
+ return `<details class="bfcalc bffuel"><summary>Mon bilan carburant (Prep Vol, étape 4)</summary><div class="bffb">${bar}<table class="bfft"><tbody>${rows}<tr class="bfftt"><td>Total</td><td>${tot} min</td><td>${Lmin!=null?Lmin+' L':'—'}</td></tr></tbody></table>
+  <div class="bffk"><div><span>Plein de l’avion</span><b>${A.tot!=null?A.tot+' L':'—'}</b><small>${A.tot!=null?`${A.fb} L utilisables`:'À confirmer'}</small></div><div class="bffm"><span>Minimum demandé pour ce vol</span><b>${Lmin!=null?Lmin+' L':'—'}</b><small>au parking, arrondi au litre</small></div><div class="${ok?'bffo':'bffx'}"><span>Prévu à bord</span><b>${n(c.ft)} L</b><small>${ok?`marge ${String(Math.round((fb-Lmin)*10)/10).replace('.',',')} L utilisables`:Lmin!=null?`manque ${String(Math.round((Lmin-fb)*10)/10).replace('.',',')} L`:''}</small></div></div>
+  <p class="src">${e(A.n||'')} · consommation ${cs?String(cs).replace('.',',')+' L/h':'—'} · ${e(A.note||'')}. Modifier : Prep Vol › 4 Carburant.</p></div></details>`}
+function bfPop(k){const T=k==='mb'?'Masse et centrage':'Performances';let h='';try{h=k==='mb'?pvMb():pvPerf()}catch(x){h='<p class="muted">Préparation du vol incomplète : ouvrir Prep Vol.</p>'}
+ let w=document.getElementById('bfpop');if(!w){w=document.createElement('div');w.id='bfpop';document.body.appendChild(w)}
+ w.innerHTML=`<div class="bfpbg" data-bfpx="1"></div><div class="bfpw" role="dialog" aria-modal="true" aria-label="${T}"><div class="bfph"><div><small>Rappel · Prep Vol</small><b>${T}</b></div><button type="button" class="bfpx" data-bfpx="1" aria-label="Fermer">✕</button></div><div class="bfpc" inert>${h}</div><div class="bfpf"><button type="button" class="bfpgo" data-bfpgo="${k==='mb'?4:5}">Modifier dans Prep Vol ›</button></div></div>`;
+ w.hidden=false;document.documentElement.classList.add('bfpopen');const x=w.querySelector('.bfpx');if(x)x.focus()}
+function bfPopClose(){const w=document.getElementById('bfpop');if(w){w.hidden=true;w.innerHTML=''}document.documentElement.classList.remove('bfpopen')}
+document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target;if(!t)return;const b=t.closest('[data-bfpop]');if(b){bfPop(b.dataset.bfpop);return}
+ if(t.closest('[data-bfpx]')){bfPopClose();return}const g=t.closest('[data-bfpgo]');if(g){bfPopClose();st.c='c01';st.pt=+g.dataset.bfpgo;render()}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&document.getElementById('bfpop')&&!document.getElementById('bfpop').hidden)bfPopClose()});
 
 /* ===== Terrains de la data card : base de données issue des VAC =====
    Source unique : Atlas VAC de l'eAIP France, cycle AIRAC 12/26 (en vigueur du 26/11/2026 au 23/12/2026), fichiers PDF « AD-2.LFxx.pdf », page 1 de chaque VAC
