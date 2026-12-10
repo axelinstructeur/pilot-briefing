@@ -1292,6 +1292,13 @@ body.role-eleve .instbanner{display:none}
 .dvgrow .dvmap>svg,.dvgrow .dvmap>div,.dvgrow .dvmap>img{flex:1 1 auto;min-height:0;width:100%;height:100%;max-height:none;display:block}
 .dvgrow .dvmap svg{width:100%;height:100%;max-height:none}.dvgrow .dvmap+.dvsrc,.dvgrow .dvsrc{flex:none}
 .dvsv{display:block;margin:0 auto;width:100%;height:auto;max-height:none}
+.azb .azbg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;align-items:start}@media(max-width:900px){.azb .azbg{grid-template-columns:1fr}}
+.azbmap{width:100%;max-width:560px;margin:0 auto;height:auto;max-height:420px;display:block;background:#fff;border:1px solid var(--line);border-radius:10px}.azbcap{font-size:13px;color:var(--muted);margin:0 0 6px}
+.azbok{color:#1F7A4D;font-weight:700}.azbko{color:#D0312D;font-weight:800}.azbwarn{color:#9A6A00;font-weight:700}
+.azbf{display:flex;flex-direction:column;gap:3px;font-size:12.5px}.azbr{display:grid;grid-template-columns:150px 1fr;gap:8px;align-items:center}.azbr.rt .azbn{color:#101828}.azbn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.azbt{position:relative;height:16px;background:rgba(127,127,127,.08);border-radius:4px}.azbhd .azbt{background:none;height:24px}
+.azbb{position:absolute;top:2px;bottom:2px;background:#E8A39E;border-radius:3px}.azbb.hit{background:#D0312D}.azbwin{position:absolute;top:-2px;bottom:-2px;background:rgba(42,114,212,.25);border-left:2px solid #2A72D4;border-right:2px solid #2A72D4}
+.azbcur{position:absolute;top:-3px;bottom:-3px;width:2px;background:#101828}.azbh{position:absolute;top:0;transform:translateX(-50%);font:600 11px var(--f-b);border:0;background:none;color:var(--muted);padding:2px 3px;min-width:24px;min-height:24px;cursor:pointer;border-radius:5px}.azbh.on{background:#101828;color:#fff}
 .dvkg{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin:0 0 3px}.dvk{border:.5pt solid #98A2B3;padding:2px 5px;display:flex;flex-direction:column;line-height:1.2}.dvk span{font-size:6.8pt;color:#475467;font-weight:700}.dvk b{font-size:9pt}.dvk small{font-size:6.5pt;color:#667085}
 .dvdoc .pvcorr{list-style:none;margin:2px 0;padding:0;font-size:7.5pt}.dvdoc .pvcorr li{margin:1px 0}.dvdoc .pvcorrh{font-weight:700;color:#344054}.dvdoc .pvcorr small{color:#667085}
 .dvsign{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px;break-inside:avoid}.dvsign span{font-weight:700;font-size:8.5pt}.dvsign i{display:block;height:32px;border-bottom:.75pt solid #101828}.dvsign small{color:#667085;font-size:7pt}
@@ -1598,7 +1605,7 @@ html.dark .qtsil,[data-theme=dark] .qtsil{filter:drop-shadow(0 0 1px rgba(255,25
 @media(max-width:560px){.tmrbs{grid-template-columns:1fr}}
 @media print{.tmr{display:none}}
 </style>
-<script src="config.js"></script><script>window.AX_BUILD="09/12/2026 · 12 h 20";</script><script>
+<script src="config.js"></script><script>window.AX_BUILD="10/12/2026 · 16 h 48";</script><script>
 /* ===== Mémoire de l'appareil (revue de code, 8A) =====
    Toutes les clés commencent par « axailes. ». Numéro de version : axailes.v. Au premier lancement de cette version,
    les anciennes clés (mfi…, axl_…, axwxo) sont recopiées sous leur nouveau nom puis effacées : rien n'est perdu.
@@ -6015,7 +6022,14 @@ TPHP.s1={cap:'Contacteur d’alarme de décrochage, bord d’attaque de l’aile
 /* Photos annotées du tour avion P-Mentor (F-HMZJ) fournies par Alexandre ; côtés confirmés par lui le 26/11/2026. Annotations : AFM P-Mentor Ed. 1 Rev. 8 §4 3.2 (p. 4-6 à 4-8) et §7 8.4 (p. 7-22) ; marquages lus sur les photos. */
 const PMPH={"m1": {"img": AXS("tourpm_1"), "w": 675, "h": 900}, "m2": {"img": AXS("tourpm_2"), "w": 675, "h": 900}, "m3": {"img": AXS("tourpm_3"), "w": 675, "h": 900}, "m4": {"img": AXS("tourpm_4"), "w": 675, "h": 900}, "m5": {"img": AXS("tourpm_5"), "w": 675, "h": 900}, "m6": {"img": AXS("tourpm_6"), "w": 675, "h": 900}, "m7": {"img": AXS("tourpm_7"), "w": 675, "h": 900}, "m8": {"img": AXS("tourpm_8"), "w": 675, "h": 900}, "m9": {"img": AXS("tourpm_9"), "w": 675, "h": 900}, "m10": {"img": AXS("tourpm_10"), "w": 675, "h": 900}, "m11": {"img": AXS("tourpm_11"), "w": 675, "h": 900}, "m12": {"img": AXS("tourpm_12"), "w": 675, "h": 900}, "m13": {"img": AXS("tourpm_13"), "w": 675, "h": 900}, "m14": {"img": AXS("tourpm_14"), "w": 675, "h": 900}};
 const PMPP={"m1": {"cap": "Verrière, emplanture et marchepied (côté gauche)", "pins": [[57, 25, "Verrière", "Propre, sans fissure ; inspection visuelle : défauts, fissures, détachements, installation incorrecte.", "AFM P-Mentor p. 4-6 (définition)"], [62, 57, "Zone de marche", "Seule la bande antidérapante noire sert à monter à bord.", "Marquage lu sur la photo"], [42, 61, "NO STEP", "Ne jamais marcher en dehors de la zone de marche.", "Marquage lu sur la photo"], [17, 71, "Marchepied", "Fixé, sans jeu ni déformation.", "AFM P-Mentor p. 4-6 (définition)"]]}, "m2": {"cap": "F-HMZJ vu du côté gauche", "pins": []}, "m3": {"cap": "Aile gauche vue de l’arrière", "pins": [[10, 62, "D · Aileron gauche", "Inspection visuelle, sans jeu ni frottement ; compensateur et charnières. Mise à l’air du réservoir gauche : non obstruée.", "AFM P-Mentor p. 4-7"], [30, 58, "E · Volet gauche et charnières", "Inspection visuelle.", "AFM P-Mentor p. 4-7"], [60, 58, "F · Train principal gauche", "Gonflage, état du pneu, alignement, état de la peau du fuselage.", "AFM P-Mentor p. 4-7"], [35, 31, "R · Hélice", "Vue de loin : elle se contrôle de face (point Moteur et hélice).", "AFM P-Mentor p. 4-7"]]}, "m4": {"cap": "Fuselage arrière gauche", "pins": [[80, 17, "Antenne", "Fixée, non tordue.", "AFM P-Mentor p. 4-6 (définition)"], [40, 57, "Peau du fuselage", "Rivets, fissures, déformations : inspection visuelle.", "AFM P-Mentor p. 4-6 (définition)"]]}, "m5": {"cap": "Empennage vu du côté gauche", "pins": [[45, 75, "G · Stabilisateur monobloc (stabilator)", "Inspection visuelle, sans jeu ni frottement.", "AFM P-Mentor p. 4-7"], [69, 70, "G · Compensateur", "Inspection visuelle, sans jeu ni frottement.", "AFM P-Mentor p. 4-7",[88, 82]], [55, 30, "H · Dérive", "Inspection visuelle.", "AFM P-Mentor p. 4-7"], [70, 40, "H · Gouverne de direction et compensateur", "Sans jeu ni frottement.", "AFM P-Mentor p. 4-7"], [77, 21, "H · Feu strobe", "Inspection visuelle.", "AFM P-Mentor p. 4-7"]]}, "m6": {"cap": "Empennage vu du côté droit", "pins": [[45, 80, "G · Stabilisateur droit", "Inspection visuelle, sans jeu ni frottement.", "AFM P-Mentor p. 4-7"], [24, 62, "G · Compensateur", "Sans jeu ni frottement.", "AFM P-Mentor p. 4-7"], [25, 32, "H · Gouverne de direction", "Sans jeu ni frottement.", "AFM P-Mentor p. 4-7"], [14, 10, "H · Feu strobe", "Inspection visuelle.", "AFM P-Mentor p. 4-7",[32,5]]]}, "m7": {"cap": "Fuselage arrière droit", "pins": [[60, 33, "Antenne", "Fixée, non tordue.", "AFM P-Mentor p. 4-6 (définition)"], [55, 58, "Peau du fuselage", "Rivets, fissures, déformations.", "AFM P-Mentor p. 4-6 (définition)"], [12, 25, "H · Dérive", "Inspection visuelle.", "AFM P-Mentor p. 4-7"]]}, "m8": {"cap": "Aile droite vue de l’arrière", "pins": [[35, 55, "L · Volet droit et charnières", "Inspection visuelle.", "AFM P-Mentor p. 4-7"], [46, 75, "M · Aileron droit", "Inspection visuelle, sans jeu ni frottement ; compensateur et charnières. Mise à l’air du réservoir droit : non obstruée.", "AFM P-Mentor p. 4-7"], [94, 73, "N · Bout d’aile", "Feux de navigation et strobe : inspection visuelle.", "AFM P-Mentor p. 4-7"]]}, "m9": {"cap": "Bord d’attaque droit et palette de l’avertisseur de décrochage", "pins": [[49, 58, "Capteur de décrochage", "Le capteur de l’alarme de décrochage est sur le bord d’attaque droit ; il est relié à l’avertisseur sonore près du tableau de bord. Le CPTM et l’AFM ne détaillent pas son contrôle au tour avion.", "AFM P-Mentor p. 7-22"], [30, 45, "N · Bord d’attaque et revêtement", "Inspection visuelle.", "AFM P-Mentor p. 4-7"]]}, "m10": {"cap": "Avant droit : capot, hélice, trains", "pins": [[5, 70, "I · Train principal droit", "Gonflage, état du pneu, alignement, état de la peau du fuselage.", "AFM P-Mentor p. 4-7"], [75, 45, "S · Entrée d’air du capot", "Aucun corps étranger.", "AFM P-Mentor p. 4-8"], [91, 44, "R · Cône d’hélice", "Fixation, absence de jeu.", "AFM P-Mentor p. 4-7"], [70, 68, "Q · Train avant", "Gonflage, état du pneu et du disque amortisseur en caoutchouc.", "AFM P-Mentor p. 4-7"]]}, "m11": {"cap": "Entrée d’air droite du capot (gros plan)", "pins": [[42, 40, "S · Intérieur du compartiment", "Aucun corps étranger.", "AFM P-Mentor p. 4-8"], [22, 61, "Fixations du capot", "Vis en place : inspection visuelle.", "AFM P-Mentor p. 4-6 (définition)"], [93, 72, "R · Pied de pale", "Ni entaille, ni fissure ; fixation et absence de jeu entre pales et moyeu.", "AFM P-Mentor p. 4-7"]]}, "m12": {"cap": "Vue de face : hélice, capot, train avant", "pins": [[50, 43, "R · Cône", "Ni entaille, ni fissure, ni bosse.", "AFM P-Mentor p. 4-7"], [72, 52, "R · Pales", "Ni entaille, ni fissure ; l’hélice doit tourner librement.", "AFM P-Mentor p. 4-7"], [38, 45, "S · Entrées d’air", "Aucun corps étranger.", "AFM P-Mentor p. 4-8"], [56, 53, "S · Radiateurs", "Aucune fuite, aucune obstruction.", "AFM P-Mentor p. 4-8"], [55, 61, "R · Phare de roulage et d’atterrissage", "Inspection visuelle.", "AFM P-Mentor p. 4-7"], [55, 80, "Q · Roue avant", "Gonflage, état du pneu.", "AFM P-Mentor p. 4-7"]]}, "m13": {"cap": "Avant gauche : capot, phare et train avant", "pins": [[52, 33, "S · Entrée d’air gauche", "Aucun corps étranger.", "AFM P-Mentor p. 4-8"], [35, 45, "S · Grille du radiateur", "Aucune fuite, aucune obstruction.", "AFM P-Mentor p. 4-8"], [47, 59, "R · Phare", "Inspection visuelle.", "AFM P-Mentor p. 4-7"], [50, 69, "Q · Jambe du train avant", "État de l’amortisseur (disque en caoutchouc).", "AFM P-Mentor p. 4-7"], [55, 84, "Q · Roue et carénage", "Gonflage, état du pneu.", "AFM P-Mentor p. 4-7"]]}, "m14": {"cap": "Côté gauche : verrière, marchepied, train gauche", "pins": [[62, 25, "Verrière", "Propre, sans fissure.", "AFM P-Mentor p. 4-6 (définition)"], [35, 66, "Marchepied", "Fixé, sans jeu.", "AFM P-Mentor p. 4-6 (définition)"], [83, 73, "F · Train principal gauche", "Gonflage, état du pneu, alignement, état de la peau du fuselage.", "AFM P-Mentor p. 4-7"], [66, 50, "NO STEP", "Ne marcher que sur la bande antidérapante.", "Marquage lu sur la photo"]]}};
-const PMM={'Cabine et documents':['m1'],'Aile gauche':['m3'],'Train principal gauche':['m14'],'Fuselage et empennage':['m4','m5','m6','m7'],'Aile droite':['m8','m9'],'Train principal droit':['m10'],'Train avant':['m13'],'Moteur et hélice':['m12','m11']};
+/* Compartiment moteur, F-HMZJ (photos d'Alexandre, 10/12/2026) : AFM P-Mentor §4, points S et T, p. 4-8 */
+Object.assign(PMPH,{m15:{img:AXS("tourpm_15"),w:675,h:900},m16:{img:AXS("tourpm_16"),w:675,h:900},m17:{img:AXS("tourpm_17"),w:675,h:900},m18:{img:AXS("tourpm_18"),w:675,h:900}});
+Object.assign(PMPP,{
+ m18:{cap:'Trappe de visite gauche ouverte : moteur Rotax et bouteille de liquide de refroidissement',pins:[[14,14.5,'T · Trappe de visite','Après les contrôles : refermer la trappe, cam-locks bien alignés.','AFM P-Mentor §4 point T p. 4-8'],[25,50,'S · Compartiment moteur','Aucun corps étranger, aucune fuite, pièces fixées et freinées.','AFM P-Mentor §4 point S (1, 6, 9) p. 4-8'],[79,41,'S · Bouteille de trop-plein','Niveau du liquide de refroidissement entre les repères min et max ; compléter si besoin.','AFM P-Mentor §4 point S2 p. 4-8']]},
+ m17:{cap:'Bouteille de trop-plein du liquide de refroidissement (« COOLANT »)',pins:[[64,66,'S · Niveau du liquide de refroidissement','Entre les repères min et max de la bouteille ; compléter si besoin (eau et Glysantin 50/50). Avant le 1er vol du jour : vase d’expansion plein au moins aux 2/3.','AFM P-Mentor §4 point S2-S3a p. 4-8 ; §2 p. 2-9 (liquide)']]},
+ m16:{cap:'Trappe de visite droite : réservoir d’huile et son placard',pins:[[36,24,'Placard du réservoir d’huile','OIL TANK, CHECK LEVEL : niveau entre MIN 2,5 L et MAX 3,0 L. Ne pas voler avec un niveau hors limites.','Étiquette lue sur la photo ; AFM P-Mentor §2 p. 2-9'],[30,80,'S · Réservoir d’huile','Lanes sur OFF, tourner l’hélice à la main dans le sens de rotation jusqu’au gargouillis, puis lire le niveau ; compléter si besoin. Huile de cet avion : XPS 5W50 (étiquette).','AFM P-Mentor §4 point S5 p. 4-8 ; étiquette lue sur la photo']]},
+ m15:{cap:'Compartiment moteur gauche, gros plan',pins:[[55,33,'S · Durites gainées','Pas de fuite, de suintement ni de frottement sur les durites et le circuit carburant.','AFM P-Mentor §4 point S6 p. 4-8'],[46,62,'S · Colliers de serrage','Colliers serrés, durites bien emmanchées, pièces freinées.','AFM P-Mentor §4 point S9 p. 4-8'],[72,47,'S · Bâti moteur','Tubes du bâti et silent-blocs intègres, sans fissure.','AFM P-Mentor §4 point S7 p. 4-8']]}});
+const PMM={'Cabine et documents':['m1'],'Aile gauche':['m3'],'Train principal gauche':['m14'],'Fuselage et empennage':['m4','m5','m6','m7'],'Aile droite':['m8','m9'],'Train principal droit':['m10'],'Train avant':['m13'],'Moteur et hélice':['m18','m15','m17','m16','m12','m11']};
 const PMOV=[[32,40,1],[75,64,2],[38,61,3],[88,34,4]];
 function tourPhPM(T){const ks=PMM[T.t];if(!ks)return'';return `<div class="tpgal"><h4>Photos annotées : ${e(T.t)}</h4><p class="src">F-HMZJ. Touchez un numéro pour lire ce qu’il faut contrôler.</p>${ks.map(tphFig).join('')}</div>`}
 function tourOvPM(){const pins=PMOV.map(x=>`<button class="thot" data-tp="${x[2]-1}" style="left:${x[0]}%;top:${x[1]}%" aria-label="${e(TOURP[x[2]-1].t)}">${x[2]}</button>`).join('');
@@ -6082,7 +6096,7 @@ const WKMAP={
  'pm|3.1':['m14',2],'pm|3.2':['m14',2],'pm|3.3':['m14',2],
  'pm|5.2':['T:drain',-1],'pm|5.3':['T:vort',-1],
  'pm|6.1':['m10',0],'pm|6.2':['m10',0],'pm|6.3':['m10',0],
- 'pm|7.2':['m13',3],'pm|8.2':['T:oil',-1],'pm|8.3':['T:oil',-1],'pm|8.4':['T:drain',-1],'pm|8.5':['m12',1],
+ 'pm|7.2':['m13',3],'pm|8.1':['m18',0],'pm|8.2':['m17',0],'pm|8.3':['m16',1],'pm|8.4':['m16',0],'pm|8.5':['T:drain',-1],'pm|8.6':['m12',1],
  'p2|1.6.1':['h5',1],'p2|1.8':['s1',0],'p2|1.7.2':['l4',0],'p2|1.6.2':['h6',0],'p2|1.9.1':['h7',0],'p2|1.9.2':['h5',1],
  'p2|1.1':['h1',-1],'p2|1.2':['h2',0],'p2|1.3':['h3',0],'p2|1.4':['h4',0],'p2|1.5':['h5',0],'p2|1.6':['h6',0],'p2|1.7':['h7',0],'p2|1.9':['h5',1],'p2|1.10':['h8',0],
  'p2|2.1':['r7',0],'p2|2.2':['j2',0],'p2|2.3':['j3',0],'p2|2.4':['d1',0],'p2|2.5':['l5',0],'p2|2.7':['l4',0],'p2|2.8':['l3',0],'p2|2.9':['l2',0],
@@ -6627,7 +6641,9 @@ function wbSave(o){try{localStorage.setItem(WBK,JSON.stringify(o))}catch(_){}}
    (Antoine Bricard, Technic FR.CAO.0146) : pesée Tecnam PMENTOR/1069/23 du 20/09/2023 (465,0 kg ; LH 198, RH 196, nez 71 ; A 550 mm, B 1091 mm ;
    moment 809,10 kg·m ; D 0,299 m = 22,0 %) + SB 770 4,1 kg à 0,149 m → 469,1 kg, moment 809,915 kg·m, bras 1,727 m (1726,5 mm recalculé). */
 const WB_PESEES={p2:[{reg:'F-HEDU',sn:'120',date:'02/03/2020',rap:'Tecnam P2010/120/20',m:802,arm:262.2,mac:19.0,mom:210,wl:328,wr:325,wn:149,A:665,B:1433,cma:1378}],
- pm:[{reg:'F-HMZG',sn:'1069',date:'2?/03/2025',rap:'rapport de pesée 2025 (correction SB 767 alternateur, + SB 770 4,1 kg) d’après la pesée Tecnam PMENTOR/1069/23 du 20/09/2023',m:469.1,arm:1726.5,mac:21.0,mom:809.9,wl:198,wr:196,wn:71,A:550,B:1091,cma:1357,ok:true}]};
+ pm:[{reg:'F-HMZG',sn:'1069',date:'2?/03/2025',rap:'rapport de pesée 2025 (correction SB 767 alternateur, + SB 770 4,1 kg) d’après la pesée Tecnam PMENTOR/1069/23 du 20/09/2023',m:469.1,arm:1726.5,mac:21.0,mom:809.9,wl:198,wr:196,wn:71,A:550,B:1091,cma:1357,ok:true},
+  /* F-HMZE : rapport de pesée du 28/03/2025 (Grégoire Levielle, APA Technic FR.CAO.0146), correction SB 767 alternateur : 465,0 kg mesurés (LH 199, RH 194, nez 72) + SB 770 4,1 kg à 0,149 m → 469,1 kg, moment 808,274 kg·m, bras 1,723 m (1723,0 mm recalculé). */
+  {reg:'F-HMZE',sn:'',date:'28/03/2025',rap:'rapport de pesée du 28/03/2025 (APA Technic, correction SB 767 alternateur, + SB 770 4,1 kg)',m:469.1,arm:1723.0,mac:20.8,mom:808.3,wl:199,wr:194,wn:72,cma:1357,ok:true}]};
 function wbPesee(a,reg){return ((WB_PESEES[a]||[]).find(x=>x.reg===reg))||null}
 const wbN=(v,d)=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)?x:d};
 const wbF=(x,d)=>x==null||!isFinite(x)?'—':x.toFixed(d==null?0:d).replace('.',',');
@@ -7218,8 +7234,9 @@ function pvVerdict(){const v=dcv(),T=dcnText();if(!T)return {k:'na',t:'Non véri
 function pvNotam(){if(typeof dcnEnsure==='function'&&typeof document!=='undefined'&&document.getElementById)dcnEnsure(0);const V=pvVerdict(),Z=pvZones(),lib={na:'#5B6B85',ko:'#D0312D',am:'#C98A1B',ok:'#1F7A4D'};
  const zl=Z.length?pvZoneList(Z):'<p class="muted">Aucune zone de la base de l’application sur la route.</p>';
  return `<div class="card pvver" style="border-color:${lib[V.k]}"><div class="pvvt" style="color:${lib[V.k]}">➜ ${e(V.t)}</div><div class="s">${e(V.s)}</div></div>
+ ${typeof azbBlock==='function'?azbBlock():''}
  <div class="pvg2"><div class="card"><h3>Zones sur ma route</h3>${pvMap((a=>a?Z.filter(z=>(z.lo||0)<=a+500):Z)(+pvS().alt||0))}</div>
- <div class="card"><h3>Zones à vérifier</h3>${zl}<p class="src"><span class="vt syn">À confirmer</span> L’application ne reçoit pas l’activité des zones AZBA, R, D ni les SUP AIP : elle n’affiche donc pas d’état « active ». Vérifier sur SOFIA-Briefing (SUP AIP) et sur le site du SIA (cartes AZBA).</p><div class="plinks">${prepLink('sofia')}${prepLink('sia')}</div></div></div>
+ <div class="card"><h3>Zones à vérifier</h3>${zl}<p class="src"><span class="vt syn">À confirmer</span> L’activité des zones AZBA est lue dans les NOTAM (encart AZBA ci-dessus). Les autres zones R, D et les SUP AIP n’ont pas d’état « active » ici : vérifier sur SOFIA-Briefing.</p><div class="plinks">${prepLink('sofia')}${prepLink('sia')}</div></div></div>
  <div class="card pvnotam"><h3>NOTAM des terrains du trajet</h3>${dcnForm()}</div>
  <p class="src pvdisc">NOTAM et météo : créneau du vol ±2 h.</p>
  <details class="pvlearn"><summary>Rappel du cours : NOTAM et zones</summary>${prepTab('notam')}</details>`}
@@ -7552,6 +7569,63 @@ if(typeof document!=='undefined'&&document.addEventListener){
  document.addEventListener('mouseover',pvHr);document.addEventListener('focusin',pvHr);document.addEventListener('click',pvHr);
 }
 
+/* ===== AZBA (réseau très basse altitude défense, RTBA) — 10/12/2026 =====
+   Le SIA n'a pas d'API (réponse du SIA-Qualité, 10/12/2026). L'activité réelle est publiée par NOTAM la veille (à partir de 17 h),
+   série Z de LFFA, texte « ZONES AIRFORCE RTBA ACT ». Le relais « axailes-temsi » (route /azba) lit le PIB « Zone / FIR » public
+   de SOFIA-Briefing (5 FIR, SFC–FL115) et renvoie, pour chaque zone, ses créneaux UTC. Contours : AIP ENR 5.1 (AIRAC 26/11/2026).
+   Sources : mode d'utilisation AZBA (SIA) ; plaquette RTBA 2025 ; « Le RTBA en 10 questions » (DIRCAM). */
+const AZB_URL='https://axailes-temsi.axelinstructeur.workers.dev/azba';
+const AZB_IDS='R139A R139B R142A R142B R143 R144A R144B R145A R145B R147 R149A R149B R149D R149E R152 R165A R165B R166A1 R166A2 R166B R166C R191A R191B R191C R193A R193B R45A R45B R45C R45N2 R45N3 R45N4 R45N5.1 R45N5.2 R45NS R45S1 R45S2 R45S3 R45S4 R45S5 R45S6.1 R45S6.2 R45S7 R46A R46B R46C R46D R46E1 R46E2 R46F1 R46F2 R46F3 R46G R46N1 R46N2 R56 R57 R589A R589B R590A R590B R591 R592 R593 R69'.split(' ');
+const AZB={d:null,err:null,t:0,busy:false};
+function azbKey(z){return String(z&&z.n||'').split('·')[0].replace(/\s+/g,'').toUpperCase()}
+function azbZones(){if(typeof AX==='undefined'||!AX.zs)return [];if(!AZB.zs)AZB.zs=AX.zs.filter(z=>z.p&&AZB_IDS.indexOf(azbKey(z))>-1);return AZB.zs}
+function azbLoad(force){if(typeof document==='undefined'||!document.body||typeof navigator==='undefined'||/Node\.js/.test(navigator.userAgent||''))return;if(AZB.busy||(!force&&AZB.t&&Date.now()-AZB.t<6e5))return;AZB.busy=true;
+ const ac=typeof AbortController!=='undefined'?new AbortController():null,tm=setTimeout(()=>ac&&ac.abort(),20000);
+ fetch(AZB_URL,ac?{signal:ac.signal}:{}).then(r=>r.json().then(j=>[r,j]).catch(()=>[r,null])).then(([r,j])=>{if(!r.ok||!j||j.error){AZB.err=(j&&j.error)||('relais '+r.status)}else{AZB.d=j;AZB.err=null}})
+  .catch(x=>{AZB.err='relais injoignable'+(x&&x.name==='AbortError'?' (délai)':'')}).finally(()=>{clearTimeout(tm);AZB.busy=false;AZB.t=Date.now();if(typeof softRender==='function')softRender();else if(typeof render==='function')render()})}
+/* fenêtre du vol en ms UTC : décollage → fin (trajet + travail) */
+function azbWin(){try{const v=dcv(),u=pvUtc(),t0=Date.parse(v.d+'T'+(u||'12:00')+':00Z');if(!isFinite(t0))return null;const m=pvMetrics(),tw=pvWork(m),wm=Math.max(0,+pvS().wm||0);return [t0,t0+(m.nav+wm+tw)*6e4,!!u]}catch(_){return null}}
+function azbSlots(k){const Z=AZB.d&&AZB.d.zones;return Z&&Z[k]?Z[k].s:[]}
+function azbOn(k,a,b){return azbSlots(k).filter(s=>s[0]<b&&s[1]>a)}
+const azbHm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const azbHmZ=t=>new Date(t).toISOString().slice(11,16);
+/* le jour du vol est-il couvert par les NOTAM reçus ? (publiés la veille vers 17 h) */
+function azbCovered(W){const N=AZB.d&&AZB.d.notams||[];if(!W)return false;const day=new Date(W[0]).toISOString().slice(0,10);
+ return N.some(n=>String(n.from).slice(0,10)===day)||Object.values(AZB.d&&AZB.d.zones||{}).some(z=>z.s.some(s=>new Date(s[0]).toISOString().slice(0,10)===day))}
+/* zones RTBA traversées par la route (base des zones de l'application, sans filtre d'altitude : les RTBA partent souvent du sol) */
+function azbRoute(){if(typeof pvZones!=='function')return [];return pvZones().filter(z=>AZB_IDS.indexOf(azbKey(z))>-1)}
+/* alertes pour le verdict et le dossier : zones de ma route actives pendant le vol */
+function azbAlerts(){const W=azbWin();if(!W||!AZB.d)return [];return azbRoute().map(z=>({z,k:azbKey(z),s:azbOn(azbKey(z),W[0],W[1])})).filter(x=>x.s.length)}
+/* carte de France des zones RTBA : actives à l'heure choisie en rouge, ma route en bleu */
+function azbMap(T,W){const Zs=azbZones();if(!Zs.length)return '';const R=new Set(azbRoute().map(azbKey)),P=(typeof pvPts==='function'?pvPts():[]).map(x=>x.ll);
+ const k=Math.cos(46.5*Math.PI/180),X=l=>(l+4.6)*k*62,Y=a=>(50.4-a)*62,f=n=>n.toFixed(1);
+ let g='';Zs.forEach(z=>{const K=azbKey(z),on=azbOn(K,T,T+1).length,day=W&&azbOn(K,W[0]-6*36e5,W[0]+18*36e5).length;
+  z.p.forEach(r=>{g+=`<path d="M${r.map(q=>f(X(q[1]))+' '+f(Y(q[0]))).join('L')}Z" fill="${on?'#D0312D':day?'#F4C7C3':'#E4E7EC'}" fill-opacity="${on?.85:1}" stroke="${R.has(K)?'#101828':on?'#8E1F1B':'#98A2B3'}" stroke-width="${R.has(K)?1.6:.6}"><title>${e(z.n)}${on?' · ACTIVE':''}</title></path>`})});
+ if(P.length>1)g+=`<polyline points="${P.map(q=>f(X(q[1]))+','+f(Y(q[0]))).join(' ')}" fill="none" stroke="#1B4F8A" stroke-width="2.4" stroke-linejoin="round"/>`+P.map((q,i)=>`<circle cx="${f(X(q[1]))}" cy="${f(Y(q[0]))}" r="${i===0||i===P.length-1?4:2.6}" fill="#1B4F8A" stroke="#fff" stroke-width="1"/>`).join('');
+ [['Paris',48.86,2.35],['Lyon',45.76,4.84],['Marseille',43.3,5.37],['Bordeaux',44.84,-.58],['Toulouse',43.6,1.44],['Nantes',47.22,-1.55],['Strasbourg',48.58,7.75],['Lille',50.63,3.06]].forEach(c=>{g+=`<circle cx="${f(X(c[2]))}" cy="${f(Y(c[1]))}" r="2" fill="#667085"/><text x="${f(X(c[2])+4)}" y="${f(Y(c[1])+3)}" font-size="9" fill="#667085">${c[0]}</text>`});
+ return `<svg class="azbmap" viewBox="0 0 ${f(X(8.4))} ${f(Y(42.2))}" role="img" aria-label="Zones RTBA, état à ${azbHm(T)}">${g}</svg>`}
+/* frise horaire 05 h – 24 h (heure locale) du jour du vol : une ligne par zone active ce jour-là */
+function azbFrise(W,T){const d=new Date(W[0]),h0=new Date(d.getFullYear(),d.getMonth(),d.getDate(),5).getTime(),h1=h0+19*36e5,x=t=>Math.max(0,Math.min(100,(t-h0)/(h1-h0)*100));
+ const R=new Set(azbRoute().map(azbKey)),Z=AZB.d.zones||{},ks=Object.keys(Z).filter(k=>Z[k].s.some(s=>s[0]<h1&&s[1]>h0)).sort((a,b)=>(R.has(b)-R.has(a))||a.localeCompare(b,'fr',{numeric:true}));
+ if(!ks.length)return '<p class="muted">Aucune zone RTBA active ce jour-là entre 05 h et minuit.</p>';
+ const hrs=Array.from({length:20},(_,i)=>i+5).map(h=>`<button class="azbh${new Date(T).getHours()===h%24&&T>=h0&&T<h1?' on':''}" data-azbt="${h0+(h-5)*36e5}" style="left:${(h-5)/19*100}%">${String(h%24).padStart(2,'0')}</button>`).join('');
+ const win=`<i class="azbwin" style="left:${x(W[0])}%;width:${Math.max(.6,x(W[1])-x(W[0]))}%"></i>`,cur=`<i class="azbcur" style="left:${x(T)}%"></i>`;
+ const rows=ks.map(k=>{const z=Z[k],bars=z.s.filter(s=>s[0]<h1&&s[1]>h0).map(s=>`<i class="azbb${azbOn(k,W[0],W[1]).length&&s[0]<W[1]&&s[1]>W[0]?' hit':''}" style="left:${x(s[0])}%;width:${Math.max(.6,x(s[1])-x(s[0]))}%" title="${azbHm(s[0])}–${azbHm(s[1])} (${azbHmZ(s[0])}–${azbHmZ(s[1])} UTC)"></i>`).join('');
+  return `<div class="azbr${R.has(k)?' rt':''}"><span class="azbn">${R.has(k)?'★ ':''}<b>${e(k)}</b> ${e(z.n)}</span><span class="azbt">${win}${bars}${cur}</span></div>`}).join('');
+ return `<div class="azbf"><div class="azbr azbhd"><span class="azbn">Heure locale</span><span class="azbt">${hrs}</span></div>${rows}</div>`}
+function azbBlock(){azbLoad();const W=azbWin(),src=AZB.d?`SOFIA-Briefing (DSNA) · NOTAM AZBA reçus à ${azbHm(Date.parse(AZB.d.at)||AZB.t)} · Licence Ouverte 2.0`:'';
+ const off=`<div class="plinks">${typeof prepLink==='function'?prepLink('sofia')+prepLink('sia'):''}</div><p class="src">Activité réelle aussi au numéro vert <b>0800 24 54 66</b> (plaquette RTBA 2025).</p>`;
+ let body;
+ if(!AZB.d)body=AZB.err?`<p class="azbwarn">⚠ NOTAM AZBA non reçus (${e(AZB.err)}) : consulter SOFIA-Briefing ou les cartes AZBA du SIA.</p>`:'<p class="muted">Lecture des NOTAM AZBA sur SOFIA-Briefing…</p>';
+ else if(!W)body='<p class="muted">Choisir la date et l’heure du vol pour voir les zones actives.</p>';
+ else{const T=st.azT&&Math.abs(st.azT-W[0])<36*36e5?st.azT:W[0],A=azbAlerts(),cov=azbCovered(W),rt=azbRoute();
+  const ver=!cov?`<p class="azbwarn">NOTAM AZBA du ${new Date(W[0]).toLocaleDateString('fr-FR')} pas encore publiés (ils sortent la veille à partir de 17 h). Revenir après 17 h la veille.</p>`
+   :A.length?`<p class="azbko">✕ ${A.length} zone${A.length>1?'s':''} RTBA de ma route active${A.length>1?'s':''} pendant le vol : ${A.map(x=>`<b>${e(x.k)}</b> ${x.s.map(s=>azbHm(s[0])+'–'+azbHm(s[1])).join(', ')}`).join(' · ')}. Contournement obligatoire.</p>`
+   :`<p class="azbok">✓ ${rt.length?`Ma route traverse ${rt.length} zone${rt.length>1?'s':''} RTBA (${rt.map(z=>e(azbKey(z))).join(', ')}), inactive${rt.length>1?'s':''} pendant le vol.`:'Aucune zone RTBA sur ma route.'}${W[2]?'':' (heure du vol non saisie : midi UTC par défaut)'}</p>`;
+  body=`${ver}<div class="azbg"><div><p class="azbcap">État à <b>${azbHm(T)}</b> locale (${azbHmZ(T)} UTC) · rouge = active · rose = active ce jour · trait noir = sur ma route</p>${azbMap(T,W)}</div><div>${cov?azbFrise(W,T):''}<p class="src">Bande bleue = mon vol. Toucher une heure pour voir la carte à ce moment.</p></div></div>`}
+ return `<div class="card azb"><h3>AZBA · réseau très basse altitude (RTBA)</h3>${body}<p class="src">${src}${src?' · ':''}Les NOTAM AZBA ne dispensent pas de lire les autres NOTAM et SUP AIP. Zones : AIP ENR 5.1 (AIRAC 26/11/2026).</p>${off}</div>`}
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-azbt]');if(!b)return;st.azT=+b.dataset.azbt;st.keepScroll=true;render()});
+
 /* ===== Dossier de vol imprimé (09/12/2026, demande d'Alexandre) =====
    Modèle : « Flight folder » Mermoz (Flight Management P2006T 4.1) : en-tête, avion, documentation, route, TEM,
    panne radio, NOTAM, météo, carburant, masse et centrage, performances.
@@ -7633,7 +7707,10 @@ function dvNotam(){const v=dcv(),T=dcnText(),V=pvVerdict(),col={na:'#475467',ko:
  return dvSec('NOTAM',`<p class="dvver" style="border-color:${col[V.k]};color:${col[V.k]}"><b>${e(V.t)}</b></p>${list}
  <p class="dvsrc">${typeof dcnSof==='function'&&dcnSof()?'SOFIA-Briefing (DSNA), PIB Aérodromes · données publiques, Licence Ouverte 2.0':'Source FAA, peut être incomplète'} · NOTAM en route : PIB Trajet sur SOFIA-Briefing.</p>
  <h4>Zones sur la route (sous ${alt?alt+500+' ft':'l’altitude prévue'})</h4>${zl}
- <ul class="dvcl dvin"><li>${dvBox()}AZBA (RTBA) vérifiées</li><li>${dvBox()}SUP AIP vérifiés</li><li>${dvBox()}PIB Trajet</li></ul>`)}
+ ${dvAzba()}<ul class="dvcl dvin"><li>${dvBox()}AZBA (RTBA) vérifiées</li><li>${dvBox()}SUP AIP vérifiés</li><li>${dvBox()}PIB Trajet</li></ul>`)}
+function dvAzba(){if(typeof azbAlerts!=='function')return '';const W=azbWin();if(!AZB.d||!W)return `<p class="dvmuted">AZBA : NOTAM non reçus par l’application : consulter SOFIA-Briefing / cartes AZBA (n° vert 0800 24 54 66).</p>`;
+ if(!azbCovered(W))return `<p class="dvmuted">AZBA : NOTAM du jour du vol pas encore publiés (la veille à partir de 17 h).</p>`;
+ const A=azbAlerts(),rt=azbRoute();return `<p class="dvver" style="border-color:${A.length?'#B42318':'#1E6B42'};color:${A.length?'#B42318':'#1E6B42'}"><b>AZBA : ${A.length?A.map(x=>x.k+' active '+x.s.map(s=>azbHm(s[0])+'–'+azbHm(s[1])).join(', ')).join(' · ')+' : contournement obligatoire':rt.length?'zones RTBA de la route ('+rt.map(azbKey).join(', ')+') inactives pendant le vol':'aucune zone RTBA sur la route'}</b> <small style="color:#667085">NOTAM AZBA SOFIA-Briefing reçus à ${azbHm(Date.parse(AZB.d.at)||AZB.t)}</small></p>`}
 /* ---- page 3 : carburant, masse et centrage ---- */
 function dvFuel(){pvSync();const c=carbSt(),f=pvFuel(),n=x=>Math.max(0,+x||0),cs=n(c.cs),L=m=>cs?Math.ceil(m*cs/60-1e-9):'—',A=CFA[pvS().a];
  const R=[['Roulage',cs?n(c.ro)/cs*60:0,n(c.ro)],['Navigation',n(c.na)],['Travail en route',n(c.tr)],['Intégration',n(c.ig)],['Plan de diversion',n(c.di)],['Réserve finale',n(c.re)],['Marge',n(c.ma)]];
@@ -7763,7 +7840,7 @@ const TOURP=[
  {t:'Train avant',z:[62,52,22,32],m:[72,70],ph:[],
   ck:[['Pneu et roue de nez','Usure, gonflage'],['Amortisseur','Pas de fuite, sorti normalement'],['Carénage','Fixé']],tip:'Regarder aussi l’aire sous l’avion : une fuite laisse une tache.'},
  {t:'Moteur et hélice',z:[62,22,28,46],m:[78,46],ph:[['plac','Le placard du réservoir d’huile : MAX 3,0 L, MIN 2,5 L'],['oil','Le réservoir d’huile (schéma de l’AFM)']],
-  ck:[['Capot','Fermé, intègre'],['Huile Rotax : 1','Tourner doucement l’hélice dans le sens de rotation du moteur jusqu’à entendre un gargouillis : l’huile revient dans le réservoir'],['Huile Rotax : 2','Niveau dans la moitié haute, entre 50 % et MAX (3,0 L). En dessous : ajouter 100 ml par 100 ml. Jamais au-dessus du MAX, l’excès sort par l’évent'],['Drain moteur','Purger, chercher de l’eau'],['Hélice','Pales sans entaille, spinner fixé']],
+  ck:[['Capot','Fermé, intègre'],['Liquide de refroidissement','Bouteille de trop-plein : niveau entre min et max (AFM S2 p. 4-8)'],['Huile Rotax : 1','Tourner doucement l’hélice dans le sens de rotation du moteur jusqu’à entendre un gargouillis : l’huile revient dans le réservoir'],['Huile Rotax : 2','Niveau dans la moitié haute, entre 50 % et MAX (3,0 L). En dessous : ajouter 100 ml par 100 ml. Jamais au-dessus du MAX, l’excès sort par l’évent'],['Drain moteur','Purger, chercher de l’eau'],['Hélice','Pales sans entaille, spinner fixé']],
   tip:'Ne pas voler avec un niveau d’huile hors limites (placard « Do not fly with oil level out of limits »).'}
 ];
 function tourZoom(z,w,img,W,H){img=img||TIMG.hero;W=W||1162;H=H||570;const ar=(z[2]*W)/(z[3]*H);return `<div class="tzoom" style="aspect-ratio:${ar.toFixed(3)};background-image:url(${img});background-size:${(100/z[2]*100).toFixed(1)}%;background-position:${(z[0]/(100-z[2])*100).toFixed(1)}% ${(z[1]/(100-z[3])*100).toFixed(1)}%"></div>`}
@@ -11427,4 +11504,4 @@ I18N_RX.push(
 );
 (function(){try{const s=document.createElement('style');s.textContent='html[lang="en-GB"] .fpl2 .fl em{display:none}';document.head.appendChild(s)}catch(_){}})();
 
-</script><script async src="images.js?v=1c14cdea1d"></script>
+</script><script async src="images.js?v=8baa8d2bd6"></script>
