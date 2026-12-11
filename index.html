@@ -621,6 +621,13 @@ body:has(.axwrap.axtool){overflow:hidden}
 html.bfpopen body{overflow:hidden}@media print{#bfpop{display:none!important}}
 #bfpop .dvtm{margin:0;text-align:center}#bfpop .dvtm img{max-width:100%;max-height:72vh;border:1px solid var(--line);border-radius:8px}#bfpop .dvtm figcaption{font-size:12px;color:var(--muted);margin-top:4px}#bfpop .dvtm0{border:1px dashed #98A2B3;border-radius:10px;padding:14px;text-align:center;color:var(--muted)}
 .bfnlst{list-style:none;margin:0;padding:0}.bfnh{margin:10px 0 4px;padding:6px 10px;background:#1B3F7A;color:#fff;border-radius:8px}.bfn{border-left:4px solid #98A2B3;padding:6px 10px;margin:4px 0;background:#F8FAFC;border-radius:6px;font-size:14px;line-height:1.4}.bfn.r{border-color:#D0312D;background:#FDEDED}.bfn.a{border-color:#C98A1B;background:#FFF6E5}.bfn.j{border-color:#E8C21B;background:#FFFBE6}.bfn small{display:block;color:var(--muted);font-size:12px}.bfnl{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.04em;margin-right:6px;padding:1px 6px;border-radius:4px;background:#fff;border:1px solid currentColor}.bfn.r .bfnl{color:#B42318}.bfn.a .bfnl{color:#9A6A00}.bfn.j .bfnl{color:#8A6D00}
+.bfx>summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px}.bfx>summary::-webkit-details-marker{display:none}.bfx>summary::before{content:'▸';display:inline-block;width:18px;height:18px;line-height:18px;text-align:center;border-radius:50%;background:#FDECEC;color:#B42318;font-size:12px;transition:transform .15s}.bfx[open]>summary::before{transform:rotate(90deg)}
+.bfxb{margin:8px 0 12px;padding:12px 14px;border:1px solid #F1C9C5;border-left:4px solid #C0392B;border-radius:10px;background:#fff;color:var(--ink,#101828)}.bfxg{display:block}.bfxg>div{max-width:760px;margin:0 auto 12px}.bfxo{columns:2 300px;column-gap:28px}.bfxo li{break-inside:avoid}
+.bfxs{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--line)}.bfxl{font-size:12px;color:var(--muted);margin:4px 0 0}.bfxo{margin:0;padding-left:20px;font-size:14px;line-height:1.45;color:#101828}.bfxo b{color:#B42318}.bfr .bfxo li,.bfxo li{color:#101828}.bfxo li{margin:0 0 6px}.bfxo small{color:var(--muted)}
+.bfx5{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;font-size:13px}.bfx5 b{color:#B42318}.bfx5 span{padding:2px 8px;border-radius:999px;background:#FDECEC;color:#7A271A}.bfxw{margin:10px 0 4px;padding:8px 10px;background:#FFF6E5;border-radius:8px;font-size:13.5px;color:#7A4D00}
+@media print{.bfxb{display:none}}
+.bfx5 small{color:var(--muted);font-size:11px;margin-right:2px}.bfx5.v b{color:#1F5FA8}.bfx5.v span{background:#E8F0FB;color:#1B3F7A}.bfxp{margin:10px 0 4px;padding:8px 10px;border:2px solid #C0392B;border-radius:8px;text-align:center;font-size:14px;color:#101828}.bfxp b{color:#B42318}
+.bfxh.o span{background:#D0312D}.bfxc{border:0;padding:0;margin:8px 0}.bfxh{display:flex;align-items:center;gap:8px;margin:14px 0 8px;font-size:15px;font-weight:800;color:#1B3F7A;border-bottom:1px solid #E4E7EC;padding-bottom:6px}.bfxh:first-child{margin-top:0}.bfxh span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#2A72D4;color:#fff;font-size:13px}.bfxob{margin:0 0 4px;font-size:14.5px;line-height:1.5;color:#101828}.bfxr{margin:6px 0 0;padding-left:20px;font-size:14px;line-height:1.5;color:#101828}.bfxr li{margin:0 0 6px}.bfxr small{color:var(--muted)}.bfr .bfxr li,.bfr .bfxob{color:#101828}
 </style>
 <form name="remarques" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden aria-hidden="true"><input type="hidden" name="form-name" value="remarques"><input name="bot-field"><input name="id"><input name="auteur"><input name="cours"><input name="avion"><input name="page"><input name="type"><textarea name="remarque"></textarea><input name="source"><input name="date"><input type="file" name="image1"><input type="file" name="image2"><input type="file" name="image3"></form>
 
@@ -1624,7 +1631,7 @@ html.dark .qtsil,[data-theme=dark] .qtsil{filter:drop-shadow(0 0 1px rgba(255,25
 @media(max-width:560px){.tmrbs{grid-template-columns:1fr}}
 @media print{.tmr{display:none}}
 </style>
-<script src="config.js"></script><script>window.AX_BUILD="10/12/2026 · 18 h 42";</script><script>
+<script src="config.js"></script><script>window.AX_BUILD="11/12/2026 · 21 h 28";</script><script>
 /* ===== Mémoire de l'appareil (revue de code, 8A) =====
    Toutes les clés commencent par « axailes. ». Numéro de version : axailes.v. Au premier lancement de cette version,
    les anciennes clés (mfi…, axl_…, axwxo) sont recopiées sous leur nouveau nom puis effacées : rien n'est perdu.
@@ -4959,7 +4966,7 @@ function briefHtml(){
  ${h('o','VI - COM’S')}<p class="muted">À préparer : fréquences, point d’entrée, messages de départ et d’arrivée.</p>
  ${hp('r','VII - Bilan carburant',3,[['Mon carburant','data-bfpop="fu"']])}<div class="bfq">${['Q1 (délestage)','Q2 (délestage en route)','Q3 (délestage dégagement)','Q4 (réserve finale)','Q5 (carburant supplémentaire)','Carburant minimum'].map(x=>`<div><b>${x} :</b><span></span></div>`).join('')}</div>
  ${hp('b','VIII - Masse et centrage, performances et limitations avion :',4,[['Ma masse et centrage','data-bfpop="mb"'],['Mes performances','data-bfpop="pf"']])}${bfLim()}
- ${h('r','Sécurité :')}<ul class="bfl bfr">${['Danger du jour','Panne après décollage','Panne campagne','Interruption volontaire de vol','Terrain de déroutement / dégagement / sécurité'].map(x=>`<li>${x}</li>`).join('')}</ul>
+ ${h('r','Sécurité :')}<ul class="bfl bfr">${['Danger du jour','Panne après décollage','Panne campagne','Interruption volontaire de vol','Terrain de déroutement / dégagement / sécurité'].map(x=>`<li>${x==='Panne campagne'?bfSecX('pc',x):x==='Interruption volontaire de vol'?bfSecX('iv',x):x}</li>`).join('')}</ul>
  <p class="bfr"><b>Briefing passager</b></p><ul class="bfl bfr"><li><b>Équipement</b> : gilet de sauvetage, ceinture, casque, etc.</li><li><b>Procédure d’urgence</b> : évacuation au sol, respect du débattement des commandes</li></ul>
  <div class="dccta"><div><b>Data card du vol</b><span>Exercices du vol, fréquences, régimes, vitesses, NOTAM et débriefing : à imprimer en A4 et plier en deux.</span></div><button class="pri" data-dc="1">Voir la data card</button></div>
 </div>`;
@@ -5013,6 +5020,165 @@ function bfPopClose(){st.bfpk=null;const w=document.getElementById('bfpop');if(w
 document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target;if(!t)return;const b=t.closest('[data-bfpop]');if(b){bfPop(b.dataset.bfpop);return}
  if(t.closest('[data-bfpx]')){bfPopClose();return}const g=t.closest('[data-bfpgo]');if(g){bfPopClose();st.c='c01';st.pt=+g.dataset.bfpgo;render()}});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&document.getElementById('bfpop')&&!document.getElementById('bfpop').hidden)bfPopClose()});
+
+/* ===== Sécurité : résumés dépliables (panne en campagne, interruption volontaire) ===== */
+function bfSvgPc(vg){return `<svg viewBox="0 0 640 504" class="bfxs" role="img" aria-label="Encadrement moteur réduit vers un champ, vue de dessus, puis repères alpha et 2 alpha vus de côté">
+<defs>
+<pattern id="pcG" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#CFE6C2"/><rect width="7" height="14" fill="#BFDDAF"/></pattern>
+<marker id="pcA" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1F5FA8"/></marker>
+<symbol id="pcP" viewBox="-12 -12 24 24"><path d="M0-11C1.6-11 1.9-8 1.9-5L11-1V1.6L1.9.6 1.3 7 5 9V10.6L0 9.8-5 10.6V9L-1.3 7-1.9.6-11 1.6V-1L-1.9-5C-1.9-8-1.6-11 0-11Z" fill="#fff" stroke="#1B3F7A" stroke-width="1.1" stroke-linejoin="round"/></symbol>
+<filter id="pcS" x="-10%" y="-20%" width="120%" height="150%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.6" flood-color="#101828" flood-opacity=".18"/></filter>
+</defs>
+<rect width="640" height="504" rx="12" fill="#F4F6EE"/>
+<g opacity=".55"><path d="M0 0H230L190 150H0Z" fill="#E6EDDA"/><path d="M430 0H640V140L470 170Z" fill="#EFE8D6"/><path d="M0 350H200L230 470H0Z" fill="#EFE8D6"/><path d="M560 300H640V470H520Z" fill="#E6EDDA"/></g>
+<path d="M0 250C120 240 160 380 260 372S520 360 640 380" fill="none" stroke="#D9D3C4" stroke-width="7" stroke-linecap="round"/>
+<g fill="#9CC48A" stroke="#6E9E5C" stroke-width=".8"><circle cx="560" cy="250" r="9"/><circle cx="573" cy="258" r="8"/><circle cx="556" cy="264" r="7"/><circle cx="60" cy="60" r="8"/><circle cx="72" cy="68" r="7"/></g>
+<text x="20" y="28" font-size="15" font-weight="800" fill="#101828">Panne en campagne : l’encadrement</text>
+<text x="20" y="46" font-size="11" fill="#667085">Vue de dessus · non à l’échelle · les lettres suivent la trajectoire</text>
+<g transform="translate(588 74)"><path d="M0 0V54" stroke="#667085" stroke-width="2"/><path d="M0 2L-30 7V15L0 20Z" fill="#E8742C"/><path d="M-10 3.7V18.3M-20 5.4V16.6" stroke="#fff" stroke-width="2.4"/><text x="-14" y="-6" text-anchor="middle" font-size="11" font-weight="700" fill="#3B7D3B">vent</text></g>
+<rect x="240" y="300" width="280" height="44" rx="4" fill="url(#pcG)" stroke="#3B7D3B" stroke-width="1.4"/>
+<path d="M246 306V338" stroke="#fff" stroke-width="3" stroke-dasharray="4 3"/>
+<text x="470" y="360" text-anchor="middle" font-size="11" fill="#2E6B2E" font-weight="700">champ choisi · atterrissage →</text>
+<path d="M175 108L333 322" stroke="#98A2B3" stroke-width="1.4" stroke-dasharray="5 4"/>
+<path d="M168 150A44 44 0 0 0 196 138" fill="none" stroke="#98A2B3" stroke-width="1.2"/><text x="196" y="160" font-size="11" font-weight="700" fill="#667085">45°</text>
+<path d="M333 104V312" stroke="#C0392B" stroke-width="1.4" stroke-dasharray="3 4"/>
+<path d="M400 284V128Q400 96 368 96H182Q150 96 150 128V290Q150 322 182 322H232" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M400 284V128Q400 96 368 96H182Q150 96 150 128V290Q150 322 182 322H232" fill="none" stroke="#1F5FA8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#pcA)"/>
+<g fill="#1F5FA8"><path d="M396 210l4-8 4 8z"/><path d="M268 92l-8 4 8 4z"/><path d="M146 210l4 8 4-8z"/></g>
+<use href="#pcP" x="386" y="262" width="28" height="28"/>
+<g><circle cx="333" cy="322" r="11" fill="#fff" stroke="#C0392B" stroke-width="2.4"/><circle cx="333" cy="322" r="5" fill="#C0392B"/><rect x="304" y="276" width="58" height="18" rx="9" fill="#C0392B"/><text x="333" y="289" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">IAP · 1/3</text></g>
+<g font-size="12" font-weight="800" fill="#fff">
+<circle cx="400" cy="300" r="11" fill="#101828"/><text x="400" y="304" text-anchor="middle">A</text>
+<circle cx="400" cy="128" r="11" fill="#1F5FA8"/><text x="400" y="132" text-anchor="middle">B</text>
+<circle cx="333" cy="96" r="11" fill="#C0392B"/><text x="333" y="100" text-anchor="middle">C</text>
+<circle cx="150" cy="128" r="11" fill="#1F5FA8"/><text x="150" y="132" text-anchor="middle">D</text>
+<circle cx="200" cy="322" r="11" fill="#1F5FA8"/><text x="200" y="326" text-anchor="middle">E</text></g>
+<g filter="url(#pcS)">
+<rect x="420" y="190" width="200" height="66" rx="8" fill="#fff"/><rect x="420" y="190" width="5" height="66" rx="2" fill="#101828"/>
+<rect x="420" y="102" width="150" height="50" rx="8" fill="#fff"/><rect x="420" y="102" width="5" height="50" rx="2" fill="#1F5FA8"/>
+<rect x="196" y="56" width="174" height="34" rx="8" fill="#fff"/><rect x="196" y="56" width="5" height="34" rx="2" fill="#C0392B"/>
+<rect x="12" y="160" width="128" height="50" rx="8" fill="#fff"/><rect x="12" y="160" width="5" height="50" rx="2" fill="#1F5FA8"/>
+<rect x="12" y="250" width="128" height="50" rx="8" fill="#fff"/><rect x="12" y="250" width="5" height="50" rx="2" fill="#1F5FA8"/></g>
+<g font-size="11" fill="#344054">
+<text x="433" y="208" font-weight="800" fill="#101828" font-size="12">A · Panne</text><text x="433" y="224">verticale ≈ 1500 ft sol</text><text x="433" y="240">plané ${vg} kt, trim, champ,</text><text x="433" y="252">redémarrage</text>
+<text x="433" y="120" font-weight="800" fill="#1F5FA8" font-size="12">B · Vent arrière</text><text x="433" y="136">avant que le champ</text><text x="433" y="148">passe sous « 2α arrière »</text>
+<text x="208" y="70" font-weight="800" fill="#C0392B" font-size="12">C · Point clé</text><text x="208" y="84">IAP vu sous 2α (repère)</text>
+<text x="24" y="178" font-weight="800" fill="#1F5FA8" font-size="12">D · Base</text><text x="24" y="194">quand l’IAP est</text><text x="24" y="206">à 45° arrière</text>
+<text x="24" y="268" font-weight="800" fill="#1F5FA8" font-size="12">E · Finale</text><text x="24" y="284">sous 1α ; volets</text><text x="24" y="296">si trop haut</text></g>
+<g transform="translate(0 376)">
+<rect x="12" y="0" width="616" height="118" rx="10" fill="#fff" stroke="#E4E7EC"/>
+<text x="26" y="20" font-size="12" font-weight="800" fill="#101828">Vu de côté : les repères α et 2α</text>
+<path d="M26 80H612" stroke="#7FAF6A" stroke-width="3"/>
+<use href="#pcP" x="58" y="27" width="26" height="26" transform="rotate(90 71 40)"/>
+<path d="M86 40H330" stroke="#98A2B3" stroke-dasharray="4 4"/><text x="334" y="44" font-size="10" fill="#667085">horizon</text>
+<path d="M86 40L566 80" stroke="#1F5FA8" stroke-width="2.4"/><path d="M86 40L326 80" stroke="#C0392B" stroke-width="2.4"/>
+<circle cx="566" cy="80" r="5" fill="#1F5FA8"/><circle cx="326" cy="80" r="5" fill="#C0392B"/>
+<text x="326" y="97" text-anchor="middle" font-size="11" font-weight="800" fill="#C0392B">2α : repère du point clé</text>
+<text x="612" y="97" text-anchor="end" font-size="11" font-weight="800" fill="#1F5FA8">α : point d’aboutissement en plané</text>
+<text x="26" y="112" font-size="10" fill="#667085">À même hauteur, le repère 2α vise deux fois plus près que α.</text></g>
+</svg>`}
+function bfSvgIv(rv){return `<svg viewBox="0 0 640 430" class="bfxs" role="img" aria-label="Atterrissage de précaution : reconnaissance, mesure au chrono et tour de piste, vue de dessus">
+<defs>
+<pattern id="ivG" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#CFE6C2"/><rect width="7" height="14" fill="#BFDDAF"/></pattern>
+<marker id="ivA" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1F5FA8"/></marker>
+<symbol id="ivP" viewBox="-12 -12 24 24"><path d="M0-11C1.6-11 1.9-8 1.9-5L11-1V1.6L1.9.6 1.3 7 5 9V10.6L0 9.8-5 10.6V9L-1.3 7-1.9.6-11 1.6V-1L-1.9-5C-1.9-8-1.6-11 0-11Z" fill="#fff" stroke="#1B3F7A" stroke-width="1.1" stroke-linejoin="round"/></symbol>
+<symbol id="ivW" viewBox="0 0 20 22"><circle cx="10" cy="12" r="8.5" fill="#fff" stroke="#C0392B" stroke-width="2"/><path d="M10 12V7M8 1.5H12M10 1.5V3.5" stroke="#C0392B" stroke-width="2" stroke-linecap="round"/></symbol>
+<filter id="ivS" x="-10%" y="-20%" width="120%" height="150%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.6" flood-color="#101828" flood-opacity=".18"/></filter>
+</defs>
+<rect width="640" height="430" rx="12" fill="#F4F6EE"/>
+<g opacity=".55"><path d="M0 90H200L170 260H0Z" fill="#E6EDDA"/><path d="M420 0H640V120L450 110Z" fill="#EFE8D6"/><path d="M0 330H260L280 430H0Z" fill="#EFE8D6"/></g>
+<text x="20" y="28" font-size="15" font-weight="800" fill="#101828">Interruption volontaire : reconnaître, mesurer, se poser</text>
+<text x="20" y="46" font-size="11" fill="#667085">Vue de dessus · non à l’échelle · les numéros sont ceux de la liste</text>
+<g transform="translate(600 70)"><path d="M0 0V50" stroke="#667085" stroke-width="2"/><path d="M0 2L-30 7V15L0 20Z" fill="#E8742C"/><path d="M-10 3.7V18.3M-20 5.4V16.6" stroke="#fff" stroke-width="2.4"/><text x="-14" y="66" text-anchor="middle" font-size="11" font-weight="700" fill="#3B7D3B">vent</text></g>
+<g stroke="#7A7F8A" stroke-width="1.4" fill="none"><path d="M520 60L536 60L528 40Z"/><path d="M560 380L576 380L568 360Z"/><path d="M528 50C540 160 556 250 568 370" stroke-dasharray="1 0"/><path d="M532 50C544 160 560 250 572 370" stroke-width=".8"/></g>
+<text x="574" y="236" font-size="10.5" font-weight="700" fill="#7A2E0E">fils</text>
+<g fill="#9CC48A" stroke="#6E9E5C" stroke-width=".8"><circle cx="208" cy="176" r="9"/><circle cx="220" cy="184" r="8"/><circle cx="205" cy="190" r="7"/></g>
+<g transform="translate(22 150)"><path d="M0 12L12 2L24 12V26H0Z" fill="#F7E7D0" stroke="#9A6A3A"/><path d="M-2 13L12 0L26 13" fill="none" stroke="#B4532A" stroke-width="2.4"/><text x="12" y="42" text-anchor="middle" font-size="10" fill="#667085">repère sol</text></g>
+<rect x="240" y="200" width="230" height="46" rx="4" fill="url(#ivG)" stroke="#3B7D3B" stroke-width="1.4"/>
+<text x="355" y="227" text-anchor="middle" font-size="11" font-weight="700" fill="#2E6B2E">champ choisi</text>
+<path d="M215 290H530Q566 290 566 254V102Q566 70 534 70H122Q90 70 90 102V191Q90 223 122 223H236" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M215 290H530Q566 290 566 254V102Q566 70 534 70H122Q90 70 90 102V191Q90 223 122 223H236" fill="none" stroke="#1F5FA8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ivA)"/>
+<g fill="#1F5FA8"><path d="M562 190l4-8 4 8z"/><path d="M330 66l-8 4 8 4z"/></g>
+<use href="#ivP" x="194" y="276" width="28" height="28" transform="rotate(90 208 290)"/>
+<g stroke="#C0392B" stroke-width="2"><path d="M240 280V300"/><path d="M470 280V300"/></g>
+<use href="#ivW" x="230" y="302" width="20" height="22"/><use href="#ivW" x="460" y="302" width="20" height="22"/>
+<g font-size="10.5" font-weight="800" fill="#C0392B"><text x="240" y="338" text-anchor="middle">TOP 0 s</text><text x="470" y="338" text-anchor="middle">TOP t s</text></g>
+<path d="M244 352H466" stroke="#C0392B" stroke-width="1.4"/><path d="M244 346V358M466 346V358" stroke="#C0392B" stroke-width="1.4"/>
+<rect x="250" y="362" width="210" height="22" rx="11" fill="#C0392B"/><text x="355" y="377" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">longueur ≈ Vi ÷ 2 × t</text>
+<circle cx="250" cy="223" r="6" fill="#fff" stroke="#C0392B" stroke-width="2"/>
+<g font-size="12" font-weight="800" fill="#fff">
+<circle cx="300" cy="290" r="11" fill="#101828"/><text x="300" y="294" text-anchor="middle">4</text>
+<circle cx="420" cy="290" r="11" fill="#C0392B"/><text x="420" y="294" text-anchor="middle">5</text>
+<circle cx="566" cy="150" r="11" fill="#1F5FA8"/><text x="566" y="154" text-anchor="middle">6</text>
+<circle cx="200" cy="223" r="11" fill="#1F5FA8"/><text x="200" y="227" text-anchor="middle">7</text></g>
+<g filter="url(#ivS)">
+<rect x="14" y="304" width="190" height="66" rx="8" fill="#fff"/><rect x="14" y="304" width="5" height="66" rx="2" fill="#101828"/>
+<rect x="376" y="114" width="168" height="72" rx="8" fill="#fff"/><rect x="376" y="114" width="5" height="72" rx="2" fill="#1F5FA8"/>
+<rect x="250" y="84" width="196" height="22" rx="6" fill="#fff"/>
+<rect x="100" y="234" width="132" height="48" rx="8" fill="#fff"/><rect x="100" y="234" width="5" height="48" rx="2" fill="#1F5FA8"/></g>
+<g font-size="11" fill="#344054">
+<text x="26" y="322" font-weight="800" fill="#101828" font-size="12">4 · Reconnaître</text><text x="26" y="338">≈ 500 ft sol${rv?`, ${rv} kt`:''}</text><text x="26" y="352">face au vent, champ à gauche</text><text x="26" y="364" font-size="10" fill="#B42318">jamais sous 150 ft sol</text>
+<text x="388" y="132" font-weight="800" fill="#1F5FA8" font-size="12">6 · Tour de piste</text><text x="388" y="148">traversier : obstacles, fils</text><text x="388" y="163">vent arrière : check-lists,</text><text x="388" y="177">briefing passager</text>
+<text x="348" y="99" text-anchor="middle" font-size="10.5" fill="#344054">repères sol · ne pas raccourcir le circuit</text>
+<text x="112" y="252" font-weight="800" fill="#1F5FA8" font-size="12">7 · Courte finale</text><text x="112" y="266">terrain court,</text><text x="112" y="277">actions avant l’impact</text></g>
+<text x="320" y="414" text-anchor="middle" font-size="11" fill="#667085">Champ pas satisfaisant ? En choisir un autre et recommencer la reconnaissance.</text>
+</svg>`}
+function bfSecX(k,lab,a0,mode){const a=a0||bfAc(),vg=a==='p2'?84:70,vgS=a==='p2'?'QRH P2010 p. 25':'CPTM P-Mentor §3.27 p. 191';
+ const H=(n,t)=>`<h5 class="bfxh${n===1?' o':''}"><span>${n}</span>${t}</h5>`;
+ const c5=`<div class="bfx5"><b>5 S</b> <small>CPTM</small><span>Vent (Surface wind)</span><span>Nature du sol (Shape)</span><span>Longueur (Size)</span><span>Pente : pas de descente (Slope)</span><span>Abords : obstacles, fils (Surrounds)</span></div><div class="bfx5 v"><b>VERDO</b> <small>cours 25</small><span>Vent</span><span>État de surface</span><span>Relief</span><span>Dimensions</span><span>Obstacles</span></div>`;
+ const R=L=>`<ul class="bfxr">${L.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+ let o,r,x,src,lk;
+ if(k==='pc'){
+  o=`<p class="bfxob">Après une panne moteur, <b>rejoindre un champ choisi et s’y poser sans moteur</b> : choisir le site, voler l’encadrement avec les repères α et 2α, faire toutes les actions d’urgence sans jamais cesser de piloter.</p>`;
+  r=c5+R([`<b>Vitesse de plané ${vg} kt</b> <small>(${vgS})</small> : c’est elle qui fait aller le plus loin. Trop lente, l’avion descend plus vite ; trop rapide, la pente devient plus forte. Dans les deux cas, on se pose plus court.`,
+   `<b>La hauteur, c’est du temps</b> : plus on est haut, plus on a d’options. Au-dessus de 1000 ft, on tente de redémarrer.`,
+   `<b>α et 2α</b> : α est l’angle de plané (où l’avion se poserait) ; 2α, le double, sert de repère pour le point clé. On les lit sur le capot ou la verrière.`,
+   `<b>Ordre des priorités</b> : piloter, naviguer, puis communiquer. Le message de détresse vient en dernier.`,
+   `<b>Le bon champ</b> : surtout éviter les gros obstacles pour garder la cabine intacte ; de préférence devant soi.`,
+   `<b>Vent</b> : décaler le point d’aboutissement de 20 m par kt de vent effectif.`]);
+  x=`<div class="bfxg"><div>${bfSvgPc(vg)}</div><ol class="bfxo">
+ <li><b>Voler</b> : assiette de plané, <b>${vg} kt</b>. Vitesse trop forte ? la convertir en hauteur (assiette 10° maxi), puis compenser.</li>
+ <li><b>Choisir</b> un champ : 5 S / VERDO, de préférence devant.</li>
+ <li><b>Redémarrer</b> si plus de 1000 ft : pompe, changement de réservoir, magnétos, mélange, gaz 1 cm, hélice plein petit pas.</li>
+ <li><b>Encadrer</b> (B → E) : vent arrière avant 2α arrière → point clé (IAP sous 2α, axe à 30° de la piste) → base quand l’IAP est à 45° arrière → finale sous 1α.</li>
+ <li><b>Informer et sécuriser</b> si la hauteur le permet : MAYDAY, 7700, balise ELT, check-list d’urgence du QRH, portes, briefing passager.</li>
+ <li><b>Finale</b> : sûr de se poser, sortir les volets et ramener le point d’aboutissement au début du champ. Trop haut : volets plus tôt. Trop bas : volets plus tard ou autre champ.</li>
+ <li><b>Avant de toucher</b> : sécuriser le moteur selon le QRH, puis évacuation selon le QRH.</li></ol></div>
+ <p class="bfxw">⚠ Trop bas : ne jamais cabrer pour « allonger » le plané : la vitesse chute, la pente devient plus forte. En exercice, réchauffer le moteur pendant les longues descentes réduites.</p>`;
+  src=`CPTM P-Mentor Ed. 3 §3.25-3.27 p. 181-195 ; CPTM P2010 p. 107-108. Le CPTM et le QRH de l’avion font foi.`;lk=`<button type="button" class="vchip" data-c="c26">26 · Vol moteur réduit ›</button>`}
+ else{
+  o=`<p class="bfxob"><b>Interrompre volontairement le vol et se poser en sécurité sur un terrain inconnu</b>, moteur disponible, avant de subir la situation : météo qui se dégrade, nuit qui tombe, carburant insuffisant pour un dégagement, panne qui impose de se poser, malaise à bord.</p>`;
+  r=c5+R([`<b>Décider tôt</b> : la procédure prend environ 15 min ; plus on attend, moins on a de choix.`,
+   `<b>Mesurer un champ</b> : 1 kt ≈ 0,5 m/s, donc longueur (m) ≈ Vi (kt) ÷ 2 × temps (s). Exemple : 80 kt et 15 s → 600 m.`,
+   `<b>Près du sol</b> : surveiller la vitesse, limiter l’inclinaison, ne jamais descendre sous 150 ft sol, éviter de se poser face au soleil.`,
+   `<b>Remise de gaz</b> : possible à tout moment, le moteur est disponible.`,
+   `<b>Piloter d’abord</b> : entre chaque action, revenir à la vitesse, la hauteur et la trajectoire.`]);
+  x=`<div class="bfxg"><div>${bfSvgIv(a==='pm'?80:0)}</div><ol class="bfxo">
+ <li><b>Décider tôt</b> et se diriger vers une zone dégagée.</li>
+ <li><b>Informer</b> : MAYDAY, 7700, balise ELT.</li>
+ <li><b>Choisir</b> le champ : 5 S / VERDO. Pas satisfaisant ? En chercher un autre sans perdre de temps.</li>
+ <li><b>Reconnaître</b> à ≈ 500 ft sol, face au vent, champ à gauche, vitesse constante${a==='pm'?' <b>80 kt</b> <small>(CPTM P-Mentor p. 197)</small>':''}. Chercher fossés, animaux, fils, clôtures.</li>
+ <li><b>Mesurer</b> au chrono : TOP au début du champ, TOP à la fin.</li>
+ <li><b>Se poser</b> : tour de piste normal sur des repères au sol (ne pas raccourcir le circuit), check-lists, briefing passager, approche et atterrissage terrain court.</li>
+ <li><b>Avant l’impact</b>, en courte finale : ceintures serrées, essence coupée, électricité coupée (volets électriques : couper la batterie après les volets), portes déverrouillées.</li>
+ <li><b>Au sol</b> : évacuer, puis appeler le 191 ou le 112.</li></ol></div>`;
+  src=`CPTM P-Mentor Ed. 3 §3.28 p. 195-197 ; CPTM P2010 §5.19 p. 109. Complément (absent du CPTM) : Good Pilot, livret de briefing, MANIA 11 (pilotage d’abord, actions avant impact, repères, durée). Le CPTM fait foi.`;lk=`<button type="button" class="vchip" data-c="c25">25 · Interruption volontaire du vol ›</button>`}
+ if(mode==='x')return `<div class="bfxb bfxc">${x}<p class="src">${src}</p></div>`;if(mode==='r')return c5;
+ return `<details class="bfx"><summary>${lab}</summary><div class="bfxb">${H(1,'Objectif')}${o}${H(2,'Rappels')}${r}${H(3,'Exécution')}${x}<p class="src">${src}</p><p>${lk}</p></div></details>`}
+
+/* ===== Cours 25 et 26 : fiches « interruption volontaire » et « panne en campagne » (11/12/2026, demande d'Alexandre) ===== */
+(function(){const ac=()=>AC[st.a]?st.a:'pm';
+ const c25=COURSES.find(x=>x.id==='c25');
+ if(c25){
+  c25.ideas[1]=[`Choisir le champ : 5 S et VERDO`,`Deux méthodes pour le même examen du champ : les 5 S du CPTM et VERDO. Un champ qui ne convient pas ? En chercher un autre sans perdre de temps.`,()=>bfSecX('iv','',ac(),'r')];
+  c25.ideas.push([`La procédure en un schéma`,`Reconnaître à ≈ 500 ft sol, mesurer au chrono, tour de piste normal sur des repères au sol, atterrissage terrain court. Piloter d’abord, entre chaque action.`,()=>bfSecX('iv','',ac(),'x')]);
+  c25.steps=[[`Décider tôt`,`Météo, nuit, carburant, panne qui impose de se poser, malaise : environ 15 min pour toute la procédure.`],[`Informer`,`MAYDAY, 7700, balise ELT.`],[`Choisir le champ`,`5 S / VERDO, zone dégagée.`],[`Reconnaître`,`≈ 500 ft sol, face au vent, champ à gauche, vitesse constante (P-Mentor 80 kt, CPTM p. 197). Jamais sous 150 ft sol.`],[`Mesurer`,`TOP au début, TOP à la fin : longueur (m) ≈ Vi (kt) ÷ 2 × temps (s).`],[`Se poser`,`Tour de piste normal sur des repères au sol, check-lists, briefing passager, approche et atterrissage terrain court.`],[`Avant l’impact`,`Ceintures, essence coupée, électricité coupée (batterie après les volets électriques), portes déverrouillées.`],[`Au sol`,`Évacuer, puis appeler le 191 ou le 112.`]];
+  c25.stepsT=`Procédure (CPTM, complément Good Pilot)`;
+  if(c25.memo)c25.memo.f[0]=`5 S · VERDO`;
+ }
+ const c26=COURSES.find(x=>x.id==='c26');
+ if(c26)c26.ideas.push([`Panne en campagne : l’encadrement du CPTM`,`Plané à la vitesse de l’avion, choix du champ (5 S / VERDO), redémarrage au-dessus de 1000 ft, puis vent arrière, point clé (IAP sous 2α), base quand l’IAP est à 45° arrière, finale sous 1α.`,()=>bfSecX('pc','',ac(),'r')+bfSecX('pc','',ac(),'x')]);
+})();
 
 /* ===== Terrains de la data card : base de données issue des VAC =====
    Source unique : Atlas VAC de l'eAIP France, cycle AIRAC 12/26 (en vigueur du 26/11/2026 au 23/12/2026), fichiers PDF « AD-2.LFxx.pdf », page 1 de chaque VAC
